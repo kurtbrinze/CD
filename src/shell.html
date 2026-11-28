@@ -1122,7 +1122,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.40</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.41</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2373,7 +2373,19 @@ function deliveryInfo(wbk, fecha, transitDays) {
   const before = idx > 0 ? weekOrder.slice(0, idx) : (idx === 0 ? [] : null);
   return { delivCol, transit, before };
 }
+/* Acciones de Desviaciones → Devoluciones (mismo sitio dentro del Centro): tienda + clave con
+   «Bajar envío» usan menos días objetivo (devDiasObj de Desviaciones, 7 por defecto). */
+function devAcciones() {
+  try {
+    const a = JSON.parse(localStorage.getItem('rz.devAcciones') || '{}') || {};
+    let dias = 7; try { const p = JSON.parse(localStorage.getItem('ad_paramsDev') || 'null'); if (p && p.devDiasObj) dias = +p.devDiasObj; } catch (e) {}
+    return { a, dias };
+  } catch (e) { return { a: {}, dias: 7 }; }
+}
 function calcRow(r, P, dinfo, extra) {
+  const DA = devAcciones(), dk = String(num(r.A)) + '|' + String(r.E || '').trim().toUpperCase();
+  const devBaja = DA.a[dk] && DA.a[dk].envio && DA.dias < P.target;
+  if (devBaja) P = Object.assign({}, P, { target: DA.dias });
   const F = num(r.F);
   const K = num(r.K), M = num(r.M), Q = num(r.Q), R = num(r.R), G = num(r.G);
   const fc = [Q, R].filter(v => v != null);
@@ -2412,7 +2424,8 @@ function calcRow(r, P, dinfo, extra) {
   if (G == null) motivo += ' · sin dato de INV';
   if (!fc.length) motivo += ' · sin FCST';
   if (extra) motivo += ' · incluye ' + extra + ' de otra OC del mismo día';
-  return { s, W, d, stock, transit, ad, semana, motivo, tag, O, extra };
+  if (devBaja) motivo += ' · devolución alta (Desviaciones): ' + P.target + ' días objetivo';
+  return { s, W, d, stock, transit, ad, semana, motivo, tag, O, extra, devBaja };
 }
 const fmt1 = x => (Math.round(x * 10) / 10).toLocaleString('es-GT');
 
