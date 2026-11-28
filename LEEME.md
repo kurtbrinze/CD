@@ -1,4 +1,4 @@
-# Envíos al CD — PANISA (PWA) · V.2026.41
+# Envíos al CD — PANISA (PWA) · V.2026.42
 
 Una sola app con las herramientas de entregas al CD, en este orden:
 
