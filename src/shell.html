@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.42';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.43';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1123,7 +1123,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.42</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.43</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1495,8 +1495,12 @@ async function renderBar(id) {
       chips.push('<button class="chip ' + cls + '" data-use="' + esc(r.id) + '" title="' + esc(r.name + ' · modificado ' + fmtDate(r.lastModified)) + '"><span class="dot"></span>' + esc(label) + '</button>');
     }
   }
-  box.innerHTML = chips.join('');
+  box.innerHTML = chips.join('') + (id === 'ingreso' ? await ocCentroHTML() : '');
+  box.onchange = e => { const f = e.target.closest('[data-ocfecha]'); if (f && f.value) { ocCentro.fecha = f.value; ocCentro.manual = true; renderBar('ingreso'); } };
   box.onclick = async e => {
+    if (e.target.closest('[data-ocfecha]')) return;
+    const oc = e.target.closest('[data-occ]'); if (oc) { await cargarOcCentro(oc.dataset.occ); return; }
+    if (e.target.closest('[data-ocacceso]')) { await ocCentroLista(true); renderBar('ingreso'); return; }
     const u = e.target.closest('[data-use]'); const l = e.target.closest('[data-link]');
     if (l) { await linkTemplate(l.dataset.link); return; }
     if (!u) return;
@@ -1506,6 +1510,64 @@ async function renderBar(id) {
   };
 }
 function refreshBars() { Object.keys(views).forEach(renderBar); }
+
+// ═════════════ OC de CEDI desde Documentos del Centro ═════════════
+// Documentos guarda los PDF de OC a CEDI en Crudos/OC Walmart CD/AAAA-MM/ ("2301070226 Jue 03_2.pdf") con un
+// índice Crudos/OC Walmart CD/oc_cd.json. Dentro del Centro (mismo sitio) se elige la fecha de entrega y la
+// OC se carga en Ingreso Pedidos sin buscar el PDF. La marca "cargada" reemplaza la X del nombre.
+const ocCentro = { fecha: null, h: null, idx: null };
+function ocProxEntrega() { const d = new Date(); d.setDate(d.getDate() + 1); if (d.getDay() === 0) d.setDate(d.getDate() + 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+async function ocCentroHandle(pedir) {
+  try {
+    const db = await new Promise((ok, mal) => { const r = indexedDB.open('centro_docs', 1); r.onupgradeneeded = () => r.transaction.abort(); r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); });
+    if (!db.objectStoreNames.contains('carpetas')) { db.close(); return { h: null, sin: true }; }
+    const h = await new Promise(ok => { const r = db.transaction('carpetas').objectStore('carpetas').get('crudos'); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); });
+    if (!h) return { h: null, sin: true };
+    let p = await h.queryPermission({ mode: 'readwrite' }); if (p !== 'granted' && pedir) p = await h.requestPermission({ mode: 'readwrite' });
+    return { h: p === 'granted' ? h : null, sin: false };
+  } catch (e) { return { h: null, sin: true }; }
+}
+async function ocCentroLista(pedir) {
+  const r = await ocCentroHandle(pedir); ocCentro.h = r.h; ocCentro.sin = r.sin;
+  ocCentro.idx = null;
+  if (r.h) { try { const d = await r.h.getDirectoryHandle('OC Walmart CD'); ocCentro.idx = JSON.parse(await (await (await d.getFileHandle('oc_cd.json')).getFile()).text()); } catch (e) { ocCentro.idx = { ocs: {} }; } }
+  else { try { ocCentro.idx = JSON.parse(localStorage.getItem('rz.ocWM.CD') || 'null'); } catch (e) { ocCentro.idx = null; } }
+  return ocCentro.idx;
+}
+async function ocCentroHTML() {
+  if (!ocCentro.fecha) ocCentro.fecha = ocProxEntrega();
+  await ocCentroLista(false);
+  if (ocCentro.sin && !ocCentro.idx) return '';
+  /* Sin fecha elegida a mano: la primera entrega desde hoy con OC sin cargar. */
+  if (!ocCentro.manual) {
+    const hoy = ocProxEntrega().slice(0, 10), pend = Object.values((ocCentro.idx || {}).ocs || {}).filter(o => !o.cargada && o.cancel && o.cancel >= new Date().toISOString().slice(0, 10)).map(o => o.cancel).sort();
+    if (pend.length) ocCentro.fecha = pend[0]; else ocCentro.fecha = hoy;
+  }
+  const lista = Object.values((ocCentro.idx || {}).ocs || {}).filter(o => o.cancel === ocCentro.fecha).sort((a, b) => String(a.suf).localeCompare(String(b.suf)));
+  let h = '<span class="chip" style="cursor:default;gap:6px">OC del Centro · entrega <input type="date" data-ocfecha value="' + ocCentro.fecha + '" style="font:inherit;font-size:12px;border:0;background:transparent;color:inherit;padding:0"></span>';
+  if (!ocCentro.h) h += '<button class="chip stale" data-ocacceso><span class="dot"></span>Dar acceso a Crudos</button>';
+  if (!lista.length) h += '<span class="chip" style="cursor:default;background:none;border-color:transparent;color:var(--muted);font-weight:400">Sin OC de CEDI en Documentos para esa fecha</span>';
+  lista.forEach(o => { h += '<button class="chip ' + (o.cargada ? 'ok' : '') + '" data-occ="' + esc(o.po) + '" title="' + esc((o.archivo || '') + (o.cargada ? ' · cargada ' + fmtDate(new Date(o.cargada).getTime()) : '')) + '"><span class="dot"></span>' + (o.cargada ? '✓ ' : '') + 'OC ' + esc(o.po) + (o.suf ? ' · PANISA ' + esc(o.suf) : '') + ' · ' + Number(o.unidades || 0).toLocaleString('es-GT') + ' u.</button>'; });
+  return h;
+}
+async function cargarOcCentro(po) {
+  if (!ocCentro.h) await ocCentroLista(true);
+  const h = ocCentro.h, o = ocCentro.idx && ocCentro.idx.ocs[po];
+  if (!h || !o) { barMsg('ingreso', 'Hace falta acceso a la carpeta Crudos (elígela en Documentos del Centro).', 'warn'); return; }
+  try {
+    let d = h; const partes = o.archivo.split('/'); const nom = partes.pop();
+    for (const p of partes) d = await d.getDirectoryHandle(p);
+    const f = await (await d.getFileHandle(nom)).getFile();
+    await injectFile('ingreso', 'file-pdf', f);
+    o.cargada = new Date().toISOString();
+    try {
+      const dir = await h.getDirectoryHandle('OC Walmart CD'); const fh = await dir.getFileHandle('oc_cd.json', { create: true });
+      const w = await fh.createWritable(); await w.write(JSON.stringify(ocCentro.idx)); await w.close();
+      const ls = JSON.parse(localStorage.getItem('rz.ocWM.CD') || '{"ocs":{}}'); if (ls.ocs && ls.ocs[po]) { ls.ocs[po].cargada = o.cargada; localStorage.setItem('rz.ocWM.CD', JSON.stringify(ls)); }
+    } catch (e) {}
+    renderBar('ingreso');
+  } catch (e) { barMsg('ingreso', 'No encontré el PDF "' + o.archivo + '" en Crudos.', 'warn'); }
+}
 
 // ═════════════ Inyección de archivos en las herramientas ═════════════
 let injecting = false;
