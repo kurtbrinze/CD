@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.47';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.48';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1123,7 +1123,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.47</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.48</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1603,6 +1603,7 @@ async function recuperarEnviar(file) {
         if (v === baseEnv(x, z)) x.edits.delete(z.r.row); else x.edits.set(z.r.row, v);
         puestas++; tot[it] = (tot[it] || 0) + v;
       }
+      if (cambios) x.guardado = false;
       const sinPdf = [...enExcel].filter(n => !S[n]).length, sinExcel = Object.keys(S).filter(n => !enExcel.has(n));
       saveDraft(x);
       /* Se compara lo recuperado contra la página "Resumen por clave" del mismo PDF */
@@ -2680,6 +2681,7 @@ async function setupEnviar(x) {
       const byRow = new Map(x.res.rows.map(z => [z.r.row, z]));
       for (const [k, v] of Object.entries(d.rows)) { const z = byRow.get(+k); if (z) { x.edits.set(+k, clampEnv(v, z.F)); x.draftCount++; } }
     }
+    if (x.draftCount) x.guardado = false;
   } catch (e) {}
 }
 
@@ -2863,7 +2865,7 @@ async function runFor(list, label, ctx = {}, preRead) {
       if (!res.dinfo.transit.length && fecha) warn.push('No encontré en la fila 2 los días previos a la entrega: el cálculo no suma envíos en tránsito.');
       if (!fecha) warn.push('No pude saber la fecha de entrega por el nombre del archivo: el cálculo no suma envíos en tránsito.');
       if (f.mesDistinto) warn.push('El nombre del archivo dice «' + f.mesDistinto + '» pero empieza con ' + f.name.slice(0, 5) + ': lo tomé como entrega del ' + chipDate(f.fecha) + '. Si es correcto, conviene renombrarlo.');
-      const x = { f, wbk, res, fecha, warn };
+      const x = { f, wbk, res, fecha, warn, guardado: sigs.includes(f.name + '|' + wbk.file.size) };
       await setupEnviar(x);
       env.results.push(x);
     } catch (e) { env.results.push({ f, error: e.message || String(e) }); }
@@ -3077,7 +3079,7 @@ function renderEnvioResults() {
     const sorters = { tienda: (a, b) => a.r.row - b.r.row, sug: (a, b) => b.c.s - a.c.s, dif: (a, b) => Math.abs(envOf(x, b) - b.c.s) - Math.abs(envOf(x, a) - a.c.s) };
     rows = rows.slice().sort(sorters[(x.sort || 'tienda')] || sorters.tienda);
     const scope = (x.filterItem || '') ? ' (solo ' + esc((x.filterItem || '')) + ')' : '';
-    html += '<div class="mcard" data-card="' + i + '"><div class="sec-h" style="margin-bottom:8px"><h2>' + esc(x.f.name) + '</h2>' +
+    html += '<div class="mcard" data-card="' + i + '"><div class="sec-h" style="margin-bottom:8px"><h2>' + saveMark(x, i) + esc(x.f.name) + '</h2>' +
       '<button class="btn primary" data-save="' + i + '">Guardar Excel con Enviar</button></div>' +
       '<div class="facts">' +
         (x.wbk.form.oc ? '<span class="fact">OC <b>' + esc(x.wbk.form.oc) + '</b>' + (x.wbk.form.cita ? ' · cita <b>' + esc(x.wbk.form.cita) + '</b>' : '') + '</span>' : '') +
@@ -3139,6 +3141,16 @@ function renderEnvioResults() {
   };
   box.onfocusin = ev => { const inp = ev.target.closest('.env-in'); if (inp) setTimeout(() => inp.select(), 0); };
 }
+/* Marca junto al nombre: X roja = el Excel no tiene guardado lo que está en Enviar; cheque verde = ya se guardó. */
+function saveMark(x, i) {
+  return x.guardado
+    ? '<span data-savemk="' + i + '" title="Excel guardado con Enviar" style="color:#16a34a;font-weight:800;margin-right:8px">✓</span>'
+    : '<span data-savemk="' + i + '" title="Falta guardar el Excel con Enviar" style="color:#dc2626;font-weight:800;margin-right:8px">✗</span>';
+}
+function setGuardado(x, v) {
+  x.guardado = v; const i = env.results.indexOf(x);
+  const el = document.querySelector('[data-savemk="' + i + '"]'); if (el) el.outerHTML = saveMark(x, i);
+}
 function onEnvInput(inp, commit) {
   const x = env.results[+inp.dataset.i]; const rn = +inp.dataset.row;
   const z = x.res.rows.find(q => q.r.row === rn); if (!z) return;
@@ -3150,7 +3162,9 @@ function onEnvInput(inp, commit) {
     if (isFinite(typed) && typed > z.F) toast('Tienda ' + z.r.A + ' ' + z.r.E + ': no se puede enviar más que el Pedido OC (' + z.F + ').');
     inp.value = v; inp.classList.remove('over');
   }
+  const antes = envOf(x, z);
   if (v === baseEnv(x, z)) x.edits.delete(rn); else x.edits.set(rn, v);
+  if (envOf(x, z) !== antes) setGuardado(x, false);
   saveDraft(x);
   const tr = inp.closest('tr');
   const k = rowCells(x, z);
@@ -3167,6 +3181,7 @@ function onEnvInput(inp, commit) {
   if (x.nextSameDay) scheduleSameDay();   // recalcula la OC siguiente del mismo día
 }
 function bulkEnviar(x, mode) {
+  x.guardado = false;
   const rows = x.res.rows.filter(z => !x.filterItem || z.r.E === x.filterItem);
   if (mode === 'sug' && !x.filterItem) { x.useFile = false; x.edits.clear(); }
   else rows.forEach(z => {
@@ -3206,6 +3221,7 @@ async function saveEnvio(x, btn) {
     sigs.push(savedName + '|' + blob.size);
     DB.set('envio-saved', sigs.slice(-50)).catch(() => {});
     clearTimeout(draftTimer); DB.set(draftKey(x), null).catch(() => {});
+    setGuardado(x, true);
     if (x.horaWritten) { x.wbk.form.hora = x.horaEdit; x.horaEdit = null; refreshHora(env.results.indexOf(x)); }
     setTimeout(() => refreshRail('guardado'), 800);
     const st = statsOf(x);
