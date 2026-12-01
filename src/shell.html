@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.45';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.46';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1123,7 +1123,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.45</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.46</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1512,6 +1512,142 @@ async function renderBar(id) {
   };
 }
 function refreshBars() { Object.keys(views).forEach(renderBar); }
+
+// ═════════════ Recuperar Enviar desde una Hoja para Fragua (PDF) ═════════════
+// El PDF que arma la app trae, en "Cuadros por tienda", lo que quedó en Enviar por tienda y clave. Se lee con
+// PDF.js (posiciones del texto) y se vuelve a poner en Enviar de la OC con el mismo número; después se
+// guarda el Excel con "Guardar Excel con Enviar". Tiendas con X = no se envió nada.
+const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+let pdfjsP = null;
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!pdfjsP) pdfjsP = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = PDFJS_URL; s.async = true;
+    s.onload = () => { if (!window.pdfjsLib) return rej(new Error('No se pudo iniciar PDF.js')); pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_URL.replace('pdf.min.js', 'pdf.worker.min.js'); res(window.pdfjsLib); };
+    s.onerror = () => { pdfjsP = null; s.remove(); rej(new Error('No se pudo cargar el lector de PDF. La primera vez necesita internet.')); };
+    document.head.appendChild(s);
+  });
+  return pdfjsP;
+}
+/* → { ocs: { oc: { stores: { nbr: { idx, name, q:{clave:n} } } } } } con la copia 1 de cada OC */
+async function leerFraguaPdf(file) {
+  const lib = await loadPdfJs();
+  const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+  const W = 612, M = 24, BW = 134, GX = (W - 2 * M - 4 * BW) / 3, PASO = BW + GX;
+  const out = { ocs: {} };
+  for (let p = 1; p <= doc.numPages; p++) {
+    const tc = await (await doc.getPage(p)).getTextContent();
+    const its = tc.items.filter(i => i.str && i.str.trim()).map(i => ({ x: i.transform[4], y: i.transform[5], w: i.width, t: i.str.trim() }));
+    /* Página de resumen: A ENTREGAR por clave, para comprobar lo recuperado */
+    if (its.some(i => /Resumen por clave/.test(i.t))) {
+      const rows = [];
+      for (const i of its.slice().sort((a, b) => b.y - a.y || a.x - b.x)) { const f = rows.find(r => Math.abs(r.y - i.y) <= 2.6); if (f) f.it.push(i); else rows.push({ y: i.y, it: [i] }); }
+      const txt = rows.map(r => r.it.sort((a, b) => a.x - b.x).map(i => i.t).join(' ').replace(/\s+/g, ' ').trim());
+      const ocR = (txt.join(' ').match(/\b(\d{10})\b(?!.*\b\d{10}\b)/) || [])[1];
+      if (ocR) { const O = out.ocs[ocR] || (out.ocs[ocR] = { stores: {} }); O.resumen = O.resumen || {};
+        txt.forEach(l => { const m = l.match(/^(\d+) (\d+) ([0-9A-Z]{2,6}) (\d+)\b/); if (m && m[3] !== 'TOTAL') O.resumen[m[3]] = +m[4]; }); }
+      continue;
+    }
+    const c0 = its.find(i => /Cuadros por tienda/.test(i.t)); if (!c0) continue;
+    const linea = its.filter(i => Math.abs(i.y - c0.y) <= 2).sort((a, b) => a.x - b.x).map(i => i.t).join(' ');
+    const cab = { y: c0.y };
+    const mo = linea.match(/OC\s+(\d+)/), mc = linea.match(/Copia\s+(\d+)/);
+    if (!mo || (mc && mc[1] !== '1')) continue;
+    const oc = mo[1]; const O = out.ocs[oc] || (out.ocs[oc] = { stores: {} });
+    const cuerpo = its.filter(i => i.y < cab.y - 4 && !/^Clave en gris/.test(i.t) && !/^Hoja \d+ de/.test(i.t) && !/^PANISA/.test(i.t) && !/X: tienda/.test(i.t));
+    for (let c = 0; c < 4; c++) {
+      const cx = M + c * PASO;
+      const col = cuerpo.filter(i => i.x >= cx - 2 && i.x < cx + BW + 2).sort((a, b) => b.y - a.y || a.x - b.x);
+      const filas = [];
+      for (const i of col) { const f = filas.find(r => Math.abs(r.y - i.y) <= 2.6); if (f) f.it.push(i); else filas.push({ y: i.y, it: [i] }); }
+      filas.sort((a, b) => b.y - a.y);
+      let st = null;
+      for (const f of filas) {
+        f.it.sort((a, b) => a.x - b.x);
+        const der = f.it.filter(i => i.x >= cx + 70 && /^\d+$/.test(i.t));
+        const tk = f.it.filter(i => !der.includes(i)).map(i => i.t).join(' ').split(/\s+/).filter(Boolean);
+        const t0 = tk[0] || '';
+        if (/^\d+$/.test(t0) && tk.length >= 2 && (/^\d+-\d+$/.test(tk[1]) || /^\d+$/.test(tk[1]))) {
+          /* encabezado: correlativo, código de despacho (opcional), número de tienda, formato y nombre */
+          let k = 1; if (/^\d+-\d+$/.test(tk[k])) k++;
+          const nbr = /^\d+$/.test(tk[k] || '') ? tk[k] : '';
+          if (!nbr) { st = null; continue; }
+          st = O.stores[nbr] || (O.stores[nbr] = { idx: +t0, name: tk.slice(k + 1).join(' '), q: {} });
+          continue;
+        }
+        if (st && t0 && /^[0-9A-Z]{2,6}$/.test(t0)) { if (der.length) st.q[t0] = (st.q[t0] || 0) + Number(der[der.length - 1].t); }
+      }
+    }
+  }
+  return out;
+}
+async function recuperarEnviar(file) {
+  try {
+    toast('Leyendo ' + file.name + '…');
+    const pdf = await leerFraguaPdf(file);
+    const ocsPdf = Object.keys(pdf.ocs);
+    if (!ocsPdf.length) { toast('Ese PDF no trae "Cuadros por tienda" de una Hoja para Fragua.', 7000); return; }
+    const rep = [];
+    for (const oc of ocsPdf) {
+      const x = env.results.find(r => !r.error && String(r.wbk.form.oc || '') === oc);
+      const S = pdf.ocs[oc].stores;
+      if (!x) { rep.push({ oc, falta: true, tiendas: Object.keys(S).length }); continue; }
+      let puestas = 0, cambios = 0, topadas = 0; const usados = new Set(), enExcel = new Set(), tot = {};
+      for (const z of x.res.rows) {
+        const nbr = String(z.r.A).trim().replace(/\.0+$/, ''), it = String(z.r.E).trim(); enExcel.add(nbr);
+        const s = S[nbr]; if (!s) continue;
+        const k = nbr + '|' + it; let v = usados.has(k) ? 0 : (s.q[it] || 0); usados.add(k);
+        if (v > z.F) topadas++;
+        v = clampEnv(v, z.F);
+        if (v !== envOf(x, z)) cambios++;
+        if (v === baseEnv(x, z)) x.edits.delete(z.r.row); else x.edits.set(z.r.row, v);
+        puestas++; tot[it] = (tot[it] || 0) + v;
+      }
+      const sinPdf = [...enExcel].filter(n => !S[n]).length, sinExcel = Object.keys(S).filter(n => !enExcel.has(n));
+      saveDraft(x);
+      /* Se compara lo recuperado contra la página "Resumen por clave" del mismo PDF */
+      const rs = pdf.ocs[oc].resumen || null, totPdf = {};
+      Object.values(S).forEach(s => Object.entries(s.q).forEach(([k, v]) => { totPdf[k] = (totPdf[k] || 0) + v; }));
+      const difR = rs ? Object.keys(rs).filter(k => (rs[k] || 0) !== (totPdf[k] || 0)) : null;
+      rep.push({ oc, suf: fraguaSuf(x), puestas, cambios, topadas, sinPdf, sinExcel, tot, cuadra: difR ? !difR.length : null, difR });
+    }
+    env.recup = { archivo: file.name, rep, ts: Date.now() };
+    if (env.results.some(r => r.nextSameDay)) scheduleSameDay();
+    renderEnvioResults();
+    const ok = rep.filter(r => !r.falta);
+    toast(ok.length ? 'Enviar recuperado de ' + file.name + ' en ' + ok.length + ' OC. Revisa y guarda el Excel de cada una.' : 'Las OC del PDF (' + ocsPdf.join(', ') + ') no están cargadas en Sugerido.', 8000);
+  } catch (e) { console.error(e); toast('No se pudo leer el PDF: ' + e.message, 7000); }
+}
+async function recupHtml() {
+  const pdir = templates.find(t => t.kind === 'pdfs');
+  let lista = [];
+  if (pdir && pdir.handle) {
+    try {
+      if ((await qPerm(pdir.handle, 'read')) === 'granted') {
+        const fechas = new Set(env.results.filter(x => !x.error && x.fecha).map(x => { const d = ymdDate(x.fecha); return String(d.getMonth() + 1).padStart(2, '0') + '_' + String(d.getDate()).padStart(2, '0'); }));
+        for await (const [n, fh] of pdir.handle.entries()) if (fh.kind === 'file' && /\.pdf$/i.test(n) && /Fragua/i.test(n) && fechas.has(n.slice(0, 5))) lista.push(n);
+      }
+    } catch (e) {}
+  }
+  lista.sort();
+  const R = env.recup;
+  return '<div class="mcard sumbar"><div><h2>Recuperar Enviar de una Hoja para Fragua</h2><p class="sub" style="margin:0">Si no guardaste el Excel, el PDF que se armó tiene lo que quedó en Enviar por tienda y clave: se vuelve a poner en la OC con el mismo número. Después usa <b>Guardar Excel con Enviar</b> en cada OC.</p>' +
+    (R ? '<div class="infobox" style="margin:10px 0 0">De <b>' + esc(R.archivo) + '</b>: ' + R.rep.map(r => r.falta ? 'OC ' + esc(r.oc) + ' no está cargada en Sugerido' :
+      'OC ' + esc(r.oc) + ' (PANISA ' + esc(r.suf) + '): ' + r.puestas + ' combinaciones, ' + r.cambios + ' cambiaron' + (r.sinPdf ? ', ' + r.sinPdf + ' tiendas del Excel no están en el PDF (quedaron igual)' : '') + (r.sinExcel.length ? ', ' + r.sinExcel.length + ' tiendas del PDF no están en el Excel' : '') + (r.topadas ? ', ' + r.topadas + ' pasaban el Pedido OC y se dejaron en el pedido' : '') +
+      (r.cuadra === true ? ' · <b>cuadra con el Resumen por clave del PDF ✓</b>' : r.cuadra === false ? ' · <b style="color:var(--bad,#c0392b)">no cuadra con el resumen en ' + r.difR.map(esc).join(', ') + '</b>' : '') +
+      ' · ' + Object.entries(r.tot).filter(([, v]) => v).map(([k, v]) => esc(k) + ' ' + v).join(', ')).join('<br>') + '</div>' : '') +
+    '</div><div class="send-row">' + lista.map(n => '<button class="btn" data-recup="' + esc(n) + '">' + esc(n.replace(/\.pdf$/i, '')) + '</button>').join('') +
+    '<button class="btn' + (lista.length ? '' : ' primary') + '" data-recup="">Elegir PDF…</button></div></div>';
+}
+async function recupClick(nombre) {
+  if (nombre) {
+    const pdir = templates.find(t => t.kind === 'pdfs');
+    try { const fh = await pdir.handle.getFileHandle(nombre); return recuperarEnviar(await fh.getFile()); } catch (e) { toast('No pude abrir ' + nombre + '.'); return; }
+  }
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.pdf,application/pdf';
+  inp.onchange = () => { if (inp.files[0]) recuperarEnviar(inp.files[0]); };
+  inp.click();
+}
 
 // ═════════════ OC de CEDI desde la carpeta de OC Futuras ═════════════
 // Kurt deja los PDF de las OC en "JMFB y PANISA OC Futuras" con nombre "OC Día DD_proveedor.pdf"
@@ -2924,6 +3060,7 @@ function renderEnvioResults() {
       (pdir ? 'Se guarda en la carpeta <b>' + esc(pdir.name) + '</b>.' : (HAS_DIR ? 'Sin carpeta de PDF completos vinculada en Inicio: se descarga.' : 'Se descarga.')) + '</p></div>' +
       '<div class="send-row"><label class="fr-rampa">Rampa <input id="fr-rampa" type="text" inputmode="numeric" value="' + esc(env.rampa || FR_RAMPA_DEF) + '" aria-label="Rampa para la Hoja para Fragua"></label>' + okx.map(o => '<button class="btn" data-fragua="' + o.i + '">PANISA ' + esc(fraguaSuf(o.x)) + (o.x.wbk.form.oc ? ' · OC ' + esc(o.x.wbk.form.oc) : '') + '</button>').join('') +
       (okx.length > 1 ? '<button class="btn primary" data-fragua="all">' + (okx.length > 2 ? 'Todas las OC (' + okx.length + ') en un PDF' : 'Las dos OC en un PDF') + '</button>' : '') + '</div></div>';
+    html += '<div id="recup-box"></div>';
   }
   for (const [i, x] of env.results.entries()) {
     if (x.error) { html += '<div class="mcard"><h2>' + esc(x.f.name) + '</h2><div class="warnbox">' + esc(x.error) + '</div></div>'; continue; }
@@ -2981,6 +3118,7 @@ function renderEnvioResults() {
   box.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => bulkEnviar(env.results[+b.dataset.i], b.dataset.bulk));
   const rb = $('btn-resumen'); if (rb) rb.onclick = openResumen;
   box.querySelectorAll('[data-fragua]').forEach(b => b.onclick = () => generarFragua(b.dataset.fragua, b));
+  const rbx = $('recup-box'); if (rbx) recupHtml().then(h => { rbx.innerHTML = h; rbx.querySelectorAll('[data-recup]').forEach(b => b.onclick = () => recupClick(b.dataset.recup)); });
   wireHora();
   const frr = $('fr-rampa'); if (frr) frr.onchange = () => { const v = frr.value.trim() || FR_RAMPA_DEF; frr.value = v; env.rampa = v; DB.set('fraguaRampa', v).catch(() => {}); toast('Rampa ' + v + ' guardada para la Hoja para Fragua.'); };
   box.querySelectorAll('[data-colreset]').forEach(b => b.onclick = () => { env.colOrder = null; DB.set('envioCols', null).catch(() => {}); renderEnvioResults(); });
