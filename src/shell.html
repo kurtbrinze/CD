@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.43';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.44';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1123,7 +1123,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.43</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.44</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1547,13 +1547,14 @@ async function ocCentroHTML() {
   let h = '<span class="chip" style="cursor:default;gap:6px">OC del Centro · entrega <input type="date" data-ocfecha value="' + ocCentro.fecha + '" style="font:inherit;font-size:12px;border:0;background:transparent;color:inherit;padding:0"></span>';
   if (!ocCentro.h) h += '<button class="chip stale" data-ocacceso><span class="dot"></span>Dar acceso a Crudos</button>';
   if (!lista.length) h += '<span class="chip" style="cursor:default;background:none;border-color:transparent;color:var(--muted);font-weight:400">Sin OC de CEDI en Documentos para esa fecha</span>';
-  lista.forEach(o => { h += '<button class="chip ' + (o.cargada ? 'ok' : '') + '" data-occ="' + esc(o.po) + '" title="' + esc((o.archivo || '') + (o.cargada ? ' · cargada ' + fmtDate(new Date(o.cargada).getTime()) : '')) + '"><span class="dot"></span>' + (o.cargada ? '✓ ' : '') + 'OC ' + esc(o.po) + (o.suf ? ' · PANISA ' + esc(o.suf) : '') + ' · ' + Number(o.unidades || 0).toLocaleString('es-GT') + ' u.</button>'; });
+  lista.forEach(o => { h += '<button class="chip ' + (o.cargada ? 'ok' : '') + '" data-occ="' + esc(o.po) + '" title="' + esc((o.archivo || 'Sin PDF propio: vino en el PDF de OC directas') + (o.cargada ? ' · cargada ' + fmtDate(new Date(o.cargada).getTime()) : '')) + '"><span class="dot"></span>' + (o.cargada ? '✓ ' : '') + (o.archivo ? '' : '⚠ ') + 'OC ' + esc(o.po) + (o.suf ? ' · PANISA ' + esc(o.suf) : '') + ' · ' + Number(o.unidades || 0).toLocaleString('es-GT') + ' u.</button>'; });
   return h;
 }
 async function cargarOcCentro(po) {
   if (!ocCentro.h) await ocCentroLista(true);
   const h = ocCentro.h, o = ocCentro.idx && ocCentro.idx.ocs[po];
   if (!h || !o) { barMsg('ingreso', 'Hace falta acceso a la carpeta Crudos (elígela en Documentos del Centro).', 'warn'); return; }
+  if (!o.archivo) { barMsg('ingreso', 'La OC ' + po + ' vino dentro del PDF de OC directas: para cargarla aquí suelta en Documentos el PDF de esa OC (el que bajas del portal).', 'warn'); return; }
   try {
     let d = h; const partes = o.archivo.split('/'); const nom = partes.pop();
     for (const p of partes) d = await d.getDirectoryHandle(p);
