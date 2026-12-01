@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.46';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.47';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1123,7 +1123,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.46</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.47</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1709,8 +1709,11 @@ async function cargarOcCentro(nombre) {
   const o = ocCentro.lista.find(x => x.nombre === nombre);
   if (!ocCentro.h || !o) { barMsg('ingreso', 'Hace falta acceso a la carpeta de OC Futuras.', 'warn'); return; }
   try {
-    const f = await o.fh.getFile();
+    /* Se copia a memoria antes de renombrar: el File del disco deja de leerse cuando el archivo cambia de nombre. */
+    const f0 = await o.fh.getFile();
+    const f = new File([await f0.arrayBuffer()], f0.name, { type: f0.type || 'application/pdf', lastModified: f0.lastModified });
     await injectFile('ingreso', 'file-pdf', f);
+    await new Promise(r => setTimeout(r, 1500));
     /* La X en el nombre, como se hacía a mano. */
     if (!o.cargada) {
       let ok = false;
