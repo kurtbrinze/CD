@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.53';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.54';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -238,6 +238,12 @@ button{font:inherit;cursor:pointer}
 .ctab .ct-in{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text)}
 .ctab tr.hoy td{background:rgba(255,194,32,.12)}
 .ctab td{white-space:nowrap}
+.cpy{border:1px dashed var(--line);background:transparent;color:var(--text);border-radius:6px;padding:2px 7px;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:copy}
+.cpy.b{font-weight:700}
+.cpy:hover{border-color:var(--blue)}
+.cpy.ok{border-style:solid;border-color:#16a34a;color:#16a34a}
+.ctab tr.sincita td{background:rgba(248,113,113,.10)}
+.ctab tr.sincita .ct-in[data-f=cita]{border-color:#f87171}
 .envtab{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
 .envtab table{border-collapse:collapse;width:100%;font-size:13px}
 .envtab th{position:sticky;top:0;background:#f3f6fb;text-align:left;font-weight:600;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
@@ -591,6 +597,12 @@ button{font:inherit;cursor:pointer}
 .ctab .ct-in{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text)}
 .ctab tr.hoy td{background:rgba(255,194,32,.12)}
 .ctab td{white-space:nowrap}
+.cpy{border:1px dashed var(--line);background:transparent;color:var(--text);border-radius:6px;padding:2px 7px;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:copy}
+.cpy.b{font-weight:700}
+.cpy:hover{border-color:var(--blue)}
+.cpy.ok{border-style:solid;border-color:#16a34a;color:#16a34a}
+.ctab tr.sincita td{background:rgba(248,113,113,.10)}
+.ctab tr.sincita .ct-in[data-f=cita]{border-color:#f87171}
 .envtab{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
 .envtab table{border-collapse:collapse;width:100%;font-size:13px}
 .envtab th{position:sticky;top:0;background:#1F232B;text-align:left;font-weight:600;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
@@ -949,6 +961,12 @@ button{font:inherit;cursor:pointer}
 .ctab .ct-in{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text)}
 .ctab tr.hoy td{background:rgba(255,194,32,.12)}
 .ctab td{white-space:nowrap}
+.cpy{border:1px dashed var(--line);background:transparent;color:var(--text);border-radius:6px;padding:2px 7px;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:copy}
+.cpy.b{font-weight:700}
+.cpy:hover{border-color:var(--blue)}
+.cpy.ok{border-style:solid;border-color:#16a34a;color:#16a34a}
+.ctab tr.sincita td{background:rgba(248,113,113,.10)}
+.ctab tr.sincita .ct-in[data-f=cita]{border-color:#f87171}
 .envtab{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
 .envtab table{border-collapse:collapse;width:100%;font-size:13px}
 .envtab th{position:sticky;top:0;background:#E6EAEF;text-align:left;font-weight:600;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
@@ -1222,7 +1240,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.53</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.54</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2206,6 +2224,7 @@ async function scanAttachments(interactive) {
   found.forEach(a => { const k = baseKey(a.file.name); if (!best[k] || a.file.lastModified > best[k].file.lastModified || a.src === 'manual') best[k] = a; });
   const ord = { qr:0, cons:1, otro:2 };
   mail.found = Object.values(best).sort((a, b) => (ord[a.type] - ord[b.type]) || a.file.name.localeCompare(b.file.name));
+  try { const q = mail.found.filter(a => a.type === 'qr' && a.oc).map(a => a.oc); if (q.length) ctrlMarcarVarias(q, { qrEnt: 'Si' }); } catch (e) {}
   // Consolidado: si hay varios para las mismas OC, se queda el más reciente
   const cons = mail.found.filter(a => a.type === 'cons');
   if (cons.length > 1) {
@@ -2367,6 +2386,10 @@ async function buildEml() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(m.blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   toast('Borrador descargado: abrilo con doble clic para que Outlook lo muestre listo para enviar.', 6500);
+  marcarCorreo();
+}
+function marcarCorreo() {
+  try { const f = mail.fecha; if (!f || !mail.data) return; const vs = new Set(Object.keys(VENDOR_SUFFIX)); ctrlMarcarVarias(mail.data.records.filter(r => r.fecha === f && vs.has(r.vendor) && r.oc).map(r => r.oc), { email: 'Si' }); } catch (e) {}
 }
 
 // Arma el correo completo (MIME). forGmail: sin la marca de borrador de Outlook.
@@ -2480,6 +2503,7 @@ async function gmailCreateDraft() {
     if (!gmail.email) { try { gmail.email = (await gmailFetch('https://gmail.googleapis.com/gmail/v1/users/me/profile')).emailAddress || ''; } catch (e) {} }
     const msgId = (d.message && d.message.id) || d.id;
     gmail.lastDraft = { url: gmailDraftUrl(gmail.email || hint, msgId), at: Date.now(), count: m.count, subject: m.subject };
+    marcarCorreo();
     const w = window.open(gmail.lastDraft.url, '_blank'); if (w) { try { w.opener = null; } catch (e) {} }
     toast(w ? 'Borrador creado en Gmail. Revisalo y tocá Enviar.' : 'Borrador creado en Gmail. Tocá "Abrir borrador en Gmail".', 6500);
   } catch (e) {
@@ -3705,6 +3729,58 @@ async function ctrlMarcar(oc, cambios) {
   await ctrlSave();
   if (current === 'control') renderControl();
 }
+async function ctrlMarcarVarias(ocs, cambios) {
+  await ctrlLoad(); if (!ctrl.data) return 0;
+  let n = 0;
+  new Set(ocs.map(String)).forEach(oc => {
+    const r = ctrlRow(oc); if (!r) return;
+    const ch = Object.keys(cambios).filter(k => r[k] !== cambios[k]); if (!ch.length) return;
+    ch.forEach(k => { r[k] = cambios[k]; }); r.ed = Array.from(new Set((r.ed || []).concat(ch))); n++;
+  });
+  if (n) { await ctrlSave(); if (current === 'control') renderControl(); }
+  return n;
+}
+// Para Ingreso Pedidos: cita y hora de la OC desde el Control de OC de la app
+window.ctrlCitaDe = po => {
+  const r = ctrl.data && ctrl.data.rows.find(x => x.oc === String(po).replace(/^0+/, ''));
+  if (!r) return null;
+  const m = /^(\d{1,2}):(\d{2})/.exec(r.hora || '');
+  return { found: true, cita: String(r.cita || '').replace(/\.0+$/, ''), hora: m ? (+m[1] * 60 + +m[2]) / 1440 : null };
+};
+// OC nuevas desde el PDF de Walmart: proveedor, OC, Cancel Date y unidades
+async function ctrlDesdePdf(file) {
+  const w = await ingresoHelper();
+  const info = await w.getPdfOcInfo(new Uint8Array(await file.arrayBuffer()), w.eval('browserIo'));
+  const sup = info && info.supplierNumber ? String(info.supplierNumber).trim() : '';
+  if (!info || !info.poNumber) return { archivo: file.name, error: 'no es una OC de Walmart' };
+  if (!VENDOR_SUFFIX[sup]) return { archivo: file.name, oc: info.poNumber, error: 'el proveedor ' + (sup || '?') + ' no es PANISA 1 ni 2' };
+  const cd = info.cancelDate;
+  const fecha = cd ? cd.y + '-' + String(cd.m).padStart(2, '0') + '-' + String(cd.d).padStart(2, '0') : '';
+  const nuevo = await ctrlUpsertApp({ vendor: sup, oc: String(info.poNumber).trim(), fecha, uni: info.units || null }, true);
+  return { archivo: file.name, oc: info.poNumber, nuevo };
+}
+const OC_DE_NOMBRE = n => { const m = /^x?\s*(\d{9,11})\b/i.exec(n.trim()); return m ? m[1] : null; };
+async function ctrlBuscarFuturas(interactive) {
+  const rec = templates.find(t => t.kind === 'ocfuturas');
+  if (!rec || !rec.handle) return { sin: true, res: [] };
+  let perm = await qPerm(rec.handle, 'read').catch(() => 'denied');
+  if (perm !== 'granted' && interactive) perm = await rec.handle.requestPermission({ mode: 'read' }).catch(() => 'denied');
+  if (perm !== 'granted') return { perm: true, res: [] };
+  await ctrlLoad();
+  const res = [], hoy = addDays(todayYMD(), -3);
+  const walk = async (h, depth) => {
+    for await (const [nm, e] of h.entries()) {
+      if (e.kind === 'file' && /\.pdf$/i.test(nm)) {
+        const oc = OC_DE_NOMBRE(nm); if (!oc || ctrlRow(oc)) continue;
+        const f = await e.getFile();
+        if (f.lastModified < Date.parse(hoy) - 30 * 864e5) continue;   // solo PDF recientes
+        try { res.push(await ctrlDesdePdf(f)); } catch (err) { res.push({ archivo: nm, error: err.message || String(err) }); }
+      } else if (e.kind === 'directory' && depth < 1) await walk(e, depth + 1);
+    }
+  };
+  await walk(rec.handle, 0);
+  return { res };
+}
 const DIAS_ES = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado'];
 async function ctrlUpsertApp(o, force) {
   await ctrlLoad();
@@ -3780,6 +3856,19 @@ async function openControl() {
   await ctrlLoad();
   env.hist = await histAll();
   renderControl();
+  // OC nuevas en la carpeta de OC Futuras (sin pedir permiso: si falta, se avisa)
+  try {
+    const r = await ctrlBuscarFuturas(false);
+    if (r.perm) { const m = $('ct-msg'); if (m) { m.innerHTML = '<div class="infobox" style="margin-top:10px">Para tomar las OC nuevas de OC Futuras falta dar acceso. <button class="btn" id="ct-perm">Dar acceso</button></div>'; $('ct-perm').onclick = async () => { const x = await ctrlBuscarFuturas(true); renderControl(); ctrlMsgRes(x.res); }; } }
+    else if (r.res.length) { renderControl(); ctrlMsgRes(r.res); }
+  } catch (e) { console.warn('OC Futuras', e); }
+}
+function ctrlMsgRes(res) {
+  const m = $('ct-msg'); if (!m || !res || !res.length) return;
+  const nuevos = res.filter(r => r.nuevo), ya = res.filter(r => !r.error && !r.nuevo), mal = res.filter(r => r.error);
+  m.innerHTML = (nuevos.length ? '<div class="okbox" style="margin-top:10px"><span>OC nuevas: ' + nuevos.map(r => '<b>' + esc(r.oc) + '</b>').join(', ') + '. Copiá Vendor Number y OC para pedir la cita en el portal y escribila en la columna Cita.</span></div>' : '') +
+    (ya.length ? '<div class="infobox" style="margin-top:10px"><span>Ya estaban: ' + ya.map(r => esc(r.oc)).join(', ') + '.</span></div>' : '') +
+    (mal.length ? '<div class="warnbox" style="margin:10px 0 0">' + mal.map(r => esc(r.archivo) + ': ' + esc(r.error)).join('<br>') + '</div>' : '');
 }
 function stBtn(r, k) {
   const v = r[k] || '';
@@ -3794,9 +3883,11 @@ function renderControl() {
   const hist = env.hist || {};
   let html = '<div class="mcard"><div class="sec-h"><h2>Control de OC</h2><span class="send-row">' +
     '<button class="btn" id="ct-imp">' + (d && d.importedAt ? 'Volver a importar del Excel' : 'Importar del Excel Control OC') + '</button>' +
-    '<button class="btn primary" id="ct-add">Agregar OC</button></span></div>' +
-    '<p class="sub" style="margin:0">' + (d ? d.rows.length + ' OC' + (d.importedAt ? ' · importado del Excel el ' + esc(fmtDate(d.importedAt)) : '') + '. Las OC nuevas entran solas al leer el PDF en Ingreso Pedidos; el FBD se marca al armarlo y el cierre al cerrar el envío. Lo que cambiás aquí gana sobre el Excel si lo volvés a importar.'
+    '<button class="btn" id="ct-add">Agregar a mano</button><button class="btn primary" id="ct-pdf">Agregar OC desde el PDF…</button></span></div>' +
+    '<p class="sub" style="margin:0">' + (d ? d.rows.length + ' OC' + (d.importedAt ? ' · importado del Excel el ' + esc(fmtDate(d.importedAt)) : '') + '. Las OC entran con su PDF (aquí, desde OC Futuras o en Ingreso Pedidos), y la cita que escribís aquí la usa Ingreso Pedidos. Se marcan solos: FBD al armarlo, QR Ent cuando aparece el PDF de QR, QR Gar con la Hoja para Fragua y Email al crear el borrador. Crom y POD son a mano.'
       : 'Todavía no hay datos. Importá tu "Control OC FBD POD.xlsx" (pestañas OCs, OC x Item, eMAIL y Data Val) ' + (link ? '— está vinculado en Inicio.' : '— o vinculalo en Inicio.')) + '</p>' +
+    '<div class="dropbox" id="ct-drop" style="margin-top:12px">Soltá aquí los PDF de las OC de Walmart: entran con su Vendor Number, OC, fecha de entrega y unidades, listas para pedir la cita. ' +
+      (templates.find(t => t.kind === 'ocfuturas') ? 'También reviso la carpeta de OC Futuras cada vez que abrís esta pantalla.' : 'Si vinculás la carpeta de OC Futuras en Inicio, las tomo de ahí solas.') + '</div>' +
     '<div id="ct-msg"></div></div>';
   if (d && d.rows.length) {
     const q = ctrl.q.trim();
@@ -3808,14 +3899,17 @@ function renderControl() {
       '<select id="ct-prov" style="font:inherit;padding:6px 8px;border:1.5px solid var(--line);border-radius:7px"><option value="">Todos</option>' + provs.map(p => '<option' + (p === ctrl.prov ? ' selected' : '') + '>' + esc(p) + '</option>').join('') + '</select>' +
       '<input id="ct-q" placeholder="Buscar OC o cita" value="' + esc(ctrl.q) + '" style="font:inherit;padding:6px 10px;border:1.5px solid var(--line);border-radius:7px;width:190px">' +
       '<span class="hint" style="margin:0">' + rows.length + ' OC</span></div>' +
-      '<div class="envtab ctab"><table><thead><tr><th>Proveedor</th><th>OC</th><th>Día</th><th>Entrega</th><th class="n">Unidades</th><th>Cita</th><th>Rev</th><th>Hora</th>' +
+      '<div class="envtab ctab"><table><thead><tr><th>Proveedor</th><th>Vendor Number</th><th>OC</th><th>Día</th><th>Entrega</th><th class="n">Unidades</th><th>Cita</th><th>Rev</th><th>Hora</th>' +
       CTRL_ST.map(k => '<th>' + CTRL_HDR[k] + '</th>').join('') + '<th>Camión</th><th>Cierre en la app</th></tr></thead><tbody>' +
       rows.map(r => {
         const h = hist[r.oc];
         const uni = r.uni != null ? r.uni : (d.items[r.oc] ? Object.values(d.items[r.oc]).reduce((a, b) => a + b, 0) : null);
-        return '<tr class="' + (r.fecha === hoy ? 'hoy' : r.fecha > hoy ? 'fut' : '') + '"><td>' + esc(r.prov) + '</td><td><b>' + esc(r.oc) + '</b>' + (r.origen === 'app' ? ' <span class="mut">app</span>' : '') + '</td><td>' + esc(r.day || '') + '</td><td>' + esc(r.fecha ? chipDate(r.fecha) : '') + '</td>' +
+        const sinCita = r.fecha >= hoy && !/\d/.test(r.cita || '');
+        return '<tr class="' + (r.fecha === hoy ? 'hoy' : r.fecha > hoy ? 'fut' : '') + (sinCita ? ' sincita' : '') + '"><td>' + esc(r.prov) + '</td>' +
+          '<td><button class="cpy" data-cpy="' + esc(r.vendor) + '" title="Copiar Vendor Number">' + esc(r.vendor) + '</button></td>' +
+          '<td><button class="cpy b" data-cpy="' + esc(r.oc) + '" title="Copiar OC">' + esc(r.oc) + '</button>' + (r.origen === 'app' ? ' <span class="mut">nueva</span>' : '') + '</td><td>' + esc(r.day || '') + '</td><td>' + esc(r.fecha ? r.fecha.split('-').reverse().join('/') : '') + '</td>' +
           '<td class="n">' + (uni != null ? nf(uni) : '') + '</td>' +
-          '<td><input class="ct-in" data-f="cita" data-oc="' + esc(r.oc) + '" value="' + esc(r.cita || '') + '" inputmode="numeric" style="width:96px"></td>' +
+          '<td><input class="ct-in" data-f="cita" data-oc="' + esc(r.oc) + '" value="' + esc(r.cita || '') + '" inputmode="numeric" placeholder="Cita" style="width:96px"></td>' +
           '<td><button class="stb ' + (r.rev === '✔' ? 'si' : r.rev ? 'pend' : '') + '" data-rev="' + esc(r.oc) + '">' + esc(r.rev || '·') + '</button></td>' +
           '<td><input class="ct-in" type="time" data-f="hora" data-oc="' + esc(r.oc) + '" value="' + esc(r.hora || '') + '" style="width:118px"></td>' +
           CTRL_ST.map(k => '<td>' + stBtn(r, k) + '</td>').join('') +
@@ -3843,6 +3937,23 @@ function renderControl() {
     } catch (e) { msg(esc(e.message || String(e)), 'warnbox'); }
   };
   $('ct-add').onclick = () => dlgAgregarOC();
+  const porPdf = async files => {
+    files = files.filter(f => /\.pdf$/i.test(f.name)); if (!files.length) return;
+    msg('Leyendo ' + files.length + (files.length === 1 ? ' PDF…' : ' PDF…'), 'infobox');
+    const res = [];
+    for (const f of files) { try { res.push(await ctrlDesdePdf(f)); } catch (e) { res.push({ archivo: f.name, error: e.message || String(e) }); } }
+    renderControl(); ctrlMsgRes(res);
+  };
+  $('ct-pdf').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.pdf'; i.onchange = () => porPdf(Array.from(i.files)); i.click(); };
+  const dz = $('ct-drop');
+  dz.onclick = () => $('ct-pdf').click();
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); };
+  dz.ondragleave = () => dz.classList.remove('over');
+  dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); porPdf(Array.from(e.dataTransfer.files)); };
+  box.querySelectorAll('[data-cpy]').forEach(b => b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.cpy); } catch (e) { const t = document.createElement('textarea'); t.value = b.dataset.cpy; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 900); toast('Copiado: ' + b.dataset.cpy, 1600);
+  });
   const ds = $('ct-desde'); if (ds) ds.onchange = () => { ctrl.desde = ds.value; renderControl(); };
   const pv = $('ct-prov'); if (pv) pv.onchange = () => { ctrl.prov = pv.value; renderControl(); };
   const qq = $('ct-q'); if (qq) qq.onchange = () => { ctrl.q = qq.value; renderControl(); };
@@ -4366,6 +4477,7 @@ async function generarFragua(which, btn) {
     if (gar) {
       const d = ymdDate(gar.fecha), cuando = DIA_LARGO[d.getDay()].toLowerCase() + ' ' + dmyOf(d);
       const sinPlaca = gar.items.filter(it => !it.g.placa).map(it => it.g.cita);
+      try { ctrlMarcarVarias([].concat(...gar.items.map(it => it.g.ocs || [])), { qrGar: 'Si' }); } catch (e) {}
       garitaMsg = ' Con QR Garita de la entrega anterior (' + cuando + ', ' + gar.items.map(it => 'cita ' + it.g.cita).join(' y ') + ') en una hoja horizontal al final.' +
         (sinPlaca.length ? ' Ojo: el Control OC no tiene placa para ' + sinPlaca.join(' y ') + '.' : '');
       if (gBack) {
@@ -4848,6 +4960,7 @@ setInterval(() => { const k = ymdOf(new Date()); if (railState.lastDay !== k) { 
 
 // ═════════════ Arranque ═════════════
 (async function init() {
+  ctrlLoad().catch(() => {});
   renderNav(); renderDock(); updateNet();
   const fr = $('fs-retry'); if (fr) fr.onclick = retryFs;
   await loadTemplates();
