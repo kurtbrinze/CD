@@ -2117,6 +2117,13 @@ function buildFullSheetCopyEdits(rows, sst) {
 
 // Extracts PDF header fields (Supplier Number, PO Number, Ship Store) for
 // the same preflight check, without running the full item-matching pipeline.
+// Encabezado + unidades totales de la OC (para el Control de OC)
+async function getPdfOcInfo(pdfBytes, io) {
+  const lines = await parsePdf(pdfBytes, io.inflate);
+  const info = extractHeaderInfo(lines);
+  try { const po = parsePO(lines); let u = 0; Object.values(po.items).forEach(p => p.forEach(([, q]) => { u += q; })); info.units = u || null; } catch (e) { info.units = null; }
+  return info;
+}
 async function getPdfHeaderInfo(pdfBytes, io) {
   const lines = await parsePdf(pdfBytes, io.inflate);
   return extractHeaderInfo(lines);
@@ -2140,7 +2147,11 @@ function horaToFraction(v) {
   return (h * 3600 + mi * 60 + se) / 86400;
 }
 function fractionToHora(f) { if (f == null) return ''; const t = Math.round(f * 1440); let h = Math.floor(t / 60) % 24; const mi = t % 60; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + String(mi).padStart(2, '0') + ' ' + ap; }
+// Control de OC de la app (Envíos al CD): si la OC está ahí, manda sobre el Excel
+function appCita(po) { try { const f = window.parent && window.parent !== window && window.parent.ctrlCitaDe; return f ? f(po) : null; } catch (e) { return null; } }
 async function lookupCitaInControlOc(controlBytes, io, poNumber, tableName) {
+  const ap = appCita(poNumber); if (ap) return ap;
+  if (!controlBytes || !controlBytes.length) return { found: false, cita: '' };
   tableName = tableName || 'PANISA';
   const entries = parseZip(controlBytes);
   const readText = (name) => readEntryText(entries, name, io.inflateRaw);
@@ -2889,10 +2900,10 @@ if (typeof module !== 'undefined' && module.exports) {
     if (myToken !== state.citaToken) return;
     const show = (cls, html) => { citaCheckEl.className = 'cita-check ' + cls; citaCheckEl.innerHTML = html; citaCheckEl.style.display = 'block'; };
     if (!po) { show('warn', 'No se encontró el Purchase Order Number en el PDF.'); return; }
-    if (!state.ctrlFile) { show('warn', 'Formulario de Entrega: se ingresará la OC <b>' + escapeHtml(po) + '</b> en D8. Carga el Control OC para ingresar también la cita en D6.'); return; }
+    if (!state.ctrlFile && !appCita(po)) { show('warn', 'Formulario de Entrega: se ingresará la OC <b>' + escapeHtml(po) + '</b> en D8. Carga el Control OC para ingresar también la cita en D6.'); return; }
     show('ok', 'Buscando la cita de la OC ' + escapeHtml(po) + ' en el Control OC…');
     try {
-      const r = await lookupCitaInControlOc(await readFileAsBytes(state.ctrlFile), browserIo, po, 'PANISA');
+      const r = await lookupCitaInControlOc(state.ctrlFile ? await readFileAsBytes(state.ctrlFile) : null, browserIo, po, 'PANISA');
       if (myToken !== state.citaToken) return;
       if (r.found && /^\d+$/.test(r.cita)) show('ok', '✓ Formulario de Entrega: OC <b>' + escapeHtml(po) + '</b> en D8, cita <b>' + escapeHtml(r.cita) + '</b> en D6' +
         (r.hora != null ? ' y hora <b>' + escapeHtml(fractionToHora(r.hora)) + '</b> en G6.' : '. El Control OC no tiene HORA para esta cita: G6 queda como está.'));
@@ -3038,6 +3049,7 @@ if (typeof module !== 'undefined' && module.exports) {
       const opts = {};
       if (inventoryBytes) opts.inventoryBytes = inventoryBytes;
       if (controlOcBytes) opts.controlOcBytes = controlOcBytes;
+      else if (window.parent !== window && window.parent.ctrlCitaDe) opts.controlOcBytes = new Uint8Array(0);
       if (lastCalcBytes) opts.lastCalcBytes = lastCalcBytes;
       const result = await processOrder(pdfBytes, xlsmBytes, browserIo, opts);
 
