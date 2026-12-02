@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.52';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.53';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -230,7 +230,14 @@ button{font:inherit;cursor:pointer}
 @media (max-width:760px){ .crow{grid-template-columns:56px 1fr auto} .mail{padding:16px 12px 40px} .dock{grid-template-columns:repeat(2,1fr)} }
 
 /* ── Sugerido de envío ──────────────────────── */
-#v-sugerido .scroll{flex:1;min-height:0;overflow:auto}
+#v-sugerido .scroll,#v-control .scroll{flex:1;min-height:0;overflow:auto}
+.stb{min-width:42px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:3px 7px;font-size:12px;font-weight:700}
+.stb.si{background:#e8f6ee;border-color:#9fd8b4;color:#166534}
+.stb.pend{background:#fff4e0;border-color:#f3c98b;color:#8a4b00}
+.stb.otro{color:var(--text)}
+.ctab .ct-in{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text)}
+.ctab tr.hoy td{background:rgba(255,194,32,.12)}
+.ctab td{white-space:nowrap}
 .envtab{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
 .envtab table{border-collapse:collapse;width:100%;font-size:13px}
 .envtab th{position:sticky;top:0;background:#f3f6fb;text-align:left;font-weight:600;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
@@ -576,7 +583,14 @@ button{font:inherit;cursor:pointer}
 @media (max-width:760px){ .crow{grid-template-columns:56px 1fr auto} .mail{padding:16px 12px 40px} .dock{grid-template-columns:repeat(2,1fr)} }
 
 /* ── Sugerido de envío ──────────────────────── */
-#v-sugerido .scroll{flex:1;min-height:0;overflow:auto}
+#v-sugerido .scroll,#v-control .scroll{flex:1;min-height:0;overflow:auto}
+.stb{min-width:42px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:3px 7px;font-size:12px;font-weight:700}
+.stb.si{background:#e8f6ee;border-color:#9fd8b4;color:#166534}
+.stb.pend{background:#fff4e0;border-color:#f3c98b;color:#8a4b00}
+.stb.otro{color:var(--text)}
+.ctab .ct-in{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text)}
+.ctab tr.hoy td{background:rgba(255,194,32,.12)}
+.ctab td{white-space:nowrap}
 .envtab{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
 .envtab table{border-collapse:collapse;width:100%;font-size:13px}
 .envtab th{position:sticky;top:0;background:#1F232B;text-align:left;font-weight:600;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
@@ -927,7 +941,14 @@ button{font:inherit;cursor:pointer}
 @media (max-width:760px){ .crow{grid-template-columns:56px 1fr auto} .mail{padding:16px 12px 40px} .dock{grid-template-columns:repeat(2,1fr)} }
 
 /* ── Sugerido de envío ──────────────────────── */
-#v-sugerido .scroll{flex:1;min-height:0;overflow:auto}
+#v-sugerido .scroll,#v-control .scroll{flex:1;min-height:0;overflow:auto}
+.stb{min-width:42px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:3px 7px;font-size:12px;font-weight:700}
+.stb.si{background:#e8f6ee;border-color:#9fd8b4;color:#166534}
+.stb.pend{background:#fff4e0;border-color:#f3c98b;color:#8a4b00}
+.stb.otro{color:var(--text)}
+.ctab .ct-in{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text)}
+.ctab tr.hoy td{background:rgba(255,194,32,.12)}
+.ctab td{white-space:nowrap}
 .envtab{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px}
 .envtab table{border-collapse:collapse;width:100%;font-size:13px}
 .envtab th{position:sticky;top:0;background:#E6EAEF;text-align:left;font-weight:600;padding:8px 9px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
@@ -1191,11 +1212,17 @@ table,td,th{font-variant-numeric:tabular-nums}
       </div>
       <div class="scroll"><div class="envwrap" id="envio"></div></div>
     </section>
+    <section class="view" id="v-control" aria-label="Control de OC">
+      <div class="bar"><div class="bar-title"><span class="nav-num">7</span>Control de OC</div>
+        <div class="bar-chips"><span class="chip" style="cursor:default;background:none;border-color:transparent;color:var(--muted);font-weight:400">OC, citas, FBD, QR, correo y POD · historial de lo enviado</span></div>
+      </div>
+      <div class="scroll"><div class="envwrap" id="control"></div></div>
+    </section>
     <!-- Las vistas de herramienta se crean bajo demanda -->
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.52</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.53</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1207,6 +1234,7 @@ const TOOL_SRC = JSON.parse(document.getElementById('tool-sources').textContent)
 
 // ═════════════ Catálogo de herramientas ═════════════
 const ICONS = {
+  control:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 9v11"/><path d="M12 13l1.5 1.5L17 11"/></svg>',
   home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>',
   ingreso:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/><path d="M9 13h6M9 17h6M9 9h2"/></svg>',
   entregas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>',
@@ -1222,6 +1250,7 @@ const TOOLS = [
   { id:'ingreso',     n:4, name:'Ingreso Pedidos',      short:'Pedidos',    desc:'OC en PDF a la plantilla CD PANISA, con OC y cita en el Formulario de Entrega.' },
   { id:'sugerido',    n:5, name:'Sugerido envío',       short:'Sugerido',   desc:'Calcula cuánto enviar por tienda e ítem y te deja decidir la columna Enviar.', native:true },
   { id:'correo',      n:6, name:'Correo a CEDI',        short:'Correo',     desc:'Formulario de entrega al CEDI con QR y Consolidado adjuntos.', native:true },
+  { id:'control',     n:7, name:'Control de OC',        short:'Control OC', desc:'Seguimiento de OC y lo enviado, sin el Excel Control OC.', native:true },
 ];
 const toolById = id => TOOLS.find(t => t.id === id);
 
@@ -1256,8 +1285,9 @@ if (HAS_DIR) KINDS.garita = { label:'Carpeta de QR Garita (respaldo)', help:'Don
 if (HAS_DIR) KINDS.ocfuturas = { label:'Carpeta de OC Futuras', help:'JMFB y PANISA OC Futuras: los PDF "2301070226 Jue 03_2.pdf"; los cargados llevan X adelante', dir:true, write:true, tool:'ingreso', staleDays:null };
 if (HAS_DIR) KINDS.listado = { label:'Carpeta OC Listado (Para Mario Coj Panisa)', help:'Donde «Cerrar envío» guarda "OC <OC> Listado.xlsx" para facturación', dir:true, write:true, tool:'sugerido', staleDays:null };
 if (HAS_DIR) KINDS.formulario = { label:'Carpeta Formulario Entrega Panisa', help:'Donde «Cerrar envío» guarda "PANIFICADORA AMERICANA SA <OC>.xlsx"', dir:true, write:true, tool:'sugerido', staleDays:null };
+if (HAS_DIR) KINDS.fbd = { label:'Carpeta FBD (PANISA\\FBD)', help:'El FBD de Walmart lleno se guarda en su año y mes: 2026\\12 Diciembre\\FBD_<cita>_<día>.xlsx', dir:true, write:true, tool:'sugerido', staleDays:null };
 if (HAS_DIR) KINDS.carpeta = { label:'Carpeta de archivos generados', help:'Donde guardás los PDF de QR y el Excel del Generador QR Entrega', dir:true, tool:'correo', staleDays:null };
-const KIND_ORDER = ['cdpanisa','inventario','generador','controloc'].concat(HAS_DIR ? ['ocfuturas','carpeta','calculos','listado','formulario','pdfs','garita'] : []);
+const KIND_ORDER = ['cdpanisa','inventario','generador','controloc'].concat(HAS_DIR ? ['ocfuturas','carpeta','calculos','listado','formulario','fbd','pdfs','garita'] : []);
 
 // ═════════════ Utilidades ═════════════
 const $ = id => document.getElementById(id);
@@ -1506,6 +1536,7 @@ function go(id, opts = {}) {
   document.querySelectorAll('#nav .nav-item').forEach(b => { if (b.dataset.go === id) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   if (id === 'home') { $('v-home').classList.add('on'); renderHome(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); return; }
   if (id === 'sugerido') { $('v-sugerido').classList.add('on'); if (location.hash !== '#sugerido') history.replaceState(null, '', '#sugerido'); openEnvio(!!opts.user); return; }
+  if (id === 'control') { $('v-control').classList.add('on'); if (location.hash !== '#control') history.replaceState(null, '', '#control'); openControl(); return; }
   if (id === 'correo') { $('v-correo').classList.add('on'); if (location.hash !== '#correo') history.replaceState(null, '', '#correo'); openCorreo(!!opts.user); return; }
   const v = ensureView(id, {});
   v.section.classList.add('on');
@@ -1873,6 +1904,7 @@ async function ingresoPdfLoaded(file) {
   let info = null;
   try { info = await w.getPdfHeaderInfo(new Uint8Array(await file.arrayBuffer()), w.eval('browserIo')); } catch (e) {}
   const sup = info && info.supplierNumber ? String(info.supplierNumber).trim() : '';
+  if (sup && info.poNumber && VENDOR_SUFFIX[sup]) { try { const cd = info.cancelDate; await ctrlUpsertApp({ vendor: sup, oc: String(info.poNumber).trim(), fecha: cd ? cd.y + '-' + String(cd.m).padStart(2, '0') + '-' + String(cd.d).padStart(2, '0') : '' }); } catch (e) {} }
   if (!sup) { barMsg('ingreso', 'No pude leer el Supplier Number del PDF. Elegí la plantilla a mano.', 'warn'); return; }
   const po = info.poNumber ? ' (PO ' + info.poNumber + ')' : '';
   const xlsmFilled = filledIn('ingreso', 'fname-xlsm');
@@ -1982,6 +2014,18 @@ async function readSheetCells(w, buf, sheetName) {
 
 async function loadMailData(interactive) {
   const rec = templates.find(t => t.kind === 'controloc');
+  await ctrlLoad();
+  if (ctrl.data && ctrl.data.rows.length) {
+    // El Control de OC de la app manda; si el Excel vinculado cambió después de importarlo, se vuelve a importar (lo de la app gana).
+    let file = null;
+    if (rec) { try { file = await fileFromTemplate(rec, false); } catch (e) {} }
+    if (file && ctrl.data.importedAt && file.name + '|' + file.lastModified + '|' + file.size !== ctrl.data.fileKey && file.lastModified > ctrl.data.importedAt) { try { await ctrlImport(file); } catch (e) { console.warn('Control OC', e); } }
+    const key = 'app|' + (ctrl.data.savedAt || 0);
+    if (mail.data && mail.dataKey === key) return mail.data;
+    mail.data = { file, records: ctrlRecords(), cells: ctrl.data.cells || {}, dayMap: ctrl.data.dayMap || {} };
+    mail.dataKey = key;
+    return mail.data;
+  }
   if (!rec) { const e = new Error('Vinculá el Control OC FBD POD en Inicio.'); e.code = 'nolink'; throw e; }
   const file = await fileFromTemplate(rec, interactive);
   const key = file.name + '|' + file.lastModified + '|' + file.size;
@@ -3143,6 +3187,9 @@ function renderEnvioResults() {
       (pdir ? 'Se guarda en la carpeta <b>' + esc(pdir.name) + '</b>.' : (HAS_DIR ? 'Sin carpeta de PDF completos vinculada en Inicio: se descarga.' : 'Se descarga.')) + '</p></div>' +
       '<div class="send-row"><label class="fr-rampa">Rampa <input id="fr-rampa" type="text" inputmode="numeric" value="' + esc(env.rampa || FR_RAMPA_DEF) + '" aria-label="Rampa para la Hoja para Fragua"></label>' + okx.map(o => '<button class="btn" data-fragua="' + o.i + '">PANISA ' + esc(fraguaSuf(o.x)) + (o.x.wbk.form.oc ? ' · OC ' + esc(o.x.wbk.form.oc) : '') + '</button>').join('') +
       (okx.length > 1 ? '<button class="btn primary" data-fragua="all">' + (okx.length > 2 ? 'Todas las OC (' + okx.length + ') en un PDF' : 'Las dos OC en un PDF') + '</button>' : '') + '</div></div>';
+    const nCer = env.results.filter(x => x.cierreFiles).length;
+    if (nCer) html += '<div class="mcard sumbar frag"><div><h2>Generador QR Entrega</h2><p class="sub" style="margin:0">' + nCer + (nCer === 1 ? ' OC cerrada' : ' OC cerradas') + ' en esta sesión: paso su Formulario y su OC Listado directo al Generador QR (hasta 4).</p></div><div class="send-row"><button class="btn primary" id="btn-algen">Pasar al Generador QR</button></div></div>';
+    html += fbdCardHtml();
     html += '<div id="recup-box"></div>';
   }
   for (const [i, x] of env.results.entries()) {
@@ -3207,6 +3254,8 @@ function renderEnvioResults() {
   box.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => cerrarEnvio(env.results[+b.dataset.cerrar], b));
   box.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => bulkEnviar(env.results[+b.dataset.i], b.dataset.bulk));
   const rb = $('btn-resumen'); if (rb) rb.onclick = openResumen;
+  const ag = $('btn-algen'); if (ag) ag.onclick = alGenerador;
+  wireFBD();
   box.querySelectorAll('[data-fragua]').forEach(b => b.onclick = () => generarFragua(b.dataset.fragua, b));
   const rbx = $('recup-box'); if (rbx) recupHtml().then(h => { rbx.innerHTML = h; rbx.querySelectorAll('[data-recup]').forEach(b => b.onclick = () => recupClick(b.dataset.recup)); });
   wireHora();
@@ -3426,16 +3475,18 @@ async function buildFormulario(x, filas) {
 }
 
 // Guarda un archivo en una carpeta vinculada (o pregunta dónde / descarga)
-async function guardarEnCarpeta(kind, name, blob) {
+async function guardarEnCarpeta(kind, name, blob, sub) {
   const dir = templates.find(t => t.kind === kind);
   if (dir && dir.handle) {
     let perm = await qPerm(dir.handle, 'readwrite').catch(() => 'denied');
     if (perm !== 'granted') perm = await dir.handle.requestPermission({ mode:'readwrite' }).catch(() => 'denied');
     if (perm === 'granted') {
       try {
-        const fh = await dir.handle.getFileHandle(name, { create:true });
+        let dh = dir.handle;
+        for (const nm of (sub || [])) dh = await dh.getDirectoryHandle(nm, { create:true });
+        const fh = await dh.getFileHandle(name, { create:true });
         const ws = await fh.createWritable(); await ws.write(blob); await ws.close();
-        return { donde: dir.name };
+        return { donde: [dir.name].concat(sub || []).join('\\') };
       } catch (e) {
         if (e.name === 'NoModificationAllowedError' || e.name === 'InvalidStateError') throw new Error('"' + name + '" está abierto en Excel: cerralo y probá de nuevo.');
         throw e;
@@ -3472,7 +3523,7 @@ function publicarHist(h) {
     const lim = new Date(); lim.setDate(lim.getDate() - 400);
     const desde = lim.toISOString().slice(0, 10);
     const out = {};
-    Object.values(h).forEach(r => { if (!r.fecha || r.fecha < desde) return; out[r.oc] = { f: r.fecha, s: r.sem, c: r.cita, v: r.suf, d: r.filas }; });
+    Object.values(h).forEach(r => { if (!r.fecha || r.fecha < desde) return; let p = 0, e = 0, ok = 0; r.filas.forEach(f => { p += f[3]; e += f[4]; ok += Math.min(f[3], f[4]); }); out[r.oc] = { f: r.fecha, s: r.sem, c: r.cita, v: r.suf, ped: p, env: e, ok }; });
     localStorage.setItem('rz.cedi.envios', JSON.stringify(out));
   } catch (e) {}
 }
@@ -3487,17 +3538,412 @@ async function cerrarEnvio(x, btn) {
     const fo = await buildFormulario(x, filas);
     const XT = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
     const nL = 'OC ' + oc + ' Listado.xlsx', nF = 'PANIFICADORA AMERICANA SA ' + oc + '.xlsx';
+    x.cierreFiles = { listado: new File([lis], nL, { type: XT }), formulario: new File([fo.bytes], nF, { type: XT }) };
     const a = await guardarEnCarpeta('listado', nL, new Blob([lis], { type: XT }));
     if (!a) return;
     const b = await guardarEnCarpeta('formulario', nF, new Blob([fo.bytes], { type: XT }));
     if (!b) return;
     await histGuardar(x, filas); env.hist = await histAll();
+    try { await ctrlUpsertApp({ vendor: String(x.wbk.form.vendor || ''), oc: String(oc), fecha: x.fecha || '', uni: filas.reduce((s, f) => s + f.pedido, 0) }); if (x.wbk.form.cita) { const r = ctrlRow(oc); if (r && !r.cita) await ctrlMarcar(oc, { cita: String(x.wbk.form.cita) }); } } catch (e) {}
     x.cerrado = Date.now();
     const st = statsOf(x);
     renderEnvioResults();
     toast('Envío cerrado: "' + nL + '" en ' + a.donde + ' y "' + nF + '" en ' + b.donde + ' · ' + nf(st.E) + ' unidades, ' + fo.items.length + ' ítems. Quedó en el historial de la semana ' + (x.fecha ? wmSemana(x.fecha) : '') + '.', 9000);
   } catch (e) { console.error(e); toast('No se pudo cerrar el envío: ' + (e.message || e), 7000); }
   finally { btn.disabled = false; btn.textContent = old; }
+}
+
+// ═════════════ Lectura genérica de un .xlsx (primera hoja o una por nombre) ═════════════
+async function leerXlsx(bytes) {
+  const w = await ingresoHelper(); const io = w.eval('browserIo');
+  const entries = w.parseZip(bytes);
+  const readText = n => w.readEntryText(entries, n, io.inflateRaw);
+  const workbookXml = await readText('xl/workbook.xml');
+  if (!workbookXml) throw new Error('No parece un archivo de Excel (.xlsx).');
+  const relsXml = await readText('xl/_rels/workbook.xml.rels');
+  const nameToPath = w.getSheetNameToPath(workbookXml, relsXml);
+  const sstXml = await readText('xl/sharedStrings.xml');
+  const sst = sstXml ? w.parseSharedStrings(sstXml) : [];
+  const val = raw => {
+    if (!raw) return null;
+    let v = w.readCellValue(raw);
+    if (v == null) { const m = raw.match(/<v\b[^>]*>([\s\S]*?)<\/v>/); if (m) v = /\bt="(str|e)"/.test(raw) || isNaN(parseFloat(m[1])) ? m[1] : parseFloat(m[1]); }
+    if (v && typeof v === 'object') return sst[v.sharedIndex];
+    return typeof v === 'string' ? xmlDecode(v) : v;
+  };
+  const names = Object.keys(nameToPath);
+  const sheet = async nm => {
+    const key = nm ? names.find(n => n.trim().toLowerCase() === nm.toLowerCase()) : names[0];
+    if (!key) return null;
+    const xml = await readText(nameToPath[key]);
+    const rows = w.parseAllRows(xml);
+    return { name: key, path: nameToPath[key], xml, rows, get: ref => { const m = /^([A-Z]+)(\d+)$/.exec(ref); const r = rows.get(+m[2]); return r ? val(r.get(ref)) : null; } };
+  };
+  return { w, io, entries, workbookXml, relsXml, names, sheet, readText };
+}
+const colLetter = i => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+const normTxt = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const MES_CAP = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+// ═════════════ FBD de Walmart (Appointment_Details) ═════════════
+// Se valida en silencio (misma cita, misma OC, cajas pedidas por ítem y total) antes de llenar
+// "Freight Bill Qty (cases)" con las cajas enviadas, y se guarda en FBD\AAAA\MM Mes\FBD_<cita>_<DD>.xlsx.
+function fuenteDeOC(po) {
+  const x = env.results.find(r => !r.error && r.wbk && String(r.wbk.form.oc || '') === po);
+  if (x) return { filas: cierreFilas(x), cita: x.wbk.form.cita ? String(x.wbk.form.cita) : '', fecha: x.fecha || '', de: 'el cálculo abierto' };
+  const h = env.hist && env.hist[po];
+  if (h) return { filas: h.filas.map(f => ({ tienda: f[0], item: f[1], clave: f[2], pedido: f[3], enviar: f[4] })), cita: h.cita ? String(h.cita) : '', fecha: h.fecha || '', de: 'el historial' };
+  return null;
+}
+async function procesarFBD(file) {
+  const out = { archivo: file.name, ok: false, errores: [] };
+  let X;
+  try { X = await leerXlsx(new Uint8Array(await file.arrayBuffer())); } catch (e) { out.errores.push(e.message || String(e)); return out; }
+  const sh = await X.sheet(X.names.find(n => /appointment/i.test(n)) || null);
+  if (!sh) { out.errores.push('El archivo no tiene hojas.'); return out; }
+  const r1 = sh.rows.get(1) || new Map();
+  const col = {};
+  for (const ref of r1.keys()) {
+    const h = normTxt(sh.get(ref));
+    const c = ref.replace(/\d+$/, '');
+    if (h === 'appointment nbr') col.app = c; else if (h === 'po nbr') col.po = c; else if (h === 'item nbr') col.item = c;
+    else if (h === 'order qty') col.ord = c; else if (h.startsWith('freight bill qty')) col.fb = c;
+  }
+  const falta = ['app', 'po', 'item', 'ord', 'fb'].filter(k => !col[k]);
+  if (falta.length) { out.errores.push('No es el FBD de Walmart (Appointment_Details): faltan columnas.'); return out; }
+  const lineas = [];
+  for (const rn of Array.from(sh.rows.keys()).sort((a, b) => a - b)) {
+    if (rn < 2) continue;
+    const it = num(sh.get(col.item + rn)); if (!it) continue;
+    lineas.push({ rn, app: String(sh.get(col.app + rn) ?? '').trim().replace(/\.0+$/, ''), po: String(sh.get(col.po + rn) ?? '').trim().replace(/\.0+$/, ''), item: it, ord: num(sh.get(col.ord + rn)) || 0 });
+  }
+  if (!lineas.length) { out.errores.push('El FBD no trae líneas de ítems.'); return out; }
+  const pos = new Set(lineas.map(l => l.po)), apps = new Set(lineas.map(l => l.app));
+  if (pos.size > 1) out.errores.push('El FBD trae más de una OC: ' + Array.from(pos).join(', ') + '.');
+  if (apps.size > 1) out.errores.push('El FBD trae más de una cita: ' + Array.from(apps).join(', ') + '.');
+  const po = lineas[0].po, app = lineas[0].app;
+  out.oc = po; out.cita = app;
+  const src = fuenteDeOC(po);
+  if (!src) { out.errores.push('No tengo la OC ' + po + ': cerrá primero su envío en Sugerido (o abrí su Excel de cálculo).'); return out; }
+  let cita = src.cita;
+  if (!cita) { const c = ctrlRow(po); if (c && c.cita) cita = String(c.cita); }
+  if (cita && cita !== app) out.errores.push('La cita del FBD (' + app + ') no es la de la OC ' + po + ' (' + cita + ').');
+  const por = new Map();
+  src.filas.forEach(f => { const o = por.get(f.item) || { ped: 0, env: 0, clave: f.clave }; o.ped += f.pedido; o.env += f.enviar; por.set(f.item, o); });
+  const ordFbd = new Map(); lineas.forEach(l => ordFbd.set(l.item, (ordFbd.get(l.item) || 0) + l.ord));
+  for (const [it, q] of ordFbd) {
+    const o = por.get(it);
+    if (!o) out.errores.push('El ítem ' + it + ' del FBD no está en la OC ' + po + '.');
+    else if (o.ped !== q) out.errores.push('Ítem ' + it + ' (' + o.clave + '): el FBD pide ' + nf(q) + ' cajas y la OC ' + nf(o.ped) + '.');
+  }
+  for (const [it, o] of por) if (o.env > 0 && !ordFbd.has(it)) out.errores.push('El ítem ' + it + ' (' + o.clave + ') lleva ' + nf(o.env) + ' cajas pero no está en el FBD.');
+  if (out.errores.length) return out;
+  // Llenar J (Freight Bill Qty): el total del ítem en su primera línea
+  const puesto = new Set(), edits = [];
+  let total = 0;
+  lineas.forEach(l => { const v = puesto.has(l.item) ? 0 : (por.get(l.item).env || 0); puesto.add(l.item); total += v; edits.push({ ref: col.fb + l.rn, kind: 'number', value: String(v), keepStyle: true }); });
+  const totEnv = Array.from(por.values()).reduce((a, o) => a + o.env, 0);
+  if (total !== totEnv) { out.errores.push('El total del FBD (' + nf(total) + ') no cuadra con lo enviado (' + nf(totEnv) + ').'); return out; }
+  const changed = new Map([[sh.path, X.w.utf8ToBytes(X.w.applyCellEdits(sh.xml, edits))]]);
+  let entries = X.entries;
+  if (entries.find(e => e.name === 'xl/calcChain.xml')) {
+    entries = entries.filter(e => e.name !== 'xl/calcChain.xml');
+    const ct = await X.readText('[Content_Types].xml');
+    if (ct) changed.set('[Content_Types].xml', X.w.utf8ToBytes(ct.replace(/<Override[^>]*calcChain[^>]*\/>/, '')));
+    if (/calcChain/.test(X.relsXml)) changed.set('xl/_rels/workbook.xml.rels', X.w.utf8ToBytes(X.relsXml.replace(/<Relationship[^>]*calcChain[^>]*\/>/, '')));
+  }
+  const bytes = await X.w.rebuildZip(entries, changed, X.io.deflateRaw);
+  const f = src.fecha || todayYMD();
+  const [yy, mm, dd] = f.split('-');
+  const nombre = 'FBD_' + app + '_' + dd + '.xlsx';
+  const sub = [yy, mm + ' ' + MES_CAP[+mm - 1]];
+  const g = await guardarEnCarpeta('fbd', nombre, new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), sub);
+  if (!g) { out.errores.push('No se guardó.'); return out; }
+  out.ok = true; out.nombre = nombre; out.donde = g.donde; out.total = total; out.items = por.size;
+  await ctrlMarcar(po, { fbd: 'Si' });
+  return out;
+}
+async function elegirFBD(files) {
+  const box = $('fbd-res'); if (box) box.innerHTML = '<p class="hint">Revisando ' + files.length + (files.length === 1 ? ' archivo' : ' archivos') + '…</p>';
+  env.hist = await histAll(); await ctrlLoad();
+  const res = [];
+  for (const f of files) { try { res.push(await procesarFBD(f)); } catch (e) { res.push({ archivo: f.name, ok: false, errores: [e.message || String(e)] }); } }
+  env.fbdRes = res;
+  pintarFBD();
+}
+function pintarFBD() {
+  const box = $('fbd-res'); if (!box) return;
+  box.innerHTML = (env.fbdRes || []).map(r => r.ok
+    ? '<div class="okbox">✓ <b>' + esc(r.nombre) + '</b> guardado en ' + esc(r.donde) + ' · OC ' + esc(r.oc) + ' · ' + nf(r.total) + ' cajas en ' + r.items + (r.items === 1 ? ' ítem' : ' ítems') + '</div>'
+    : '<div class="warnbox" style="margin:10px 0 0"><b>' + esc(r.archivo) + '</b>' + (r.oc ? ' (OC ' + esc(r.oc) + ')' : '') + ': no se armó el FBD.<br>' + r.errores.map(esc).join('<br>') + '</div>').join('');
+}
+function fbdCardHtml() {
+  const d = templates.find(t => t.kind === 'fbd');
+  return '<div class="mcard sumbar frag"><div><h2>FBD de Walmart</h2><p class="sub" style="margin:0">Elegí el Appointment_Details que bajás de Walmart (uno o varios). Reviso que sea la misma OC y cita y que las cajas cuadren, lleno las cajas enviadas y lo guardo como FBD_&lt;cita&gt;_&lt;día&gt;.xlsx ' +
+    (d ? 'en <b>' + esc(d.name) + '</b>\\año\\mes.' : (HAS_DIR ? '(vinculá la carpeta FBD en Inicio para que vaya sola a su año y mes).' : '(se descarga).')) + '</p><div id="fbd-res"></div></div>' +
+    '<div class="send-row"><button class="btn primary" id="fbd-pick">Elegir FBD…</button></div></div>';
+}
+function wireFBD() {
+  const b = $('fbd-pick'); if (!b) return;
+  b.onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.xlsx'; i.onchange = () => { if (i.files.length) elegirFBD(Array.from(i.files)); }; i.click(); };
+  pintarFBD();
+}
+
+// ═════════════ Control de OC (reemplaza el Excel Control OC FBD POD) ═════════════
+// Se importa una vez del Excel (tabla PANISA de la pestaña OCs, OC x Item, eMAIL y Data Val) y desde ahí
+// la app lo lleva: OC nuevas al leer el PDF en Ingreso Pedidos, FBD al armarlo, cierre al cerrar el envío.
+const CTRL_ST = ['fbd', 'qrEnt', 'qrGar', 'email', 'crom', 'pod'];
+const CTRL_HDR = { fbd: 'FBD', qrEnt: 'QR Ent', qrGar: 'QR Gar', email: 'Email', crom: 'Crom', pod: 'POD' };
+const ctrl = { data: null, desde: '', q: '', prov: '' };
+async function ctrlLoad() { if (!ctrl.data) ctrl.data = (await DB.get('ctrlOC').catch(() => null)) || null; return ctrl.data; }
+async function ctrlSave() { ctrl.data.savedAt = Date.now(); await DB.set('ctrlOC', ctrl.data); mail.dataKey = ''; }
+function ctrlRow(oc) { return ctrl.data ? ctrl.data.rows.find(r => r.oc === String(oc)) : null; }
+async function ctrlMarcar(oc, cambios) {
+  await ctrlLoad(); if (!ctrl.data) return;
+  const r = ctrlRow(oc); if (!r) return;
+  Object.assign(r, cambios); r.ed = Array.from(new Set((r.ed || []).concat(Object.keys(cambios))));
+  await ctrlSave();
+  if (current === 'control') renderControl();
+}
+const DIAS_ES = ['Domingo', 'Lunes', 'Martes', 'Miercoles', 'Jueves', 'Viernes', 'Sabado'];
+async function ctrlUpsertApp(o, force) {
+  await ctrlLoad();
+  // Hasta que se importe el Excel, las OC automáticas no se guardan (si no, el Correo dejaría de leer el Excel)
+  if (!force && !(ctrl.data && ctrl.data.importedAt)) return false;
+  if (!ctrl.data) ctrl.data = { rows: [], items: {}, cells: null, dayMap: {}, importedAt: 0 };
+  let r = ctrlRow(o.oc);
+  if (r) { let cambio = false; ['fecha', 'uni'].forEach(k => { if (o[k] != null && o[k] !== '' && !r[k]) { r[k] = o[k]; cambio = true; } }); if (cambio) await ctrlSave(); return false; }
+  const suf = VENDOR_SUFFIX[o.vendor] || '';
+  r = { prov: 'PANISA ' + suf, vendor: String(o.vendor), oc: String(o.oc), fecha: o.fecha || '', day: o.fecha ? DIAS_ES[ymdDate(o.fecha).getDay()] : '', uni: o.uni || null,
+    cita: '', rev: 'P', hora: '06:01', camion: 'C804BTZ', origen: 'app', ed: [] };
+  ctrl.data.rows.push(r);
+  await ctrlSave();
+  return true;
+}
+// Importa (o vuelve a importar) el Excel. Lo que cambiaste en la app gana sobre el Excel.
+async function ctrlImport(file) {
+  const w = await toolHelper('garita');
+  const buf = await file.arrayBuffer();
+  const table = await w.readTable(buf, 'PANISA', 'OCs');
+  const ix = {}; table.headers.forEach((h, i) => { ix[String(h || '').trim().toUpperCase()] = i; });
+  const g = (row, h) => (h in ix ? row[ix[h]] : null);
+  const s = v => w.cellStr(v);
+  const nuevos = [];
+  table.rows.forEach(row => {
+    const oc = s(g(row, 'OC')); if (!oc || oc === '-') return;
+    const fecha = w.toYMD(g(row, 'CANCEL D'), table.date1904); if (!fecha) return;
+    const st = v => { const t = s(v); return t === '-' ? '' : t; };
+    nuevos.push({ prov: s(g(row, 'PROVEEDOR')), vendor: s(g(row, 'VENDOR NBR')), oc, day: s(g(row, 'DAY')), fecha, uni: num(g(row, 'UNI')),
+      cita: st(g(row, 'CITA')), rev: st(g(row, 'REV')), hora: w.toHM(g(row, 'HORA')), fbd: st(g(row, 'FBD')), qrEnt: st(g(row, 'QR_ENT')), qrGar: st(g(row, 'QR_GAR')),
+      email: st(g(row, 'EMAIL')), crom: st(g(row, 'CROM')), pod: st(g(row, 'POD')), camion: st(g(row, 'CAMION')), origen: 'excel', ed: [] });
+  });
+  // OC x Item: fila 2 = claves (H en adelante), desde la fila 3 una OC por fila (columna C)
+  const items = {};
+  const oi = await readSheetCells(w, buf, 'OC x Item');
+  if (oi) {
+    const claves = {};
+    for (let c = 7; c < 40; c++) { const L = colLetter(c); const v = oi[L + '2'] && oi[L + '2'].v; if (v != null && v !== '') claves[L] = String(v).trim(); }
+    const maxR = Object.keys(oi).reduce((m, k) => Math.max(m, +k.replace(/^[A-Z]+/, '') || 0), 0);
+    for (let r = 3; r <= maxR; r++) {
+      const oc = oi['C' + r] && oi['C' + r].v; if (oc == null || oc === '' || oc === '-') continue;
+      const q = {}; Object.entries(claves).forEach(([L, k]) => { const v = oi[L + r] && oi[L + r].v; if (typeof v === 'number' && v > 0) q[k] = v; });
+      items[String(oc).replace(/\.0+$/, '')] = q;
+    }
+  }
+  const cells = await readSheetCells(w, buf, 'eMAIL');
+  const dv = await readSheetCells(w, buf, 'Data Val');
+  const dayMap = {};
+  if (dv) for (let r = 2; r <= 8; r++) { const en = dv['E' + r] && dv['E' + r].v, es = dv['F' + r] && dv['F' + r].v; if (en && es) dayMap[String(en).trim().toLowerCase()] = String(es).trim(); }
+  await ctrlLoad();
+  const prev = ctrl.data ? new Map(ctrl.data.rows.map(r => [r.oc, r])) : new Map();
+  const rows = nuevos.map(n => {
+    const p = prev.get(n.oc); if (!p) return n;
+    prev.delete(n.oc);
+    const r = Object.assign({}, n, { ed: p.ed || [], origen: p.origen === 'app' ? 'app' : 'excel' });
+    (p.ed || []).forEach(k => { r[k] = p[k]; });
+    CTRL_ST.forEach(k => { if (p[k] === 'Si' && r[k] !== 'Si') r[k] = 'Si'; });
+    return r;
+  });
+  prev.forEach(p => rows.push(p));   // OC que solo están en la app
+  rows.sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '') || a.oc.localeCompare(b.oc));
+  ctrl.data = { rows, items: Object.assign({}, ctrl.data ? ctrl.data.items : {}, items), cells: cells || (ctrl.data && ctrl.data.cells) || null,
+    dayMap: Object.keys(dayMap).length ? dayMap : (ctrl.data ? ctrl.data.dayMap : {}), importedAt: Date.now(), fileKey: file.name + '|' + file.lastModified + '|' + file.size };
+  await ctrlSave();
+  return { n: rows.length, items: Object.keys(items).length };
+}
+// Registros con la forma que usan Correo, Sugerido y la Hoja para Fragua
+function ctrlRecords() {
+  return (ctrl.data ? ctrl.data.rows : []).map(r => ({ proveedor: r.prov, vendor: r.vendor, oc: r.oc, fecha: r.fecha, cita: r.cita || '', hora: r.hora || '', placa: (r.camion || '').toUpperCase() }));
+}
+
+async function openControl() {
+  await ctrlLoad();
+  env.hist = await histAll();
+  renderControl();
+}
+function stBtn(r, k) {
+  const v = r[k] || '';
+  const cls = v === 'Si' ? 'si' : v === 'Pend' ? 'pend' : v ? 'otro' : '';
+  return '<button class="stb ' + cls + '" data-st="' + k + '" data-oc="' + esc(r.oc) + '" title="' + CTRL_HDR[k] + ': tocá para cambiar">' + (v === 'Si' ? '✓' : v === 'Pend' ? 'Pend' : esc(v) || '·') + '</button>';
+}
+function renderControl() {
+  const box = $('control'); if (!box) return;
+  const d = ctrl.data;
+  const link = templates.find(t => t.kind === 'controloc');
+  if (!ctrl.desde) ctrl.desde = addDays(todayYMD(), -7);
+  const hist = env.hist || {};
+  let html = '<div class="mcard"><div class="sec-h"><h2>Control de OC</h2><span class="send-row">' +
+    '<button class="btn" id="ct-imp">' + (d && d.importedAt ? 'Volver a importar del Excel' : 'Importar del Excel Control OC') + '</button>' +
+    '<button class="btn primary" id="ct-add">Agregar OC</button></span></div>' +
+    '<p class="sub" style="margin:0">' + (d ? d.rows.length + ' OC' + (d.importedAt ? ' · importado del Excel el ' + esc(fmtDate(d.importedAt)) : '') + '. Las OC nuevas entran solas al leer el PDF en Ingreso Pedidos; el FBD se marca al armarlo y el cierre al cerrar el envío. Lo que cambiás aquí gana sobre el Excel si lo volvés a importar.'
+      : 'Todavía no hay datos. Importá tu "Control OC FBD POD.xlsx" (pestañas OCs, OC x Item, eMAIL y Data Val) ' + (link ? '— está vinculado en Inicio.' : '— o vinculalo en Inicio.')) + '</p>' +
+    '<div id="ct-msg"></div></div>';
+  if (d && d.rows.length) {
+    const q = ctrl.q.trim();
+    let rows = d.rows.filter(r => (!ctrl.desde || (r.fecha || '') >= ctrl.desde) && (!ctrl.prov || r.prov === ctrl.prov) && (!q || r.oc.includes(q) || String(r.cita).includes(q)));
+    const provs = Array.from(new Set(d.rows.map(r => r.prov).filter(Boolean))).sort();
+    const hoy = todayYMD();
+    html += '<div class="mcard"><div class="date-line" style="gap:12px;margin-bottom:10px">' +
+      '<label style="font-size:14px">Desde <input type="date" id="ct-desde" value="' + esc(ctrl.desde) + '" style="font:inherit;padding:5px 8px;border:1.5px solid var(--line);border-radius:7px"></label>' +
+      '<select id="ct-prov" style="font:inherit;padding:6px 8px;border:1.5px solid var(--line);border-radius:7px"><option value="">Todos</option>' + provs.map(p => '<option' + (p === ctrl.prov ? ' selected' : '') + '>' + esc(p) + '</option>').join('') + '</select>' +
+      '<input id="ct-q" placeholder="Buscar OC o cita" value="' + esc(ctrl.q) + '" style="font:inherit;padding:6px 10px;border:1.5px solid var(--line);border-radius:7px;width:190px">' +
+      '<span class="hint" style="margin:0">' + rows.length + ' OC</span></div>' +
+      '<div class="envtab ctab"><table><thead><tr><th>Proveedor</th><th>OC</th><th>Día</th><th>Entrega</th><th class="n">Unidades</th><th>Cita</th><th>Rev</th><th>Hora</th>' +
+      CTRL_ST.map(k => '<th>' + CTRL_HDR[k] + '</th>').join('') + '<th>Camión</th><th>Cierre en la app</th></tr></thead><tbody>' +
+      rows.map(r => {
+        const h = hist[r.oc];
+        const uni = r.uni != null ? r.uni : (d.items[r.oc] ? Object.values(d.items[r.oc]).reduce((a, b) => a + b, 0) : null);
+        return '<tr class="' + (r.fecha === hoy ? 'hoy' : r.fecha > hoy ? 'fut' : '') + '"><td>' + esc(r.prov) + '</td><td><b>' + esc(r.oc) + '</b>' + (r.origen === 'app' ? ' <span class="mut">app</span>' : '') + '</td><td>' + esc(r.day || '') + '</td><td>' + esc(r.fecha ? chipDate(r.fecha) : '') + '</td>' +
+          '<td class="n">' + (uni != null ? nf(uni) : '') + '</td>' +
+          '<td><input class="ct-in" data-f="cita" data-oc="' + esc(r.oc) + '" value="' + esc(r.cita || '') + '" inputmode="numeric" style="width:96px"></td>' +
+          '<td><button class="stb ' + (r.rev === '✔' ? 'si' : r.rev ? 'pend' : '') + '" data-rev="' + esc(r.oc) + '">' + esc(r.rev || '·') + '</button></td>' +
+          '<td><input class="ct-in" type="time" data-f="hora" data-oc="' + esc(r.oc) + '" value="' + esc(r.hora || '') + '" style="width:118px"></td>' +
+          CTRL_ST.map(k => '<td>' + stBtn(r, k) + '</td>').join('') +
+          '<td><input class="ct-in" data-f="camion" data-oc="' + esc(r.oc) + '" value="' + esc(r.camion || '') + '" style="width:90px"></td>' +
+          '<td>' + (h ? '<span class="mut">' + esc(new Date(h.ts).toLocaleDateString('es-GT', { day: 'numeric', month: 'short' })) + (h.origen === 'import' ? ' · importado' : '') + '</span>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+  }
+  // Historial de envíos
+  const nh = Object.keys(hist).length;
+  const calc = templates.find(t => t.kind === 'calculos');
+  html += '<div class="mcard"><h2>Historial de lo enviado</h2><p class="sub">' + nh + ' OC con lo enviado por tienda y clave (de «Cerrar envío» y de los Excel de cálculo importados). Walmart Análisis lo usa para el Fill Rate CEDI.</p>' +
+    '<div class="send-row"><button class="btn" id="ct-hist"' + (calc ? '' : ' disabled title="Vinculá la carpeta de cálculos en Inicio"') + '>Importar de la carpeta de cálculos' + (calc ? ' («' + esc(calc.name) + '»)' : '') + '</button>' +
+    '<button class="btn" id="ct-bk">Descargar respaldo</button><button class="btn" id="ct-rs">Restaurar respaldo…</button></div><div id="ct-hmsg"></div></div>';
+  box.innerHTML = html;
+  const msg = (t, cls) => { $('ct-msg').innerHTML = t ? '<div class="' + (cls || 'okbox') + '" style="margin-top:10px">' + t + '</div>' : ''; };
+  $('ct-imp').onclick = async () => {
+    try {
+      let f = null;
+      if (link) { try { f = await fileFromTemplate(link, true); } catch (e) { f = null; } }
+      if (!f) { const p = await pickFile('controloc'); if (!p) return; f = p.file; }
+      msg('Importando "' + esc(f.name) + '"…', 'infobox');
+      const r = await ctrlImport(f);
+      env.hist = await histAll(); renderControl(); loadRailData(false);
+      msg('Importé ' + nf(r.n) + ' OC y las unidades por ítem de ' + nf(r.items) + ' OC de "' + esc(f.name) + '".');
+    } catch (e) { msg(esc(e.message || String(e)), 'warnbox'); }
+  };
+  $('ct-add').onclick = () => dlgAgregarOC();
+  const ds = $('ct-desde'); if (ds) ds.onchange = () => { ctrl.desde = ds.value; renderControl(); };
+  const pv = $('ct-prov'); if (pv) pv.onchange = () => { ctrl.prov = pv.value; renderControl(); };
+  const qq = $('ct-q'); if (qq) qq.onchange = () => { ctrl.q = qq.value; renderControl(); };
+  box.querySelectorAll('[data-st]').forEach(b => b.onclick = async () => {
+    const ord = ['', 'Pend', 'Si']; const r = ctrlRow(b.dataset.oc); const k = b.dataset.st;
+    await ctrlMarcar(r.oc, { [k]: ord[(ord.indexOf(r[k] || '') + 1) % 3] });
+  });
+  box.querySelectorAll('[data-rev]').forEach(b => b.onclick = async () => { const r = ctrlRow(b.dataset.rev); await ctrlMarcar(r.oc, { rev: r.rev === '✔' ? 'P' : '✔' }); });
+  box.querySelectorAll('.ct-in').forEach(inp => inp.onchange = async () => { await ctrlMarcar(inp.dataset.oc, { [inp.dataset.f]: inp.value.trim() }); toast('Guardado.'); });
+  $('ct-hist').onclick = () => importarHistorial();
+  $('ct-bk').onclick = async () => {
+    const data = { app: 'envios-cd', v: 1, fecha: new Date().toISOString(), ctrlOC: ctrl.data, envHist: await histAll() };
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+    a.download = 'Respaldo Envios CD ' + todayYMD() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  };
+  $('ct-rs').onclick = () => {
+    const i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
+    i.onchange = async () => {
+      try {
+        const j = JSON.parse(await i.files[0].text());
+        if (j.app !== 'envios-cd') throw new Error('Ese archivo no es un respaldo de Envíos al CD.');
+        if (!(await confirmDlg('Restaurar respaldo', 'Se reemplaza el Control de OC y se suman las OC del historial del respaldo (' + Object.keys(j.envHist || {}).length + ').', 'Restaurar'))) return;
+        if (j.ctrlOC) { ctrl.data = j.ctrlOC; await ctrlSave(); }
+        const h = await histAll(); Object.entries(j.envHist || {}).forEach(([k, v]) => { if (!h[k] || (v.ts || 0) > (h[k].ts || 0)) h[k] = v; });
+        await DB.set('envHist', h); publicarHist(h); env.hist = h; renderControl(); toast('Respaldo restaurado.');
+      } catch (e) { toast('No se pudo restaurar: ' + (e.message || e), 6000); }
+    };
+    i.click();
+  };
+}
+function dlgAgregarOC() {
+  const d = openDlg('<div class="dlg"><h3>Agregar OC</h3>' +
+    '<div class="field"><label>Proveedor</label><select id="ao-v" style="font:inherit;padding:9px;border:1.5px solid var(--line);border-radius:8px">' + Object.entries(VENDOR_SUFFIX).map(([v, s]) => '<option value="' + v + '">PANISA ' + s + ' · ' + v + '</option>').join('') + '</select></div>' +
+    '<div class="field"><label>OC</label><input id="ao-oc" inputmode="numeric"></div>' +
+    '<div class="field"><label>Fecha de entrega (Cancel Date)</label><input id="ao-f" type="date"></div>' +
+    '<div class="field"><label>Cita</label><input id="ao-c" inputmode="numeric"></div>' +
+    '<div class="field"><label>Unidades</label><input id="ao-u" inputmode="numeric"></div>' +
+    '<div class="dlg-row"><button class="btn" data-a="no">Cancelar</button><button class="btn primary" data-a="ok">Agregar</button></div></div>');
+  d.onclick = async e => {
+    const a = e.target.closest('[data-a]'); if (!a) return;
+    if (a.dataset.a === 'no') { d.close(); return; }
+    const oc = $('ao-oc').value.trim(), f = $('ao-f').value;
+    if (!/^\d{6,}$/.test(oc) || !f) { toast('Poné la OC y la fecha de entrega.'); return; }
+    d.close();
+    const nuevo = await ctrlUpsertApp({ vendor: $('ao-v').value, oc, fecha: f, uni: num($('ao-u').value) }, true);
+    const c = $('ao-c').value.trim(); if (c) await ctrlMarcar(oc, { cita: c });
+    renderControl(); toast(nuevo ? 'OC ' + oc + ' agregada.' : 'La OC ' + oc + ' ya estaba.');
+  };
+}
+
+// Importa al historial lo enviado de los Excel de cálculo de la carpeta (de cada OC, el archivo más nuevo)
+async function importarHistorial() {
+  const out = $('ct-hmsg'); const say = (t, cls) => { out.innerHTML = '<div class="' + (cls || 'infobox') + '">' + t + '</div>'; };
+  const files = (await envioFolderFiles(true)).filter(f => f.src === 'carpeta');
+  if (!files.length) { say('No encontré Excel de cálculo en la carpeta (o falta dar acceso).', 'warnbox'); return; }
+  const h = await histAll();
+  const cache = (await DB.get('histImportCache').catch(() => null)) || {};
+  const porOC = new Map(); let leidos = 0, i = 0;
+  for (const f of files) {
+    i++;
+    try {
+      const file = await f.handle.getFile();
+      const key = f.path + f.name + '|' + file.size + '|' + file.lastModified;
+      let rec = cache[key];
+      if (rec === undefined) {
+        if (i % 3 === 0 || i === 1) say('Leyendo ' + i + ' de ' + files.length + ': ' + esc(f.name) + '…');
+        const wbk = await readCalcWorkbook(file);
+        const filas = [];
+        wbk.data.forEach(r => { const F = num(r.F), A = num(r.A); if (F > 0 && A != null && r.E) filas.push([A, num(r.D), String(r.E).trim(), F, Math.max(0, Math.min(F, num(r.H) || 0))]); });
+        rec = filas.length && wbk.form.oc ? { oc: String(wbk.form.oc), cita: wbk.form.cita ? String(wbk.form.cita) : null, vendor: wbk.form.vendor || null, fecha: f.fecha, suf: f.suf, archivo: f.name, t: file.lastModified, filas } : null;
+        cache[key] = rec; leidos++;
+        if (leidos % 25 === 0) await DB.set('histImportCache', cache).catch(() => {});
+      }
+      if (rec) { const a = porOC.get(rec.oc); if (!a || rec.t > a.t) porOC.set(rec.oc, rec); }
+    } catch (e) { console.warn('historial', f.name, e); }
+  }
+  await DB.set('histImportCache', cache).catch(() => {});
+  let nuevos = 0, act = 0;
+  for (const r of porOC.values()) {
+    const prev = h[r.oc];
+    if (prev && prev.origen !== 'import') continue;   // lo cerrado en la app manda
+    h[r.oc] = { oc: r.oc, cita: r.cita, fecha: r.fecha, sem: r.fecha ? wmSemana(r.fecha) : null, vendor: r.vendor, suf: r.suf, archivo: r.archivo, ts: r.t, origen: 'import', filas: r.filas };
+    if (prev) act++; else nuevos++;
+  }
+  await DB.set('envHist', h); publicarHist(h); env.hist = h;
+  renderControl();
+  $('ct-hmsg').innerHTML = '<div class="okbox">Historial: ' + nuevos + ' OC nuevas y ' + act + ' actualizadas de ' + files.length + ' archivos (' + leidos + ' leídos ahora; los demás ya estaban leídos).</div>';
+}
+
+// ═════════════ Pasar los archivos del cierre al Generador QR ═════════════
+async function alGenerador() {
+  const xs = env.results.filter(x => x.cierreFiles).slice(0, 4);
+  if (!xs.length) { toast('Primero cerrá el envío de al menos una OC.'); return; }
+  try {
+    for (const [i, x] of xs.entries()) {
+      await injectFile('entregas', 'file-formulario-' + (i + 1), x.cierreFiles.formulario);
+      await injectFile('entregas', 'file-oc-' + (i + 1), x.cierreFiles.listado);
+    }
+    go('entregas', { user: true });
+    toast('Pasé ' + xs.length + (xs.length === 1 ? ' OC' : ' OC') + ' al Generador QR: ' + xs.map(x => x.wbk.form.oc).join(', ') + '.');
+  } catch (e) { toast('No pude pasar los archivos al Generador QR: ' + (e.message || e), 6000); }
 }
 
 // ═════════════ Hoja para Fragua (PDF): cuadros por tienda + resumen por clave, por OC ═════════════
