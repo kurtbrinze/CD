@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.49';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.50';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1194,7 +1194,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.49</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.50</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3920,14 +3920,15 @@ async function openResumen() {
   $('res-dl').onclick = async () => { const a = document.createElement('a'); a.href = URL.createObjectURL(await blob()); a.download = fname(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); };
   const copyImg = async () => { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob() })]); };
   $('res-copy').onclick = async () => { try { await copyImg(); toast('Imagen copiada. Pegala en el chat con Ctrl+V.'); } catch (e) { toast('No se pudo copiar la imagen; usá "Descargar imagen".'); } };
+  /* Igual que Control de Producción: solo la imagen al menú Compartir del sistema (ahí se elige WhatsApp
+     u otra app). Sin texto junto a la imagen, que Windows rechaza, y sin abrir WhatsApp Web. */
   $('res-wa').onclick = async () => {
     const file = new File([await blob()], fname(), { type: 'image/png' });
-    const text = resumenTexto(d, $('res-rampa').value.trim());
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: 'Resumen PANISA', text: text.split('\n')[0].replace(/\*/g, '') }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      try { await navigator.share({ files: [file], title: 'Resumen PANISA' }); return; } catch (e) { if (e.name === 'AbortError') return; }
     }
-    try { await copyImg(); toast('Imagen copiada: en WhatsApp pegala con Ctrl+V. Te abro WhatsApp con el resumen en texto.', 7000); } catch (e) {}
-    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    try { await copyImg(); toast('Este equipo no abrió el menú Compartir: la imagen quedó copiada, pégala en WhatsApp con Ctrl+V.', 7000); }
+    catch (e) { toast('No se pudo compartir ni copiar; usá "Descargar imagen".'); }
   };
 }
 
