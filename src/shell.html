@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.60';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.61';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -248,6 +248,16 @@ button{font:inherit;cursor:pointer}
 .podr .ok{color:var(--ok);font-weight:600}
 .podr .falta{color:var(--warn);font-weight:600}
 .podr .btn{margin-left:auto}
+.ctgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.ctgrid .mcard{margin:0;display:flex;flex-direction:column;padding:16px 18px}
+.ctgrid .mcard h2{margin:0 0 2px;font-size:17px}
+.ctgrid .sub{margin:0 0 10px}
+.ctgrid .dropbox{padding:12px 10px;margin-top:auto}
+.ctgrid .send-row{margin-top:10px;flex-wrap:wrap}
+.ctgrid .podl{gap:6px;margin-bottom:8px}
+.ctgrid .podr{padding:5px 10px;gap:8px}
+#pod-card.over,#fbd-card.over,#ct-drop.over{outline:2px dashed var(--blue);outline-offset:-6px}
+@media (max-width:1100px){.ctgrid{grid-template-columns:1fr}}
 #fbd-card.over{outline:2px dashed var(--blue);outline-offset:-6px}
 .cpy{border:1px dashed var(--line);background:transparent;color:var(--text);border-radius:6px;padding:2px 7px;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:copy}
 .cpy.b{font-weight:700}
@@ -618,6 +628,16 @@ button{font:inherit;cursor:pointer}
 .podr .ok{color:var(--ok);font-weight:600}
 .podr .falta{color:var(--warn);font-weight:600}
 .podr .btn{margin-left:auto}
+.ctgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.ctgrid .mcard{margin:0;display:flex;flex-direction:column;padding:16px 18px}
+.ctgrid .mcard h2{margin:0 0 2px;font-size:17px}
+.ctgrid .sub{margin:0 0 10px}
+.ctgrid .dropbox{padding:12px 10px;margin-top:auto}
+.ctgrid .send-row{margin-top:10px;flex-wrap:wrap}
+.ctgrid .podl{gap:6px;margin-bottom:8px}
+.ctgrid .podr{padding:5px 10px;gap:8px}
+#pod-card.over,#fbd-card.over,#ct-drop.over{outline:2px dashed var(--blue);outline-offset:-6px}
+@media (max-width:1100px){.ctgrid{grid-template-columns:1fr}}
 #fbd-card.over{outline:2px dashed var(--blue);outline-offset:-6px}
 .cpy{border:1px dashed var(--line);background:transparent;color:var(--text);border-radius:6px;padding:2px 7px;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:copy}
 .cpy.b{font-weight:700}
@@ -993,6 +1013,16 @@ button{font:inherit;cursor:pointer}
 .podr .ok{color:var(--ok);font-weight:600}
 .podr .falta{color:var(--warn);font-weight:600}
 .podr .btn{margin-left:auto}
+.ctgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.ctgrid .mcard{margin:0;display:flex;flex-direction:column;padding:16px 18px}
+.ctgrid .mcard h2{margin:0 0 2px;font-size:17px}
+.ctgrid .sub{margin:0 0 10px}
+.ctgrid .dropbox{padding:12px 10px;margin-top:auto}
+.ctgrid .send-row{margin-top:10px;flex-wrap:wrap}
+.ctgrid .podl{gap:6px;margin-bottom:8px}
+.ctgrid .podr{padding:5px 10px;gap:8px}
+#pod-card.over,#fbd-card.over,#ct-drop.over{outline:2px dashed var(--blue);outline-offset:-6px}
+@media (max-width:1100px){.ctgrid{grid-template-columns:1fr}}
 #fbd-card.over{outline:2px dashed var(--blue);outline-offset:-6px}
 .cpy{border:1px dashed var(--line);background:transparent;color:var(--text);border-radius:6px;padding:2px 7px;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:copy}
 .cpy.b{font-weight:700}
@@ -1251,20 +1281,20 @@ table,td,th{font-variant-numeric:tabular-nums}
       </div>
     </section>
     <section class="view" id="v-correo" aria-label="Correo a CEDI">
-      <div class="bar"><div class="bar-title"><span class="nav-num">6</span>Correo a CEDI</div>
+      <div class="bar"><div class="bar-title"><span class="nav-num">7</span>Correo a CEDI</div>
         <div class="bar-chips"><span class="chip" style="cursor:default;background:none;border-color:transparent;color:var(--muted);font-weight:400">Texto y destinatarios desde la pestaña eMAIL de Control OC</span></div>
         <div class="bar-right"><button class="btn" id="mail-reload">Volver a leer Control OC</button></div>
       </div>
       <div class="scroll"><div class="mail" id="mail"></div></div>
     </section>
     <section class="view" id="v-sugerido" aria-label="Sugerido envío">
-      <div class="bar"><div class="bar-title"><span class="nav-num">5</span>Sugerido envío</div>
+      <div class="bar"><div class="bar-title"><span class="nav-num">6</span>Sugerido envío</div>
         <div class="bar-chips"><span class="chip" style="cursor:default;background:none;border-color:transparent;color:var(--muted);font-weight:400">Pestaña OC Table: Sugerido (I) y tu decisión en Enviar (H), solo para lo que pide la OC</span></div>
       </div>
       <div class="scroll"><div class="envwrap" id="envio"></div></div>
     </section>
     <section class="view" id="v-control" aria-label="Control de OC">
-      <div class="bar"><div class="bar-title"><span class="nav-num">7</span>Control de OC</div>
+      <div class="bar"><div class="bar-title"><span class="nav-num">1</span>Control de OC</div>
         <div class="bar-chips"><span class="chip" style="cursor:default;background:none;border-color:transparent;color:var(--muted);font-weight:400">OC, citas, FBD, QR, correo y POD · historial de lo enviado</span></div>
       </div>
       <div class="scroll"><div class="envwrap" id="control"></div></div>
@@ -1273,7 +1303,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.60</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.61</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1295,13 +1325,13 @@ const ICONS = {
   garita:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l4-3v15"/><path d="M7 12h14"/><path d="M10 12v-1M14 12v-1M18 12v-1"/><path d="M3 21h4"/></svg>',
 };
 const TOOLS = [
-  { id:'entregas',    n:1, name:'Generador QR Entrega', short:'QR Entrega', desc:'Formularios y OC Listado de cada cita al Generador QR del día.' },
-  { id:'comprobador', n:2, name:'Comprobador QR',       short:'Comprobar',  desc:'Compara los PDF de QR contra el Consolidado u OC Listado.' },
-  { id:'garita',      n:3, name:'QR Garita',            short:'Garita',     desc:'Citas de la fecha de entrega desde Control OC, listas para imprimir.' },
-  { id:'ingreso',     n:4, name:'Ingreso Pedidos',      short:'Pedidos',    desc:'OC en PDF a la plantilla CD PANISA, con OC y cita en el Formulario de Entrega.' },
-  { id:'sugerido',    n:5, name:'Sugerido envío',       short:'Sugerido',   desc:'Calcula cuánto enviar por tienda e ítem y te deja decidir la columna Enviar.', native:true },
-  { id:'correo',      n:6, name:'Correo a CEDI',        short:'Correo',     desc:'Formulario de entrega al CEDI con QR y Consolidado adjuntos.', native:true },
-  { id:'control',     n:7, name:'Control de OC',        short:'Control OC', desc:'Seguimiento de OC y lo enviado, sin el Excel Control OC.', native:true },
+  { id:'control',     n:1, name:'Control de OC',        short:'Control OC', desc:'Órdenes de compra de Walmart y su seguimiento.', native:true },
+  { id:'entregas',    n:2, name:'Generador QR Entrega', short:'QR Entrega', desc:'Formularios y OC Listado de cada cita al Generador QR del día.' },
+  { id:'comprobador', n:3, name:'Comprobador QR',       short:'Comprobar',  desc:'Compara los PDF de QR contra el Consolidado u OC Listado.' },
+  { id:'garita',      n:4, name:'QR Garita',            short:'Garita',     desc:'Citas de la fecha de entrega desde Control OC, listas para imprimir.' },
+  { id:'ingreso',     n:5, name:'Ingreso Pedidos',      short:'Pedidos',    desc:'OC en PDF a la plantilla CD PANISA, con OC y cita en el Formulario de Entrega.' },
+  { id:'sugerido',    n:6, name:'Sugerido envío',       short:'Sugerido',   desc:'Calcula cuánto enviar por tienda e ítem y te deja decidir la columna Enviar.', native:true },
+  { id:'correo',      n:7, name:'Correo a CEDI',        short:'Correo',     desc:'Formulario de entrega al CEDI con QR y Consolidado adjuntos.', native:true },
 ];
 const toolById = id => TOOLS.find(t => t.id === id);
 
@@ -1337,7 +1367,7 @@ if (HAS_DIR) KINDS.ocfuturas = { label:'Carpeta de OC Futuras', help:'JMFB y PAN
 if (HAS_DIR) KINDS.listado = { label:'Carpeta OC Listado (Para Mario Coj Panisa)', help:'Donde «Cerrar envío» guarda "OC <OC> Listado.xlsx" para facturación', dir:true, write:true, tool:'sugerido', staleDays:null };
 if (HAS_DIR) KINDS.formulario = { label:'Carpeta Formulario Entrega Panisa', help:'Donde «Cerrar envío» guarda "PANIFICADORA AMERICANA SA <OC>.xlsx"', dir:true, write:true, tool:'sugerido', staleDays:null };
 if (HAS_DIR) KINDS.fbd = { label:'Carpeta FBD (PANISA\\FBD)', help:'El FBD de Walmart lleno se guarda en su año y mes: 2026\\12 Diciembre\\FBD_<cita>_<día>.xlsx', dir:true, write:true, tool:'sugerido', staleDays:null };
-if (HAS_DIR) KINDS.pod = { label:'Carpeta POD (CD\\POD)', help:'Los PDF "POD <OC> <DD> <MM> PANISA.pdf" por año y mes: Control de OC arma el correo de POD', dir:true, tool:'control', staleDays:null };
+if (HAS_DIR) KINDS.pod = { label:'Carpeta POD (CD\\POD)', help:'Los PDF "POD <OC> <DD> <MM> PANISA.pdf" por año y mes: Control de OC arma el correo de POD', dir:true, write:true, tool:'control', staleDays:null };
 if (HAS_DIR) KINDS.carpeta = { label:'Carpeta de archivos generados', help:'Donde guardás los PDF de QR y el Excel del Generador QR Entrega', dir:true, tool:'correo', staleDays:null };
 const KIND_ORDER = ['cdpanisa','inventario','generador','controloc'].concat(HAS_DIR ? ['ocfuturas','carpeta','calculos','listado','formulario','fbd','pod','pdfs','garita'] : []);
 
@@ -1675,7 +1705,7 @@ function refreshBars() { Object.keys(views).forEach(renderBar); }
 // El PDF que arma la app trae, en "Cuadros por tienda", lo que quedó en Enviar por tienda y clave. Se lee con
 // PDF.js (posiciones del texto) y se vuelve a poner en Enviar de la OC con el mismo número; después se
 // guarda el Excel con "Guardar Excel con Enviar". Tiendas con X = no se envió nada.
-const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+const PDFJS_URL = '/documentos/pdf.min.js';
 let pdfjsP = null;
 function loadPdfJs() {
   if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
@@ -3768,13 +3798,14 @@ async function elegirFBD(files) {
 function pintarFBD() {
   const box = $('fbd-res'); if (!box) return;
   box.innerHTML = (env.fbdRes || []).map(r => r.ok
-    ? '<div class="okbox" style="margin-top:10px"><span>✓ <b>' + esc(r.nombre) + '</b> guardado en ' + esc(r.donde) + ' · OC ' + esc(r.oc) + ' · ' + nf(r.total) + ' cajas enviadas en ' + r.items + (r.items === 1 ? ' ítem' : ' ítems') + '</span></div>'
-    : '<div class="warnbox" style="margin:10px 0 0"><b>' + esc(r.archivo) + '</b>' + (r.oc ? ' (OC ' + esc(r.oc) + ')' : '') + ': no se armó el FBD.<br>' + r.errores.map(esc).join('<br>') + '</div>').join('');
+    ? '<div class="okbox" style="margin:0 0 8px"><span>✓ <b>' + esc(r.nombre) + '</b> · OC ' + esc(r.oc) + ' · ' + nf(r.total) + ' cajas</span></div>'
+    : '<div class="warnbox" style="margin:0 0 8px"><b>' + esc(r.archivo) + '</b>' + (r.oc ? ' (OC ' + esc(r.oc) + ')' : '') + ': no se armó el FBD.<br>' + r.errores.map(esc).join('<br>') + '</div>').join('');
 }
 function fbdCardHtml() {
   const d = templates.find(t => t.kind === 'fbd');
-  return '<div class="mcard sumbar frag" id="fbd-card"><div><h2>FBD de Walmart</h2><p class="sub" style="margin:0">Soltá aquí o elegí el Appointment_Details que bajás de Walmart (uno o varios). Reviso que sea la misma OC y cita y que las cajas cuadren, lleno las cajas enviadas y lo guardo como FBD_&lt;cita&gt;_&lt;día&gt;.xlsx ' +
-    (d ? 'en <b>' + esc(d.name) + '</b>\\año\\mes.' : (HAS_DIR ? '(vinculá la carpeta FBD en Inicio para que vaya sola a su año y mes).' : '(se descarga).')) + '</p><div id="fbd-res"></div></div>' +
+  return '<div class="mcard ctc" id="fbd-card"><h2>FBD</h2><p class="sub">Cargá el FBD descargado de Walmart para procesarlo.</p>' +
+    (d ? '' : (HAS_DIR ? '<p class="hint" style="margin:0 0 8px">Vinculá la carpeta FBD en Inicio para guardarlo en su año y mes.</p>' : '')) +
+    '<div id="fbd-res"></div><div class="dropbox" id="fbd-drop">Soltá aquí el FBD (Appointment_Details)</div>' +
     '<div class="send-row"><button class="btn primary" id="fbd-pick">Elegir FBD…</button></div></div>';
 }
 function fbdDropWire(card) {
@@ -3786,6 +3817,7 @@ function fbdDropWire(card) {
 function wireFBD() {
   const b = $('fbd-pick'); if (!b) return;
   fbdDropWire($('fbd-card'));
+  const fd = $('fbd-drop'); if (fd) fd.onclick = () => b.click();
   b.onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.xlsx'; i.onchange = () => { if (i.files.length) elegirFBD(Array.from(i.files)); }; i.click(); };
   pintarFBD();
 }
@@ -3973,16 +4005,15 @@ function renderControl0(box) {
   const link = templates.find(t => t.kind === 'controloc');
   if (!ctrl.desde) ctrl.desde = addDays(todayYMD(), -7);
   const hist = env.hist || {};
-  let html = '<div class="mcard"><div class="sec-h"><h2>Control de OC</h2><span class="send-row">' +
-    '<button class="btn" id="ct-imp">' + (d && d.importedAt ? 'Volver a importar del Excel' : 'Importar del Excel Control OC') + '</button>' +
-    '<button class="btn" id="ct-add">Agregar a mano</button><button class="btn primary" id="ct-pdf">Agregar OC desde el PDF…</button></span></div>' +
-    '<p class="sub" style="margin:0">' + (d ? d.rows.length + ' OC' + (d.importedAt ? ' · importado del Excel el ' + esc(fmtDate(d.importedAt)) : '') + '. Las OC entran con su PDF (aquí, desde OC Futuras o en Ingreso Pedidos), y la cita que escribís aquí la usa Ingreso Pedidos. Se marcan solos: FBD al armarlo, QR Ent cuando aparece el PDF de QR, QR Gar con la Hoja para Fragua y Email al crear el borrador. Rev al terminar el cálculo y POD al armar su correo. Crom es a mano.'
-      : 'Todavía no hay datos. Importá tu "Control OC FBD POD.xlsx" (pestañas OCs, OC x Item, eMAIL y Data Val) ' + (link ? '— está vinculado en Inicio.' : '— o vinculalo en Inicio.')) + '</p>' +
-    '<div class="dropbox" id="ct-drop" style="margin-top:12px">Soltá aquí los PDF de las OC de Walmart: entran con su Vendor Number, OC, fecha de entrega y unidades, listas para pedir la cita. ' +
-      (templates.find(t => t.kind === 'ocfuturas') ? 'También reviso la carpeta de OC Futuras cada vez que abrís esta pantalla.' : 'Si vinculás la carpeta de OC Futuras en Inicio, las tomo de ahí solas.') + '</div>' +
-    '<div id="ct-msg"></div></div>';
-  html += fbdCardHtml();
-  if (d && d.rows.length) html += podCardHtml();
+  const nfut = d ? d.rows.filter(r => r.fecha >= todayYMD()).length : 0;
+  let html = '<div class="ctgrid">' +
+    '<div class="mcard ctc"><h2>Control de OC</h2><p class="sub">Control de órdenes de compra generadas por Walmart' + (d ? ' · ' + nfut + ' por entregar' : '') + '.</p>' +
+      (d ? '' : '<p class="hint" style="margin:0 0 8px">Todavía no hay datos: importá tu "Control OC FBD POD.xlsx".</p>') +
+      '<div class="dropbox" id="ct-drop">Soltá aquí los PDF de OC</div>' +
+      '<div class="send-row"><button class="btn primary" id="ct-pdf">Elegir PDF…</button><button class="btn" id="ct-add">A mano</button>' +
+      '<button class="btn ghost" id="ct-imp" title="' + (d && d.importedAt ? 'Importado el ' + esc(fmtDate(d.importedAt)) : 'Control OC FBD POD.xlsx') + '">' + (d && d.importedAt ? 'Reimportar Excel' : 'Importar Excel') + '</button></div></div>' +
+    podCardHtml() + fbdCardHtml() +
+  '</div><div id="ct-msg"></div>';
   if (d && d.rows.length) {
     const q = ctrl.q.trim();
     let rows = d.rows.filter(r => (!ctrl.desde || (r.fecha || '') >= ctrl.desde) && (!ctrl.prov || r.prov === ctrl.prov) && (!q || r.oc.includes(q) || String(r.cita).includes(q)));
@@ -4018,7 +4049,7 @@ function renderControl0(box) {
     '<div class="send-row"><button class="btn" id="ct-hist"' + (calc ? '' : ' disabled title="Vinculá la carpeta de cálculos en Inicio"') + '>Importar de la carpeta de cálculos' + (calc ? ' («' + esc(calc.name) + '»)' : '') + '</button>' +
     '<button class="btn" id="ct-bk">Descargar respaldo</button><button class="btn" id="ct-rs">Restaurar respaldo…</button></div><div id="ct-hmsg"></div></div>';
   box.innerHTML = html;
-  const msg = (t, cls) => { $('ct-msg').innerHTML = t ? '<div class="' + (cls || 'okbox') + '" style="margin-top:10px">' + t + '</div>' : ''; };
+  const msg = (t, cls) => { $('ct-msg').innerHTML = t ? '<div class="' + (cls || 'okbox') + '" style="margin:0 0 14px"><span>' + t + '</span></div>' : ''; };
   $('ct-imp').onclick = async () => {
     try {
       let f = null;
@@ -4191,17 +4222,50 @@ function podFechas() {
 }
 function podCardHtml() {
   const rec = templates.find(t => t.kind === 'pod');
-  if (!rec) return '<div class="mcard"><h2>POD</h2><p class="sub" style="margin:0">Vinculá en Inicio la carpeta <b>Carpeta POD (CD\\POD)</b> y aquí te armo el correo de POD de cada entrega con los PDF adjuntos.</p></div>';
-  if (pod.state === 'perm') return '<div class="mcard"><h2>POD</h2><p class="sub" style="margin:0">Falta dar acceso a la carpeta «' + esc(rec.name) + '». <button class="btn" id="pod-perm">Dar acceso</button></p></div>';
-  const fs = podFechas().filter(o => o.rows.some(r => r.pod !== 'Si') || o.rows.every(r => pod.files && pod.files[r.oc]));
-  const pend = fs.filter(o => o.rows.some(r => r.pod !== 'Si' && pod.files && pod.files[r.oc])).slice(0, 8);
-  return '<div class="mcard"><div class="sec-h"><h2>POD</h2><button class="btn ghost" id="pod-scan">Volver a buscar</button></div><p class="sub">Los PDF de POD de «' + esc(rec.name) + '». Por fecha de entrega armo el correo de tu plantilla con los PDF adjuntos y marco POD.</p>' +
-    (pend.length ? '<div class="podl">' + pend.map(o => {
+  const head = '<div class="mcard ctc" id="pod-card"><div class="sec-h" style="margin:0"><h2>POD</h2>' + (rec && pod.state !== 'perm' ? '<button class="btn ghost" id="pod-scan">Volver a buscar</button>' : '') + '</div><p class="sub">POD generados para enviar por correo.</p>';
+  const pie = '<div class="dropbox" id="pod-drop">Soltá aquí los POD del portal</div><div class="send-row"><button class="btn primary" id="pod-pick">Elegir PDF…</button></div></div>';
+  if (!rec) return head + '<p class="hint" style="margin:0 0 8px">Vinculá en Inicio la <b>Carpeta POD (CD\\POD)</b>.</p>' + pie;
+  if (pod.state === 'perm') return head + '<p class="hint" style="margin:0 0 8px">Falta dar acceso a «' + esc(rec.name) + '». <button class="btn" id="pod-perm">Dar acceso</button></p>' + pie;
+  const pend = ctrl.data ? podFechas().filter(o => o.rows.some(r => r.pod !== 'Si' && pod.files && pod.files[r.oc])).slice(0, 4) : [];
+  return head + (pend.length ? '<div class="podl">' + pend.map(o => {
       const con = o.rows.filter(r => pod.files && pod.files[r.oc]), sin = o.rows.filter(r => !(pod.files && pod.files[r.oc]));
-      return '<div class="podr"><b>' + esc(chipDate(o.fecha)) + '</b><span>' + o.rows.map(r => '<span class="' + (pod.files && pod.files[r.oc] ? 'ok' : 'falta') + '">' + esc(r.oc) + (r.pod === 'Si' ? ' ✓' : '') + '</span>').join(' ') + '</span>' +
-        (sin.length ? '<span class="mut">Falta el PDF de ' + sin.map(r => esc(r.oc)).join(' y ') + '</span>' : '') +
-        '<button class="btn' + (sin.length ? '' : ' primary') + '" data-podmail="' + o.fecha + '"' + (con.length ? '' : ' disabled') + '>Correo POD · Outlook</button></div>';
-    }).join('') + '</div>' : '<p class="hint" style="margin:0">No hay POD nuevos sin correo. Guardá el PDF del portal como «POD &lt;OC&gt; &lt;DD&gt; &lt;MM&gt; PANISA.pdf» en su año y mes y tocá Volver a buscar.</p>') + '</div>';
+      return '<div class="podr"><b>' + esc(chipDate(o.fecha)) + '</b><span>' + o.rows.map(r => '<span class="' + (pod.files && pod.files[r.oc] ? 'ok' : 'falta') + '" title="' + (pod.files && pod.files[r.oc] ? 'Tiene POD' : 'Falta el PDF de POD') + '">' + esc(r.oc.slice(-3)) + (r.pod === 'Si' ? ' ✓' : '') + '</span>').join(' ') + '</span>' +
+        '<button class="btn' + (sin.length ? '' : ' primary') + '" data-podmail="' + o.fecha + '"' + (con.length ? '' : ' disabled') + '>Correo</button></div>';
+    }).join('') + '</div>' : '<p class="hint" style="margin:0 0 8px">No hay POD nuevos por enviar.</p>') + pie;
+}
+// POD que se baja del portal: se lee la OC y la fecha del PDF y se guarda con tu nombre en POD\AAAA\MM Mes
+// Texto de un PDF con pdf.js (el de Documentos): los POD de Walmart guardan el texto de una forma que el lector rápido no entiende
+async function pdfTexto(bytes) {
+  const lib = await loadPdfJs();
+  const doc = await lib.getDocument({ data: bytes }).promise;
+  let t = '';
+  for (let i = 1; i <= Math.min(doc.numPages, 3); i++) { const c = await (await doc.getPage(i)).getTextContent(); t += c.items.map(x => x.str).join(' ') + '\n'; }
+  return t;
+}
+async function guardarPOD(files) {
+  const res = [];
+  const w = await ingresoHelper(); const io = w.eval('browserIo');
+  await ctrlLoad();
+  for (const f of files) {
+    try {
+      let txt = '';
+      try { txt = (await w.getPdfLines(new Uint8Array(await f.arrayBuffer()), io)).join('\n'); } catch (e) {}
+      if (!/\b23\d{8}\b/.test(txt)) txt = await pdfTexto(new Uint8Array(await f.arrayBuffer()));
+      const ocs = Array.from(new Set((txt.match(/\b23\d{8}\b/g) || [])));
+      const oc = ocs.find(o => ctrlRow(o)) || ocs[0];
+      if (!oc) { res.push(f.name + ': no encontré el número de OC en el PDF.'); continue; }
+      const m = /Arrival Date[\s\S]{0,400}?(\d{2})\/(\d{2})\/(\d{4})/.exec(txt) || /(\d{2})\/(\d{2})\/(\d{4})/.exec(txt);
+      const row = ctrlRow(oc);
+      const fecha = row && row.fecha ? row.fecha : (m ? m[3] + '-' + m[1] + '-' + m[2] : todayYMD());
+      const [y, mm, dd] = fecha.split('-');
+      const nombre = 'POD ' + oc + ' ' + dd + ' ' + mm + ' PANISA.pdf';
+      const g = await guardarEnCarpeta('pod', nombre, new Blob([await f.arrayBuffer()], { type: 'application/pdf' }), [y, mm + ' ' + MES_CAP[+mm - 1]]);
+      if (!g) continue;
+      res.push('✓ ' + nombre + ' en ' + g.donde);
+    } catch (e) { res.push(f.name + ': ' + (e.message || e)); }
+  }
+  await podEscanear(false); await podMarcarPend(); renderControl();
+  const m = $('ct-msg'); if (m && res.length) m.innerHTML = '<div class="' + (res.every(x => x.startsWith('✓')) ? 'okbox' : 'warnbox') + '" style="margin:0 0 14px"><span>' + res.map(esc).join('<br>') + '</span></div>';
 }
 async function podCorreo(fecha, btn) {
   const o = podFechas().find(x => x.fecha === fecha); if (!o) return;
@@ -4243,6 +4307,11 @@ async function podCorreo(fecha, btn) {
   finally { btn.disabled = false; }
 }
 function wirePod() {
+  const pc = $('pod-card');
+  const pick = () => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.pdf'; i.onchange = () => { if (i.files.length) guardarPOD(Array.from(i.files)); }; i.click(); };
+  const pp = $('pod-pick'); if (pp) pp.onclick = pick;
+  const pdz = $('pod-drop'); if (pdz) pdz.onclick = pick;
+  if (pc) { pc.ondragover = e => { e.preventDefault(); pc.classList.add('over'); }; pc.ondragleave = () => pc.classList.remove('over'); pc.ondrop = e => { e.preventDefault(); pc.classList.remove('over'); const f = Array.from(e.dataTransfer.files).filter(x => /\.pdf$/i.test(x.name)); if (f.length) guardarPOD(f); }; }
   const p = $('pod-perm'); if (p) p.onclick = async () => { await podEscanear(true); await podMarcarPend(); renderControl(); };
   const s = $('pod-scan'); if (s) s.onclick = async () => { await podEscanear(true); await podMarcarPend(); renderControl(); };
   document.querySelectorAll('[data-podmail]').forEach(b => b.onclick = () => podCorreo(b.dataset.podmail, b));
