@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.61';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.62';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -14,6 +14,7 @@ if (!/^\/apps\//.test(location.pathname)) document.write('<link rel="manifest" h
 <script>(function(){var h=document.documentElement,t='oscuro';try{if(top!==self)h.classList.add('rz-en-centro')}catch(_){h.classList.add('rz-en-centro')}try{t=localStorage.getItem('rz.tema')||t}catch(_){}try{if(top!==self)t=top.localStorage.getItem('rz.tema')||t}catch(_){}function ap(x){h.setAttribute('data-tema',x);var m=document.querySelectorAll('style[data-rz-tema]');for(var i=0;i<m.length;i++)m[i].media=m[i].getAttribute('data-rz-tema')===x?'screen':'not all';var f=document.querySelectorAll('iframe');for(var j=0;j<f.length;j++){try{f[j].contentWindow.postMessage({tipo:'cc:tema',tema:x},'*')}catch(_){}}}window.rzTema=ap;ap(t);document.addEventListener('DOMContentLoaded',function(){ap(h.getAttribute('data-tema'))});addEventListener('message',function(e){if(e.data&&e.data.tipo==='cc:tema'&&(e.data.tema==='claro'||e.data.tema==='oscuro')){try{localStorage.setItem('rz.tema',e.data.tema)}catch(_){}ap(e.data.tema)}})})();</script>
 <link rel="stylesheet" href="https://centrocontrolpana.vercel.app/tema/rinze-tema.css">
 <script src="https://centrocontrolpana.vercel.app/tema/rz-tablas.js" defer></script>
+<script src="https://centrocontrolpana.vercel.app/tema/rz-rend.js"></script>
 <style>
 :root{
   /* Tema global Rinze (Grafito & Plata); los valores de respaldo son los mismos. */
@@ -1303,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.61</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.62</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -4591,7 +4592,7 @@ function fraguaOc(x, extra) {
   const sum = items.map(it => {
     let pedido = 0, enviar = 0;
     x.res.rows.forEach(z => { if (String(z.r.E).trim() === it) { pedido += z.F; enviar += envOf(x, z); } });
-    const u = extra.uxp[it] || UXP[it] || 0;
+    const u = uxpDe(it, extra.uxp);
     const parr = u ? Math.floor(enviar / u) : 0, uni = enviar - parr * u;
     const viajes = Math.floor(parr / PARR_X_VIAJE), parrRest = parr - viajes * PARR_X_VIAJE;
     return { it, pedido, enviar, restar: pedido - enviar, parr, uni, viajes, parrRest, totalParr: u && enviar ? Math.ceil(enviar / u) : 0 };
@@ -5013,6 +5014,12 @@ async function generarFragua(which, btn) {
 const RES_ITEMS = ['S19','5HM4','SR16','10HD7','10HR3','5HD2','S13','S26','6PC4','S25','5CHD','1CHD'];
 const UXP = { S19:12, '5HM4':15, SR16:12, '10HD7':7, '10HR3':10, '5HD2':18, S13:18, S26:10, '6PC4':14, S25:10, '5CHD':20, '1CHD':50 };
 const PARR_X_VIAJE = 12;
+/* Bolsas por parrilla: manda la tabla madre del Centro de Control (Rendimientos y capacidades);
+   si no está disponible, la tabla propia de esta app. */
+function uxpDe(it, extra) {
+  try { const v = window.RZRend && RZRend.bxp(it); if (v) return v; } catch (_) {}
+  return (extra && extra[it]) || UXP[it] || 0;
+}
 const DIAS_VENC = [21, 25, 30];
 const DIA_LARGO = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 
@@ -5023,7 +5030,7 @@ function resumenData() {
   const order = RES_ITEMS.concat(Object.keys(by).filter(k => !RES_ITEMS.includes(k)).sort());
   const items = order.map(it => {
     const v = by[it] || { pedido: 0, enviar: 0 };
-    const u = UXP[it] || 0;
+    const u = uxpDe(it);
     const parr = u ? Math.floor(v.enviar / u) : 0;
     const bolsas = v.enviar - parr * u;
     const viajes = Math.floor(parr / PARR_X_VIAJE), parrRest = parr - viajes * PARR_X_VIAJE;
