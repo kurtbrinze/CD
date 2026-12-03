@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.56';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.57';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1270,7 +1270,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.56</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.57</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1322,9 +1322,9 @@ const TARGETS = [
 // Tipos de plantilla vinculables
 const KINDS = {
   cdpanisa:  { label:'Plantilla CD PANISA', help:'Una por Vendor Number · se actualiza cada semana', ext:['xlsm'], tool:'ingreso', input:'file-xlsm', staleDays:7, multi:true },
-  inventario:{ label:'Inventario diario', help:'Opcional · se copia a la pestaña INV', ext:['xlsm','xlsx'], tool:'ingreso', input:'file-inv', staleDays:1 },
+  inventario:{ label:'Inventario diario', help:'Opcional · se copia a la pestaña INV', ext:['xlsm','xlsx'], tool:'ingreso', input:'file-inv', staleDays:null },
   generador: { label:'Generador de QR', help:'Plantilla con las 4 pestañas de cita', ext:['xlsx'], tool:'entregas', input:'file-generador', staleDays:null },
-  controloc: { label:'Control OC FBD POD', help:'Se actualiza a diario · garita, cita del pedido y correo', ext:['xlsx','xlsm'], tool:'garita', input:'file-xlsx', staleDays:1, also:{ ingreso:'file-ctrl' } },
+  controloc: { label:'Control OC FBD POD', help:'Opcional · Control de OC ya lleva las OC en la app; sirve para volver a importar', ext:['xlsx','xlsm'], tool:'garita', input:'file-xlsx', staleDays:null, also:{ ingreso:'file-ctrl' } },
 };
 const HAS_DIR = 'showDirectoryPicker' in window;
 if (HAS_DIR) KINDS.calculos = { label:'Carpeta de cálculos de envío', help:'Los Excel tipo "11_02 Noviembre 2026 PANISA 1.xlsm" (pestaña OC Table)', dir:true, tool:'sugerido', staleDays:null };
@@ -3911,6 +3911,20 @@ function stBtn(r, k) {
 }
 function renderControl() {
   const box = $('control'); if (!box) return;
+  // Conserva dónde estabas (página y tabla) al volver a dibujar
+  const pag = box.closest('.scroll'), tb0 = box.querySelector('.ctab');
+  const pos = { y: pag ? pag.scrollTop : 0, ty: tb0 ? tb0.scrollTop : 0, tx: tb0 ? tb0.scrollLeft : 0 };
+  const ae = document.activeElement, foco = ae && box.contains(ae) && ae.dataset ? { f: ae.dataset.f, oc: ae.dataset.oc, st: ae.dataset.st, rev: ae.dataset.rev } : null;
+  renderControl0(box);
+  if (foco) {
+    const sel = foco.f ? '[data-f="' + foco.f + '"][data-oc="' + foco.oc + '"]' : foco.st ? '[data-st="' + foco.st + '"][data-oc="' + foco.oc + '"]' : foco.rev ? '[data-rev="' + foco.rev + '"]' : null;
+    const el = sel && box.querySelector(sel); if (el) el.focus({ preventScroll: true });
+  }
+  const tb1 = box.querySelector('.ctab');
+  if (pag) pag.scrollTop = pos.y;
+  if (tb1) { tb1.scrollTop = pos.ty; tb1.scrollLeft = pos.tx; }
+}
+function renderControl0(box) {
   const d = ctrl.data;
   const link = templates.find(t => t.kind === 'controloc');
   if (!ctrl.desde) ctrl.desde = addDays(todayYMD(), -7);
