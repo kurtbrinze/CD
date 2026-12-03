@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.57';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.58';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -248,6 +248,7 @@ button{font:inherit;cursor:pointer}
 .podr .ok{color:var(--ok);font-weight:600}
 .podr .falta{color:var(--warn);font-weight:600}
 .podr .btn{margin-left:auto}
+#fbd-card.over{outline:2px dashed var(--blue);outline-offset:-6px}
 .cpy{border:1px dashed var(--line);background:transparent;color:var(--text);border-radius:6px;padding:2px 7px;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:copy}
 .cpy.b{font-weight:700}
 .cpy:hover{border-color:var(--blue)}
@@ -617,6 +618,7 @@ button{font:inherit;cursor:pointer}
 .podr .ok{color:var(--ok);font-weight:600}
 .podr .falta{color:var(--warn);font-weight:600}
 .podr .btn{margin-left:auto}
+#fbd-card.over{outline:2px dashed var(--blue);outline-offset:-6px}
 .cpy{border:1px dashed var(--line);background:transparent;color:var(--text);border-radius:6px;padding:2px 7px;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:copy}
 .cpy.b{font-weight:700}
 .cpy:hover{border-color:var(--blue)}
@@ -991,6 +993,7 @@ button{font:inherit;cursor:pointer}
 .podr .ok{color:var(--ok);font-weight:600}
 .podr .falta{color:var(--warn);font-weight:600}
 .podr .btn{margin-left:auto}
+#fbd-card.over{outline:2px dashed var(--blue);outline-offset:-6px}
 .cpy{border:1px dashed var(--line);background:transparent;color:var(--text);border-radius:6px;padding:2px 7px;font:inherit;font-size:13px;font-variant-numeric:tabular-nums;cursor:copy}
 .cpy.b{font-weight:700}
 .cpy:hover{border-color:var(--blue)}
@@ -1270,7 +1273,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.57</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.58</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3244,7 +3247,6 @@ function renderEnvioResults() {
       (okx.length > 1 ? '<button class="btn primary" data-fragua="all">' + (okx.length > 2 ? 'Todas las OC (' + okx.length + ') en un PDF' : 'Las dos OC en un PDF') + '</button>' : '') + '</div></div>';
     const nCer = env.results.filter(x => x.cierreFiles).length;
     if (nCer) html += '<div class="mcard sumbar frag"><div><h2>Generador QR Entrega</h2><p class="sub" style="margin:0">' + nCer + (nCer === 1 ? ' OC cerrada' : ' OC cerradas') + ' en esta sesión: paso su Formulario y su OC Listado directo al Generador QR (hasta 4).</p></div><div class="send-row"><button class="btn primary" id="btn-algen">Pasar al Generador QR</button></div></div>';
-    html += fbdCardHtml();
     html += '<div id="recup-box"></div>';
   }
   for (const [i, x] of env.results.entries()) {
@@ -3310,7 +3312,6 @@ function renderEnvioResults() {
   box.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => bulkEnviar(env.results[+b.dataset.i], b.dataset.bulk));
   const rb = $('btn-resumen'); if (rb) rb.onclick = openResumen;
   const ag = $('btn-algen'); if (ag) ag.onclick = alGenerador;
-  wireFBD();
   box.querySelectorAll('[data-fragua]').forEach(b => b.onclick = () => generarFragua(b.dataset.fragua, b));
   const rbx = $('recup-box'); if (rbx) recupHtml().then(h => { rbx.innerHTML = h; rbx.querySelectorAll('[data-recup]').forEach(b => b.onclick = () => recupClick(b.dataset.recup)); });
   wireHora();
@@ -3652,6 +3653,26 @@ function fuenteDeOC(po) {
   if (h) return { filas: h.filas.map(f => ({ tienda: f[0], item: f[1], clave: f[2], pedido: f[3], enviar: f[4] })), cita: h.cita ? String(h.cita) : '', fecha: h.fecha || '', de: 'el historial' };
   return null;
 }
+// Si la OC no se cerró en la app, se busca su Excel de cálculo en la carpeta (por fecha y PANISA 1/2) y se usa lo que tiene en Enviar.
+async function fuenteDeCalculo(po) {
+  const c = ctrlRow(po); if (!c || !c.fecha) return null;
+  const suf = VENDOR_SUFFIX[c.vendor] || '';
+  let files = [];
+  try { files = (await envioFolderFiles(true)).filter(f => f.src === 'carpeta' && f.fecha === c.fecha && (!suf || f.suf === suf)); } catch (e) { return null; }
+  const conF = [];
+  for (const f of files) { try { conF.push({ f, file: await f.handle.getFile() }); } catch (e) {} }
+  conF.sort((a, b) => b.file.lastModified - a.file.lastModified);
+  for (const { f, file } of conF) {
+    try {
+      const wbk = await readCalcWorkbook(file);
+      if (String(wbk.form.oc || '') !== String(po)) continue;
+      const filas = [];
+      wbk.data.forEach(r => { const F = num(r.F), A = num(r.A); if (F > 0 && A != null && r.E) filas.push({ tienda: A, item: num(r.D), clave: String(r.E).trim(), pedido: F, enviar: Math.max(0, Math.min(F, num(r.H) || 0)) }); });
+      if (filas.length) return { filas, cita: wbk.form.cita ? String(wbk.form.cita) : '', fecha: c.fecha, de: f.name };
+    } catch (e) { console.warn('FBD cálculo', f.name, e); }
+  }
+  return null;
+}
 async function procesarFBD(file) {
   const out = { archivo: file.name, ok: false, errores: [] };
   let X;
@@ -3680,8 +3701,8 @@ async function procesarFBD(file) {
   if (apps.size > 1) out.errores.push('El FBD trae más de una cita: ' + Array.from(apps).join(', ') + '.');
   const po = lineas[0].po, app = lineas[0].app;
   out.oc = po; out.cita = app;
-  const src = fuenteDeOC(po);
-  if (!src) { out.errores.push('No tengo la OC ' + po + ': cerrá primero su envío en Sugerido (o abrí su Excel de cálculo).'); return out; }
+  const src = fuenteDeOC(po) || await fuenteDeCalculo(po);
+  if (!src) { out.errores.push('No encontré lo enviado de la OC ' + po + ': cerrá su envío en Sugerido o guardá su Excel de cálculo (con Enviar) en la carpeta de cálculos.'); return out; }
   let cita = src.cita;
   if (!cita) { const c = ctrlRow(po); if (c && c.cita) cita = String(c.cita); }
   if (cita && cita !== app) out.errores.push('La cita del FBD (' + app + ') no es la de la OC ' + po + ' (' + cita + ').');
@@ -3726,22 +3747,29 @@ async function elegirFBD(files) {
   const res = [];
   for (const f of files) { try { res.push(await procesarFBD(f)); } catch (e) { res.push({ archivo: f.name, ok: false, errores: [e.message || String(e)] }); } }
   env.fbdRes = res;
-  pintarFBD();
+  if (current === 'control') renderControl(); else pintarFBD();
 }
 function pintarFBD() {
   const box = $('fbd-res'); if (!box) return;
   box.innerHTML = (env.fbdRes || []).map(r => r.ok
-    ? '<div class="okbox">✓ <b>' + esc(r.nombre) + '</b> guardado en ' + esc(r.donde) + ' · OC ' + esc(r.oc) + ' · ' + nf(r.total) + ' cajas en ' + r.items + (r.items === 1 ? ' ítem' : ' ítems') + '</div>'
+    ? '<div class="okbox" style="margin-top:10px"><span>✓ <b>' + esc(r.nombre) + '</b> guardado en ' + esc(r.donde) + ' · OC ' + esc(r.oc) + ' · ' + nf(r.total) + ' cajas enviadas en ' + r.items + (r.items === 1 ? ' ítem' : ' ítems') + '</span></div>'
     : '<div class="warnbox" style="margin:10px 0 0"><b>' + esc(r.archivo) + '</b>' + (r.oc ? ' (OC ' + esc(r.oc) + ')' : '') + ': no se armó el FBD.<br>' + r.errores.map(esc).join('<br>') + '</div>').join('');
 }
 function fbdCardHtml() {
   const d = templates.find(t => t.kind === 'fbd');
-  return '<div class="mcard sumbar frag"><div><h2>FBD de Walmart</h2><p class="sub" style="margin:0">Elegí el Appointment_Details que bajás de Walmart (uno o varios). Reviso que sea la misma OC y cita y que las cajas cuadren, lleno las cajas enviadas y lo guardo como FBD_&lt;cita&gt;_&lt;día&gt;.xlsx ' +
+  return '<div class="mcard sumbar frag" id="fbd-card"><div><h2>FBD de Walmart</h2><p class="sub" style="margin:0">Soltá aquí o elegí el Appointment_Details que bajás de Walmart (uno o varios). Reviso que sea la misma OC y cita y que las cajas cuadren, lleno las cajas enviadas y lo guardo como FBD_&lt;cita&gt;_&lt;día&gt;.xlsx ' +
     (d ? 'en <b>' + esc(d.name) + '</b>\\año\\mes.' : (HAS_DIR ? '(vinculá la carpeta FBD en Inicio para que vaya sola a su año y mes).' : '(se descarga).')) + '</p><div id="fbd-res"></div></div>' +
     '<div class="send-row"><button class="btn primary" id="fbd-pick">Elegir FBD…</button></div></div>';
 }
+function fbdDropWire(card) {
+  if (!card) return;
+  card.ondragover = e => { e.preventDefault(); card.classList.add('over'); };
+  card.ondragleave = () => card.classList.remove('over');
+  card.ondrop = e => { e.preventDefault(); card.classList.remove('over'); const f = Array.from(e.dataTransfer.files).filter(x => /\.xlsx$/i.test(x.name)); if (f.length) elegirFBD(f); };
+}
 function wireFBD() {
   const b = $('fbd-pick'); if (!b) return;
+  fbdDropWire($('fbd-card'));
   b.onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.xlsx'; i.onchange = () => { if (i.files.length) elegirFBD(Array.from(i.files)); }; i.click(); };
   pintarFBD();
 }
@@ -3937,6 +3965,7 @@ function renderControl0(box) {
     '<div class="dropbox" id="ct-drop" style="margin-top:12px">Soltá aquí los PDF de las OC de Walmart: entran con su Vendor Number, OC, fecha de entrega y unidades, listas para pedir la cita. ' +
       (templates.find(t => t.kind === 'ocfuturas') ? 'También reviso la carpeta de OC Futuras cada vez que abrís esta pantalla.' : 'Si vinculás la carpeta de OC Futuras en Inicio, las tomo de ahí solas.') + '</div>' +
     '<div id="ct-msg"></div></div>';
+  html += fbdCardHtml();
   if (d && d.rows.length) html += podCardHtml();
   if (d && d.rows.length) {
     const q = ctrl.q.trim();
@@ -3986,7 +4015,7 @@ function renderControl0(box) {
     } catch (e) { msg(esc(e.message || String(e)), 'warnbox'); }
   };
   $('ct-add').onclick = () => dlgAgregarOC();
-  wirePod();
+  wirePod(); wireFBD();
   const porPdf = async files => {
     files = files.filter(f => /\.pdf$/i.test(f.name)); if (!files.length) return;
     msg('Leyendo ' + files.length + (files.length === 1 ? ' PDF…' : ' PDF…'), 'infobox');
