@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.55';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.56';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -238,6 +238,11 @@ button{font:inherit;cursor:pointer}
 .ctab .ct-in{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text)}
 .ctab tr.hoy td{background:rgba(255,194,32,.12)}
 .ctab td{white-space:nowrap}
+.ctab th,.ctab td{padding:5px 6px}
+.ctab th{white-space:normal;line-height:1.15}
+.ctab .stb{min-width:34px;padding:3px 5px}
+.ctab .ct-in{padding:3px 4px}
+#v-control .envtab{max-height:calc(100vh - 230px)}
 .podl{display:flex;flex-direction:column;gap:8px}
 .podr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;padding:8px 12px}
 .podr .ok{color:var(--ok);font-weight:600}
@@ -330,7 +335,7 @@ dialog:has(.resdlg){max-width:min(1060px,96vw)}
 .resnote{color:var(--muted);font-size:13px}
 .resimg{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
 .infobox{background:#eef4ff;border:1px solid #c9daff;color:#103d8f;border-radius:9px;padding:9px 14px;font-size:13.5px;margin:12px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.envwrap{max-width:1280px;margin:0 auto;padding:22px 24px 60px}
+.envwrap{max-width:none;margin:0;padding:18px 22px 60px}
 
 /* ── Dialog / toast ──────────────────────────── */
 dialog{border:0;border-radius:14px;padding:0;max-width:min(560px,92vw);width:100%;box-shadow:0 20px 60px rgba(13,33,64,.35);color:var(--text)}
@@ -602,6 +607,11 @@ button{font:inherit;cursor:pointer}
 .ctab .ct-in{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text)}
 .ctab tr.hoy td{background:rgba(255,194,32,.12)}
 .ctab td{white-space:nowrap}
+.ctab th,.ctab td{padding:5px 6px}
+.ctab th{white-space:normal;line-height:1.15}
+.ctab .stb{min-width:34px;padding:3px 5px}
+.ctab .ct-in{padding:3px 4px}
+#v-control .envtab{max-height:calc(100vh - 230px)}
 .podl{display:flex;flex-direction:column;gap:8px}
 .podr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;padding:8px 12px}
 .podr .ok{color:var(--ok);font-weight:600}
@@ -694,7 +704,7 @@ dialog:has(.resdlg){max-width:min(1060px,96vw)}
 .resnote{color:var(--muted);font-size:13px}
 .resimg{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#16191E}
 .infobox{background:#262A32;border:1px solid #262A32;color:#D1D5DB;border-radius:9px;padding:9px 14px;font-size:13.5px;margin:12px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.envwrap{max-width:1280px;margin:0 auto;padding:22px 24px 60px}
+.envwrap{max-width:none;margin:0;padding:18px 22px 60px}
 
 /* ── Dialog / toast ──────────────────────────── */
 dialog{border:0;border-radius:14px;padding:0;max-width:min(560px,92vw);width:100%;box-shadow:0 20px 60px rgba(13,33,64,.35);color:var(--text)}
@@ -971,6 +981,11 @@ button{font:inherit;cursor:pointer}
 .ctab .ct-in{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text)}
 .ctab tr.hoy td{background:rgba(255,194,32,.12)}
 .ctab td{white-space:nowrap}
+.ctab th,.ctab td{padding:5px 6px}
+.ctab th{white-space:normal;line-height:1.15}
+.ctab .stb{min-width:34px;padding:3px 5px}
+.ctab .ct-in{padding:3px 4px}
+#v-control .envtab{max-height:calc(100vh - 230px)}
 .podl{display:flex;flex-direction:column;gap:8px}
 .podr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;padding:8px 12px}
 .podr .ok{color:var(--ok);font-weight:600}
@@ -1063,7 +1078,7 @@ dialog:has(.resdlg){max-width:min(1060px,96vw)}
 .resnote{color:var(--muted);font-size:13px}
 .resimg{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#F2F4F7}
 .infobox{background:#E6EAEF;border:1px solid #CDD4DE;color:#B45309;border-radius:9px;padding:9px 14px;font-size:13.5px;margin:12px 0 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.envwrap{max-width:1280px;margin:0 auto;padding:22px 24px 60px}
+.envwrap{max-width:none;margin:0;padding:18px 22px 60px}
 
 /* ── Dialog / toast ──────────────────────────── */
 dialog{border:0;border-radius:14px;padding:0;max-width:min(560px,92vw);width:100%;box-shadow:0 20px 60px rgba(13,33,64,.35);color:var(--text)}
@@ -1255,7 +1270,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.55</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.56</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3929,11 +3944,11 @@ function renderControl() {
           '<td><button class="cpy" data-cpy="' + esc(r.vendor) + '" title="Copiar Vendor Number">' + esc(r.vendor) + '</button></td>' +
           '<td><button class="cpy b" data-cpy="' + esc(r.oc) + '" title="Copiar OC">' + esc(r.oc) + '</button>' + (r.origen === 'app' ? ' <span class="mut">nueva</span>' : '') + '</td><td>' + esc(r.day || '') + '</td><td>' + esc(r.fecha ? r.fecha.split('-').reverse().join('/') : '') + '</td>' +
           '<td class="n">' + (uni != null ? nf(uni) : '') + '</td>' +
-          '<td><input class="ct-in" data-f="cita" data-oc="' + esc(r.oc) + '" value="' + esc(r.cita || '') + '" inputmode="numeric" placeholder="Cita" style="width:96px"></td>' +
+          '<td><input class="ct-in" data-f="cita" data-oc="' + esc(r.oc) + '" value="' + esc(r.cita || '') + '" inputmode="numeric" placeholder="Cita" style="width:86px"></td>' +
           '<td><button class="stb ' + (r.rev === '✔' ? 'si' : r.rev ? 'pend' : '') + '" data-rev="' + esc(r.oc) + '">' + esc(r.rev || '·') + '</button></td>' +
-          '<td><input class="ct-in" type="time" data-f="hora" data-oc="' + esc(r.oc) + '" value="' + esc(r.hora || '') + '" style="width:118px"></td>' +
+          '<td><input class="ct-in" type="time" data-f="hora" data-oc="' + esc(r.oc) + '" value="' + esc(r.hora || '') + '" style="width:104px"></td>' +
           CTRL_ST.map(k => '<td>' + stBtn(r, k) + '</td>').join('') +
-          '<td><input class="ct-in" data-f="camion" data-oc="' + esc(r.oc) + '" value="' + esc(r.camion || '') + '" style="width:90px"></td>' +
+          '<td><input class="ct-in" data-f="camion" data-oc="' + esc(r.oc) + '" value="' + esc(r.camion || '') + '" style="width:80px"></td>' +
           '<td>' + (h ? '<span class="mut">' + esc(new Date(h.ts).toLocaleDateString('es-GT', { day: 'numeric', month: 'short' })) + (h.origen === 'import' ? ' · importado' : '') + '</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div></div>';
   }
