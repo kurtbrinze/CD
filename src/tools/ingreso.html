@@ -2117,6 +2117,8 @@ function buildFullSheetCopyEdits(rows, sst) {
 
 // Extracts PDF header fields (Supplier Number, PO Number, Ship Store) for
 // the same preflight check, without running the full item-matching pipeline.
+// Texto de un PDF (líneas), para leer POD de Walmart
+async function getPdfLines(pdfBytes, io) { return parsePdf(pdfBytes, io.inflate); }
 // OC completa para el Sugerido sin Excel: encabezado + por ítem (stock no.) la distribución [tienda, cantidad]
 async function getPdfOcFull(pdfBytes, io) {
   const lines = await parsePdf(pdfBytes, io.inflate);
