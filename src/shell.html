@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.59';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.60';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1273,7 +1273,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.59</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.60</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -4787,7 +4787,8 @@ async function garitaAuto(calcFecha) {
   recs.filter(r => r.fecha === prev).forEach(r => {
     const k = r.vendor + '|' + String(r.cita).trim();
     let g = by[k];
-    if (!g) { g = by[k] = { proveedor: r.proveedor, vendor: String(r.vendor), cita: String(r.cita).trim(), hora: r.hora || '', placa: r.placa || '' }; groups.push(g); }
+    if (!g) { g = by[k] = { proveedor: r.proveedor, vendor: String(r.vendor), cita: String(r.cita).trim(), hora: r.hora || '', placa: r.placa || '', ocs: [] }; groups.push(g); }
+    if (r.oc) g.ocs.push(String(r.oc));
     if (!g.hora && r.hora) g.hora = r.hora;
     if (!g.placa && r.placa) g.placa = r.placa;
   });
@@ -4886,7 +4887,8 @@ async function generarFragua(which, btn) {
     if (gar) {
       const d = ymdDate(gar.fecha), cuando = DIA_LARGO[d.getDay()].toLowerCase() + ' ' + dmyOf(d);
       const sinPlaca = gar.items.filter(it => !it.g.placa).map(it => it.g.cita);
-      try { ctrlMarcarVarias([].concat(...gar.items.map(it => it.g.ocs || [])), { qrGar: 'Si' }); } catch (e) {}
+      // QR Gar se marca en las OC de esta hoja (las que se entregan) y en las de la entrega anterior
+      try { await ctrlMarcarVarias(sel.map(x => String(x.wbk.form.oc || '')).filter(Boolean).concat(...gar.items.map(it => it.g.ocs || [])), { qrGar: 'Si' }); } catch (e) {}
       garitaMsg = ' Con QR Garita de la entrega anterior (' + cuando + ', ' + gar.items.map(it => 'cita ' + it.g.cita).join(' y ') + ') en una hoja horizontal al final.' +
         (sinPlaca.length ? ' Ojo: el Control OC no tiene placa para ' + sinPlaca.join(' y ') + '.' : '');
       if (gBack) {
