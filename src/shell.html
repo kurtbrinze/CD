@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.63';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.64';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1304,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.63</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.64</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3867,7 +3867,24 @@ async function ctrlDesdePdf(file) {
   const cd = info.cancelDate;
   const fecha = cd ? cd.y + '-' + String(cd.m).padStart(2, '0') + '-' + String(cd.d).padStart(2, '0') : '';
   const nuevo = await ctrlUpsertApp({ vendor: sup, oc: String(info.poNumber).trim(), fecha, uni: info.units || null }, true);
-  return { archivo: file.name, oc: info.poNumber, nuevo };
+  return { archivo: file.name, oc: String(info.poNumber).trim(), nuevo, fecha, suf: VENDOR_SUFFIX[sup] };
+}
+/* Guarda el PDF de la OC en «JMFB y PANISA OC Futuras» con el nombre de siempre:
+   "<OC> <Día> <DD>_<1|2>.pdf" (día y DD de la fecha de cancelación, que es la de entrega).
+   Si ya hay un PDF de esa OC en la carpeta (con o sin X), no lo repite. */
+const DIA3 = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
+async function guardarOcFuturas(file, r) {
+  if (!r || r.error || !r.oc || !r.fecha || !r.suf) return '';
+  const rec = templates.find(t => t.kind === 'ocfuturas');
+  if (!rec || !rec.handle) return 'sin carpeta';
+  let perm = await qPerm(rec.handle, 'readwrite').catch(() => 'denied');
+  if (perm !== 'granted') perm = await rec.handle.requestPermission({ mode: 'readwrite' }).catch(() => 'denied');
+  if (perm !== 'granted') return 'sin permiso';
+  for await (const [nm, e] of rec.handle.entries()) if (e.kind === 'file' && OC_DE_NOMBRE(nm) === r.oc) return 'ya estaba: ' + nm;
+  const nombre = r.oc + ' ' + DIA3[ymdDate(r.fecha).getDay()] + ' ' + r.fecha.slice(8, 10) + '_' + r.suf + '.pdf';
+  const fh = await rec.handle.getFileHandle(nombre, { create: true });
+  const w = await fh.createWritable(); await w.write(new Blob([await file.arrayBuffer()], { type: 'application/pdf' })); await w.close();
+  return 'guardado: ' + nombre;
 }
 const OC_DE_NOMBRE = n => { const m = /^x?\s*(\d{9,11})\b/i.exec(n.trim()); return m ? m[1] : null; };
 async function ctrlBuscarFuturas(interactive) {
@@ -3979,7 +3996,8 @@ function ctrlMsgRes(res) {
   const nuevos = res.filter(r => r.nuevo), ya = res.filter(r => !r.error && !r.nuevo), mal = res.filter(r => r.error);
   m.innerHTML = (nuevos.length ? '<div class="okbox" style="margin-top:10px"><span>OC nuevas: ' + nuevos.map(r => '<b>' + esc(r.oc) + '</b>').join(', ') + '. Copiá Vendor Number y OC para pedir la cita en el portal y escribila en la columna Cita.</span></div>' : '') +
     (ya.length ? '<div class="infobox" style="margin-top:10px"><span>Ya estaban: ' + ya.map(r => esc(r.oc)).join(', ') + '.</span></div>' : '') +
-    (mal.length ? '<div class="warnbox" style="margin:10px 0 0">' + mal.map(r => esc(r.archivo) + ': ' + esc(r.error)).join('<br>') + '</div>' : '');
+    (mal.length ? '<div class="warnbox" style="margin:10px 0 0">' + mal.map(r => esc(r.archivo) + ': ' + esc(r.error)).join('<br>') + '</div>' : '') +
+    (res.some(r => r.futuras) ? '<div class="infobox" style="margin-top:10px"><span>OC Futuras: ' + res.filter(r => r.futuras).map(r => '<b>' + esc(r.oc) + '</b> ' + esc(r.futuras === 'sin carpeta' ? 'no está vinculada la carpeta de OC Futuras' : r.futuras === 'sin permiso' ? 'falta permiso para escribir en OC Futuras' : r.futuras)).join('<br>') + '</span></div>' : '');
 }
 function stBtn(r, k) {
   const v = r[k] || '';
@@ -4010,7 +4028,7 @@ function renderControl0(box) {
   let html = '<div class="ctgrid">' +
     '<div class="mcard ctc"><h2>Control de OC</h2><p class="sub">Control de órdenes de compra generadas por Walmart' + (d ? ' · ' + nfut + ' por entregar' : '') + '.</p>' +
       (d ? '' : '<p class="hint" style="margin:0 0 8px">Todavía no hay datos: importá tu "Control OC FBD POD.xlsx".</p>') +
-      '<div class="dropbox" id="ct-drop">Soltá aquí los PDF de OC</div>' +
+      '<div class="dropbox" id="ct-drop">Soltá aquí los PDF de OC como vienen del portal: se agregan aquí y se guardan en OC Futuras con su nombre</div>' +
       '<div class="send-row"><button class="btn primary" id="ct-pdf">Elegir PDF…</button><button class="btn" id="ct-add">A mano</button>' +
       '<button class="btn ghost" id="ct-imp" title="' + (d && d.importedAt ? 'Importado el ' + esc(fmtDate(d.importedAt)) : 'Control OC FBD POD.xlsx') + '">' + (d && d.importedAt ? 'Reimportar Excel' : 'Importar Excel') + '</button></div></div>' +
     podCardHtml() + fbdCardHtml() +
@@ -4068,7 +4086,13 @@ function renderControl0(box) {
     files = files.filter(f => /\.pdf$/i.test(f.name)); if (!files.length) return;
     msg('Leyendo ' + files.length + (files.length === 1 ? ' PDF…' : ' PDF…'), 'infobox');
     const res = [];
-    for (const f of files) { try { res.push(await ctrlDesdePdf(f)); } catch (e) { res.push({ archivo: f.name, error: e.message || String(e) }); } }
+    for (const f of files) {
+      try {
+        const r = await ctrlDesdePdf(f);
+        try { r.futuras = await guardarOcFuturas(f, r); } catch (e) { r.futuras = 'no se pudo guardar (' + (e.message || e) + ')'; }
+        res.push(r);
+      } catch (e) { res.push({ archivo: f.name, error: e.message || String(e) }); }
+    }
     renderControl(); ctrlMsgRes(res);
   };
   $('ct-pdf').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.pdf'; i.onchange = () => porPdf(Array.from(i.files)); i.click(); };
