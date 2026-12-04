@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.71';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.72';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1304,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.71</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.72</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3230,7 +3230,7 @@ const ENV_COLS = [
   { id:'inv', th:'<th class="n">INV</th>', td:(z, r) => '<td class="n">' + (num(r.G) ?? '—') + '</td>' },
   { id:'doh', th:'<th class="n" title="Days on Hand: (INV + Tránsito + Enviar) / venta diaria">DOH</th>', td:(z, r, c, k, i, P) => '<td class="n doh' + (k.doh != null && k.e > 0 && k.doh > P.maxDoh + 1e-9 ? ' alto' : '') + '">' + (k.doh != null ? fmt1(k.doh) : '') + '</td>' },
   { id:'tra', th:'<th class="n">Tránsito</th>', td:(z, r, c) => '<td class="n">' + (c.transit || '') + '</td>' },
-  { id:'vta', th:'<th class="n vta">Vta Sem</th>', td:(z, r) => '<td class="n vta">' + (num(r.J) ?? '') + '</td>' },
+  { id:'vta', th:'<th class="n vta">Vta Sem</th>', td:(z, r) => '<td class="n vta">' + (num(r.J) ?? '') + tendVta(r) + '</td>' },
   { id:'p4s', th:'<th class="n">Prom 4S</th>', td:(z, r) => '<td class="n">' + (num(r.K) ?? '') + '</td>' },
   { id:'vsa', th:'<th class="n" title="Venta semana anterior">Vt SAnt</th>', td:(z, r) => '<td class="n">' + (num(r.M) ?? '') + '</td>' },
   { id:'dev', th:'<th class="n dev" title="Devoluciones (columna P)">DEV</th>', td:(z, r) => '<td class="n dev">' + (num(r.P) ? num(r.P) : '') + '</td>' },
@@ -3299,6 +3299,19 @@ document.addEventListener('pointerdown', e => {
   let el = e.target; while (el && el !== document.body && !selDe(el)) el = el.parentElement;
   anclaClic = el && el !== document.body ? selDe(el) : null;
 }, true);
+/* Tendencia de la venta de la semana en curso: lo vendido hasta el último OH llevado a 7 días contra
+   la referencia semanal (promedio de Vt SAnt y Prom 4S). Más de 10 % arriba: flecha verde; más de 10 %
+   abajo: flecha roja; en medio: línea naranja. */
+function tendVta(r) {
+  const J = num(r.J), dias = r.Jd;
+  if (J == null || !dias) return '';
+  const refs = [num(r.M), num(r.K)].filter(v => v != null && v > 0);
+  if (!refs.length) return '';
+  const ref = refs.reduce((a, b) => a + b, 0) / refs.length, proy = J / dias * 7, q = proy / ref;
+  const t = 'Va a ' + Math.round(proy) + ' en la semana (' + J + ' en ' + dias + (dias === 1 ? ' día' : ' días') + ') contra ' + Math.round(ref) + ' de referencia: ' + Math.round(q * 100) + ' %';
+  const [c, sym] = q > 1.1 ? ['#16a34a', '▲'] : q < 0.9 ? ['#dc2626', '▼'] : ['#ea8a1a', '▬'];
+  return '<span title="' + esc(t) + '" style="color:' + c + ';font-size:10px;margin-left:4px;vertical-align:1px">' + sym + '</span>';
+}
 function sinSaltos(box, fn) {
   const sc = box.closest('.scroll') || document.scrollingElement;
   const ae = document.activeElement;
@@ -4452,6 +4465,7 @@ async function cargarCentro(forzar) {
       // Venta acumulada de la semana Walmart en curso (del sábado al día del último OH): columna Vta Sem
       dias.filter(x => x.iso >= sab && x.iso <= ult.iso).forEach(x => Object.entries(x.c || {}).forEach(([k, v]) => { if (v && v[1] != null) d.vsem.set(k, (d.vsem.get(k) || 0) + v[1]); }));
       d.vsemSem = sab + ' al ' + ult.iso;
+      d.vsemDias = Math.round((ymdDate(ult.iso) - ymdDate(sab)) / 864e5) + 1;
       // Devoluciones (DEV, columna P): las de la semana Walmart anterior (o la última cargada antes de esa)
       const wmAnt = wmSemana(ini);
       const conDev = semanas.filter(w => w && w.dev && Object.keys(w.dev).length && String(w.wm) <= wmAnt).sort((a, b) => String(a.wm).localeCompare(String(b.wm)));
@@ -4544,7 +4558,7 @@ async function wbkDesdeOC(pdf) {
       const oh = valCentro(d.oh, d, s, item); r.G = oh;
       const pr = valCentro(d.promMap, d, s, item, v => v.prom); r.K = pr != null ? Math.floor(pr) : null;
       const vs = valCentro(d.vsa, d, s, item); r.M = d.vsaSem ? (vs || 0) : null;
-      const vw = valCentro(d.vsem, d, s, item); r.J = d.vsemSem ? (vw || 0) : null;
+      const vw = valCentro(d.vsem, d, s, item); r.J = d.vsemSem ? (vw || 0) : null; r.Jd = d.vsemDias || null;
       const dv = valCentro(d.dev, d, s, item); r.P = d.devSem ? (dv || 0) : null;
       const fw = valCentro(d.fc, d, s, item);
       r.Q = fw && wk1 && fw[wk1] != null ? Math.ceil(fw[wk1] - 1e-9) : null;
