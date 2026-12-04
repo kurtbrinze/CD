@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.65';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.66';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1304,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.65</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.66</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1966,6 +1966,19 @@ function wireTool(v) {
         if (r !== 'cancelled' && /\.xlsx$/i.test(name)) saveOutput(name, blob);
         return r;
       };
+    }
+    /* QR Ent: al generar los QR de una o varias citas se marcan sus OC en el Control de OC. */
+    const origRes = w.renderResultados;
+    if (typeof origRes === 'function' && !origRes.__ctrl) {
+      w.renderResultados = function (resultados, ...rest) {
+        const out = origRes.call(this, resultados, ...rest);
+        try {
+          const ocs = (resultados || []).map(x => x && x.header && String(x.header.po || '').trim()).filter(Boolean);
+          if (ocs.length) ctrlMarcarVarias(ocs, { qrEnt: 'Si' }).then(() => { if (current === 'control') renderControl(); }).catch(() => {});
+        } catch (e) {}
+        return out;
+      };
+      w.renderResultados.__ctrl = true;
     }
     return;
   }
