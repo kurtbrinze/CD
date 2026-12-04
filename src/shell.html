@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.72';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.73';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1304,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.72</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.73</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2890,7 +2890,17 @@ function draftKey(x) { return 'envio-draft:' + x.f.name + '|' + x.wbk.file.size 
 let draftTimer = null;
 function saveDraft(x) {
   clearTimeout(draftTimer);
-  draftTimer = setTimeout(() => { DB.set(draftKey(x), x.edits.size ? { rows: Object.fromEntries(x.edits), useFile: x.useFile, ts: Date.now() } : null).catch(() => {}); }, 400);
+  draftTimer = setTimeout(() => { DB.set(draftKey(x), x.edits.size ? { rows: Object.fromEntries(x.edits), useFile: x.useFile, ts: Date.now(), manual: x.avanceTs || null } : null).catch(() => {}); }, 400);
+}
+/* «Guardar avance»: guarda ya lo que está en Enviar (sin cerrar la OC) para seguir después,
+   aunque cierres la app o cambies de módulo. Al volver a abrir la OC se recupera. */
+async function guardarAvance(x, btn) {
+  clearTimeout(draftTimer);
+  x.avanceTs = Date.now();
+  await DB.set(draftKey(x), { rows: Object.fromEntries(x.edits), useFile: x.useFile, ts: x.avanceTs, manual: x.avanceTs });
+  const n = x.edits.size;
+  toast('Avance guardado' + (n ? ' (' + n + (n === 1 ? ' cambio' : ' cambios') + ' respecto al sugerido)' : '') + '. Al volver a abrir esta OC se recupera tal cual.', 6000);
+  if (btn) { const o = btn.textContent; btn.textContent = '✓ Avance guardado'; setTimeout(() => { btn.textContent = o; }, 2500); }
 }
 async function setupEnviar(x) {
   x.edits = new Map();
@@ -2902,6 +2912,7 @@ async function setupEnviar(x) {
       if (typeof d.useFile === 'boolean') x.useFile = d.useFile;
       const byRow = new Map(x.res.rows.map(z => [z.r.row, z]));
       for (const [k, v] of Object.entries(d.rows)) { const z = byRow.get(+k); if (z) { x.edits.set(+k, clampEnv(v, z.F)); x.draftCount++; } }
+      x.avanceTs = d.manual || null;
     }
     if (x.draftCount) x.guardado = false;
   } catch (e) {}
@@ -3224,13 +3235,13 @@ function rowCells(x, z) {
 const ENV_COLS = [
   { id:'tienda', fixed:true, th:'<th>Tienda</th>', td:(z, r) => '<td class="tdtienda">' + esc(r.A) + (String(r.B || '').trim() ? ' <b class="fmt">' + esc(String(r.B).trim()) + '</b>' : '') + ' <span class="mut">' + esc(String(r.C || '').trim()) + '</span></td>' },
   { id:'item', th:'<th>Item</th>', td:(z, r) => '<td>' + esc(r.E) + '</td>' },
-  { id:'oc', th:'<th class="n" title="Pedido OC · punto verde = se envía el 100%">OC</th>', td:z => '<td class="n ocn"><i class="full-dot" title="Se envía el 100% de lo pedido"></i>' + z.F + '</td>' },
+  { id:'oc', th:'<th class="n" title="Pedido OC · punto verde = se envía el 100%">OC</th>', td:z => '<td class="n ocn"><i class="full-dot" style="float:left;margin:5px 0 0" title="Se envía el 100% de lo pedido"></i>' + z.F + '</td>' },
   { id:'sug', th:'<th class="n sug">Sugerido</th>', td:(z, r, c) => '<td class="n sug' + (c.tag === 'tope' ? ' tope' : '') + '">' + c.s + '</td>' },
   { id:'env', th:'<th class="n envh">Enviar</th>', td:(z, r, c, k, i) => '<td class="n envc"><input class="env-in" type="number" inputmode="numeric" min="0" max="' + z.F + '" step="' + (z.F % 5 === 0 ? 5 : 1) + '" value="' + k.e + '" data-i="' + i + '" data-row="' + r.row + '" aria-label="Enviar a tienda ' + esc(r.A) + ' ' + esc(r.E) + '"></td>' },
   { id:'inv', th:'<th class="n">INV</th>', td:(z, r) => '<td class="n">' + (num(r.G) ?? '—') + '</td>' },
   { id:'doh', th:'<th class="n" title="Days on Hand: (INV + Tránsito + Enviar) / venta diaria">DOH</th>', td:(z, r, c, k, i, P) => '<td class="n doh' + (k.doh != null && k.e > 0 && k.doh > P.maxDoh + 1e-9 ? ' alto' : '') + '">' + (k.doh != null ? fmt1(k.doh) : '') + '</td>' },
   { id:'tra', th:'<th class="n">Tránsito</th>', td:(z, r, c) => '<td class="n">' + (c.transit || '') + '</td>' },
-  { id:'vta', th:'<th class="n vta">Vta Sem</th>', td:(z, r) => '<td class="n vta">' + (num(r.J) ?? '') + tendVta(r) + '</td>' },
+  { id:'vta', th:'<th class="n vta">Vta Sem</th>', td:(z, r) => '<td class="n vta">' + tendVta(r) + (num(r.J) ?? '') + '</td>' },
   { id:'p4s', th:'<th class="n">Prom 4S</th>', td:(z, r) => '<td class="n">' + (num(r.K) ?? '') + '</td>' },
   { id:'vsa', th:'<th class="n" title="Venta semana anterior">Vt SAnt</th>', td:(z, r) => '<td class="n">' + (num(r.M) ?? '') + '</td>' },
   { id:'dev', th:'<th class="n dev" title="Devoluciones (columna P)">DEV</th>', td:(z, r) => '<td class="n dev">' + (num(r.P) ? num(r.P) : '') + '</td>' },
@@ -3310,7 +3321,7 @@ function tendVta(r) {
   const ref = refs.reduce((a, b) => a + b, 0) / refs.length, proy = J / dias * 7, q = proy / ref;
   const t = 'Va a ' + Math.round(proy) + ' en la semana (' + J + ' en ' + dias + (dias === 1 ? ' día' : ' días') + ') contra ' + Math.round(ref) + ' de referencia: ' + Math.round(q * 100) + ' %';
   const [c, sym] = q > 1.1 ? ['#16a34a', '▲'] : q < 0.9 ? ['#dc2626', '▼'] : ['#ea8a1a', '▬'];
-  return '<span title="' + esc(t) + '" style="color:' + c + ';font-size:10px;margin-left:4px;vertical-align:1px">' + sym + '</span>';
+  return '<span title="' + esc(t) + '" style="float:left;color:' + c + ';font-size:10px;line-height:inherit;margin-right:6px">' + sym + '</span>';
 }
 function sinSaltos(box, fn) {
   const sc = box.closest('.scroll') || document.scrollingElement;
@@ -3350,7 +3361,7 @@ function renderEnvioResults0() {
   if (env.results.some(x => !x.error && x.res.rows.length)) {
     const n = env.results.filter(x => !x.error && x.res.rows.length).length;
     html += '<div class="mcard sumbar"><div><h2>Resumen de envío</h2><p class="sub" style="margin:0">' + (n > 1 ? 'Une las ' + n + ' órdenes de compra' : 'De esta orden de compra') + ' con lo que pusiste en Enviar: totales por item, parrillas y viajes, cita y vencimientos.</p></div>' +
-      '<button class="btn primary" id="btn-resumen">Ver resumen y enviar por WhatsApp</button></div>';
+      '<button class="btn primary" id="btn-resumen">Ver resumen y compartir</button></div>';
     const okx = env.results.map((x, i) => ({ x, i })).filter(o => !o.x.error && o.x.res.rows.length).sort((a, b) => fraguaSuf(a.x).localeCompare(fraguaSuf(b.x)));
     const pdir = templates.find(t => t.kind === 'pdfs');
     html += '<div class="mcard sumbar frag"><div><h2>Hoja para Fragua (PDF)</h2><p class="sub" style="margin:0">Cuadros por tienda (2 copias) y resumen por clave de cada OC, con lo que está en Enviar. El de las dos OC lleva al final los QR Garita de la entrega anterior en una hoja horizontal (los arma la app con el Control OC). ' +
@@ -3376,7 +3387,7 @@ function renderEnvioResults0() {
     rows = rows.slice().sort(sorters[(x.sort || 'tienda')] || sorters.tienda);
     const scope = (x.filterItem || '') ? ' (solo ' + esc((x.filterItem || '')) + ')' : '';
     html += '<div class="mcard" data-card="' + i + '"><div class="sec-h" style="margin-bottom:8px"><h2>' + saveMark(x, i) + esc(x.f.name) + '</h2>' +
-      '<span class="send-row">' + cierreMark(x) + (x.wbk.virtual ? '' : '<button class="btn" data-save="' + i + '">Guardar Excel con Enviar</button>') +
+      '<span class="send-row">' + cierreMark(x) + '<button class="btn" data-avance="' + i + '" title="Guarda lo que llevas en Enviar sin cerrar la OC, para seguir después">Guardar avance</button>' + (x.wbk.virtual ? '' : '<button class="btn" data-save="' + i + '">Guardar Excel con Enviar</button>') +
       '<button class="btn primary" data-cerrar="' + i + '" title="Genera el OC Listado y el Formulario de Entrega con lo que está en Enviar, los guarda en sus carpetas y registra lo enviado en el historial">Cerrar envío · OC Listado + Formulario</button></span></div>' +
       '<div class="facts">' +
         (x.wbk.form.oc ? '<span class="fact">OC <b>' + esc(x.wbk.form.oc) + '</b>' + (x.wbk.form.cita ? ' · cita <b>' + esc(x.wbk.form.cita) + '</b>' : '') + '</span>' : '') +
@@ -3391,9 +3402,10 @@ function renderEnvioResults0() {
       soloHtml(x, i) +
       (x.prevSameDay && x.prevSameDay.length ? '<div class="infobox" style="margin:12px 0 0">Otra OC de PANISA ' + esc(x.f.suf || '') + ' el mismo día: el cálculo ya incluye lo decidido en la OC ' + x.prevSameDay.map(esc).join(' y ') +
         ' (se suma al tránsito de cada tienda y clave). Si cambiás Enviar en esa OC, esta se recalcula sola.</div>' : '') +
+      (x.info && x.info.length ? '<div class="infobox" style="margin:12px 0 0">' + x.info.map(esc).join('<br>') + '</div>' : '') +
       (x.warn.length ? '<div class="warnbox" style="margin:12px 0 0">' + x.warn.map(esc).join('<br>') + '</div>' : '') +
       (x.useFile ? '<div class="infobox">La columna Enviar ya traía valores en el archivo: los cargué como tu decisión. <button class="btn" data-bulk="sug" data-i="' + i + '">Reemplazar por el sugerido' + scope + '</button></div>' : '') +
-      (x.draftCount ? '<div class="infobox">Recuperé ' + x.draftCount + ' ' + (x.draftCount === 1 ? 'cambio que no habías guardado' : 'cambios que no habías guardado') + ' en este archivo.</div>' : '') +
+      (x.draftCount ? '<div class="infobox">' + (x.avanceTs ? 'Recuperé el avance que guardaste el ' + esc(new Date(x.avanceTs).toLocaleString('es-GT', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })) + ' (' + x.draftCount + (x.draftCount === 1 ? ' cambio' : ' cambios') + ').' : 'Recuperé ' + x.draftCount + ' ' + (x.draftCount === 1 ? 'cambio que no habías guardado' : 'cambios que no habías guardado') + ' en este archivo.') + '</div>' : '') +
       '<div class="date-line" style="margin:14px 0 8px;gap:8px"><div class="dchips"><button class="dchip' + (!(x.filterItem || '') ? ' sel' : '') + '" data-i="' + i + '" data-item="">Todos</button>' +
         items.map(it => '<button class="dchip' + ((x.filterItem || '') === it ? ' sel' : '') + '" data-i="' + i + '" data-item="' + esc(it) + '">' + esc(it) + '</button>').join('') + '</div>' +
         '<select id="env-sort-' + i + '" style="font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;margin-left:auto"><option value="tienda"' + ((x.sort || 'tienda') === 'tienda' ? ' selected' : '') + '>Orden de la hoja</option><option value="sug"' + ((x.sort || 'tienda') === 'sug' ? ' selected' : '') + '>Mayor sugerido</option><option value="dif"' + ((x.sort || 'tienda') === 'dif' ? ' selected' : '') + '>Mayor diferencia Enviar vs sugerido</option></select>' +
@@ -3421,6 +3433,7 @@ function renderEnvioResults0() {
   box.querySelectorAll('[data-onlydiff]').forEach(c => c.onchange = () => { env.results[+c.dataset.i].onlyDiff = c.checked; renderEnvioResults(); });
   box.querySelectorAll('[data-onlynofull]').forEach(c => c.onchange = () => { env.results[+c.dataset.i].onlyNoFull = c.checked; renderEnvioResults(); });
   box.querySelectorAll('[data-save]').forEach(b => b.onclick = () => saveEnvio(env.results[+b.dataset.save], b));
+  box.querySelectorAll('[data-avance]').forEach(b => b.onclick = () => guardarAvance(env.results[+b.dataset.avance], b));
   box.querySelectorAll('[data-cerrar]').forEach(b => b.onclick = () => cerrarEnvio(env.results[+b.dataset.cerrar], b));
   box.querySelectorAll('[data-bulk]').forEach(b => b.onclick = () => bulkEnviar(env.results[+b.dataset.i], b.dataset.bulk));
   const rb = $('btn-resumen'); if (rb) rb.onclick = openResumen;
@@ -4567,9 +4580,13 @@ async function wbkDesdeOC(pdf) {
       data.push(r);
     }
   }
-  const avisos = d.avisos.slice();
+  const avisos = d.avisos.slice(), infos = [];
   if (sinClave.size) avisos.push('Ítems sin clave en la tabla Items Walmart: ' + Array.from(sinClave).join(', ') + '.');
-  if (d.ohDia && fecha && d.ohDia < addDays(fecha, -3)) avisos.push('El último OH de Walmart Análisis es del ' + chipDate(d.ohDia) + ': revisá que estén cargados los crudos recientes.');
+  if (d.ohDia) {
+    const ayer = addDays(todayYMD(), -1), larga = f => ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][ymdDate(f).getDay()] + ' ' + f.split('-').reverse().join('/');
+    if (d.ohDia >= ayer) infos.push('Último OH cargado: ' + larga(d.ohDia) + '.');
+    else avisos.push('Último OH cargado: ' + larga(d.ohDia) + '. No es el de ayer (' + larga(ayer) + '): revisá que estén cargados los crudos recientes en Walmart Análisis.');
+  }
   /* Sólo se avisa de un día sin historial si ese día hubo entrega (una OC con esa fecha en Control de OC).
      Los domingos no se entrega: valen 0 salvo que CEDI genere una OC con cita para ese domingo. */
   const conOC = x => !!(ctrl.data && ctrl.data.rows.some(r => r.fecha === x));
@@ -4580,7 +4597,7 @@ async function wbkDesdeOC(pdf) {
     virtual: true, centro: d, previos,
     file: { name: 'OC ' + oc, size: +oc || 0, lastModified: 0 }, data, dayCols: {}, stale: false,
     form: { oc: +oc, cita: crow && /\d/.test(crow.cita || '') ? +crow.cita : null, vendor: +vendor || null, hora: hm ? (+hm[1] * 60 + +hm[2]) / 1440 : HORA_FIJA },
-    formPath: 'centro', fecha, suf, pdfName: pdf.name, avisos,
+    formPath: 'centro', fecha, suf, pdfName: pdf.name, avisos, infos,
     readSheet: async nm => (mc ? mc.readSheet(nm) : null),
     fuentes: { oh: d.ohDia, prom: d.promSem, vsa: d.vsaSem, vsem: d.vsemSem, dev: d.devSem, fc: d.fcFecha, wk1, wk2 },
   };
@@ -4614,7 +4631,7 @@ async function runCentro(pdfs, label) {
       const res = computeFile(wbk, wbk.fecha);
       const warn = wbk.avisos.slice();
       if (!res.rows.length) warn.push('La OC no trae cantidades por tienda.');
-      const x = { f, wbk, res, fecha: wbk.fecha, warn, guardado: false };
+      const x = { f, wbk, res, fecha: wbk.fecha, warn, info: wbk.infos || [], guardado: false };
       await setupEnviar(x);
       env.results.push(x);
     } catch (e) { env.results.push({ f: { name: pdf.name }, error: e.message || String(e) }); }
@@ -5252,7 +5269,7 @@ async function openResumen() {
     '<div class="resbar"><label>Rampa <input id="res-rampa" value="' + esc(rampa) + '" style="width:90px"></label>' +
     '<span class="resnote">Totales de ' + d.ocs.length + (d.ocs.length === 1 ? ' orden' : ' órdenes') + ' de compra · ' + nf(d.tEnviar) + ' unidades a entregar · ' + d.tParr + ' parrillas</span></div>' +
     '<div class="resimg" id="res-img"></div>' +
-    '<div class="dlg-row" style="margin-top:12px"><button class="btn" data-a="close">Cerrar</button><button class="btn" id="res-dl">Descargar imagen</button><button class="btn" id="res-copy">Copiar imagen</button><button class="btn primary" id="res-wa">Enviar por WhatsApp</button></div></div>');
+    '<div class="dlg-row" style="margin-top:12px"><button class="btn" data-a="close">Cerrar</button><button class="btn" id="res-dl">Descargar imagen</button><button class="btn" id="res-copy">Copiar imagen</button><button class="btn primary" id="res-wa">Compartir</button></div></div>');
   let canvas;
   const paint = () => { canvas = drawResumen(d, $('res-rampa').value.trim()); canvas.style.width = '100%'; $('res-img').innerHTML = ''; $('res-img').appendChild(canvas); };
   paint();
