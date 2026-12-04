@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.74';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.75';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1304,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.74</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.75</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3926,6 +3926,7 @@ async function ctrlMarcar(oc, cambios) {
   Object.assign(r, cambios); r.ed = Array.from(new Set((r.ed || []).concat(Object.keys(cambios))));
   await ctrlSave();
   if (current === 'control') renderControl();
+  if ('rev' in cambios) refrescarCalculado().catch(() => {});
 }
 async function ctrlMarcarVarias(ocs, cambios) {
   await ctrlLoad(); if (!ctrl.data) return 0;
@@ -3935,7 +3936,7 @@ async function ctrlMarcarVarias(ocs, cambios) {
     const ch = Object.keys(cambios).filter(k => r[k] !== cambios[k]); if (!ch.length) return;
     ch.forEach(k => { r[k] = cambios[k]; }); r.ed = Array.from(new Set((r.ed || []).concat(ch))); n++;
   });
-  if (n) { await ctrlSave(); if (current === 'control') renderControl(); }
+  if (n) { await ctrlSave(); if (current === 'control') renderControl(); if ('rev' in cambios) refrescarCalculado().catch(() => {}); }
   return n;
 }
 // Para Ingreso Pedidos: cita y hora de la OC desde el Control de OC de la app
@@ -4566,8 +4567,13 @@ async function wbkDesdeOC(pdf) {
     for (const [s, q] of ln.pares) {
       if (!(q > 0)) continue;
       const t = d.tiendas[String(s)] || {};
+      // Nombre y formato: del maestro de tiendas de Walmart Análisis; el Excel de cálculo sólo si la tienda no está en el maestro
       const n = nom[s] || '';
-      const r = { row: row++, A: s, B: n ? n.slice(0, 3) : (t.formato || '').slice(0, 1), C: n ? n.slice(2, 32) : ' ' + (t.nombre || ''), D: item, E: clave, F: q };
+      const FMT = { paiz: 'P', maxi: 'M', despensa: 'DF', walmart: 'W' };
+      const fm = t.formato ? (FMT[String(t.formato).trim().toLowerCase()] || String(t.formato).slice(0, 2).toUpperCase()) : '';
+      const r = t.nombre
+        ? { row: row++, A: s, B: fm.padEnd(3, ' '), C: ' ' + String(t.nombre).trim(), D: item, E: clave, F: q }
+        : { row: row++, A: s, B: n ? n.slice(0, 3) : '', C: n ? n.slice(2, 32) : '', D: item, E: clave, F: q };
       const oh = valCentro(d.oh, d, s, item); r.G = oh;
       const pr = valCentro(d.promMap, d, s, item, v => v.prom); r.K = pr != null ? Math.floor(pr) : null;
       const vs = valCentro(d.vsa, d, s, item); r.M = d.vsaSem ? (vs || 0) : null;
@@ -5076,6 +5082,8 @@ async function generarFragua(which, btn) {
       btn.textContent = 'Armando PDF…';
     }
     let blob = await buildFraguaPdf(ocs, gar);
+    // La revisión de esas OC queda completa al armar su Hoja para Fragua: Rev con cheque
+    try { await ctrlMarcarVarias(sel.map(x => String(x.wbk.form.oc || '')).filter(Boolean), { rev: '✔' }); } catch (e) {}
     const name = fraguaName(ocs, sel[0].fecha);
     if (gar) {
       const d = ymdDate(gar.fecha), cuando = DIA_LARGO[d.getDay()].toLowerCase() + ' ' + dmyOf(d);
@@ -5437,16 +5445,26 @@ const ymdOf = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, 
 async function loadRailData(interactive) {
   try { const d = await loadMailData(interactive); railState.recs = d.records || []; railState.err = null; }
   catch (e) { railState.recs = []; railState.err = e.code || 'err'; }
-  // Fechas con Excel de cálculo en la carpeta de cálculos (por vendor: _1 / _2)
-  try {
-    const files = await fsCall(envioFolderFiles(interactive), 20000);
-    railState.calc = {};
-    files.filter(f => f.src === 'carpeta' && f.fecha).forEach(f => { (railState.calc[f.fecha] = railState.calc[f.fecha] || new Set()).add(f.suf); });
-    railState.lastCalc = Object.keys(railState.calc).sort().pop() || null;
-  } catch (e) { railState.calc = {}; railState.lastCalc = null; }
+  await calcDeApp();
   renderRailEntregas(); renderRailCal();
 }
 const SUF_OF = { '240502811': '1', '240502812': '2' };
+/* Qué está calculado, según la app (ya no según los Excel de la carpeta de cálculos):
+   una OC está calculada si tiene su envío cerrado (historial) o la Rev con cheque en Control de OC
+   (se pone al cerrar el envío y al armar la Hoja para Fragua de esa OC). */
+async function calcDeApp() {
+  try { if (!env.hist) env.hist = await histAll(); } catch (e) {}
+  try { await ctrlLoad(); } catch (e) {}
+  const ok = new Set();
+  Object.keys(env.hist || {}).forEach(oc => ok.add(String(oc)));
+  ((ctrl.data && ctrl.data.rows) || []).forEach(r => { if (r.rev === '✔') ok.add(String(r.oc)); });
+  railState.calcOC = ok;
+  railState.calc = {};
+  railState.recs.forEach(r => { if (r.fecha && ok.has(String(r.oc))) (railState.calc[r.fecha] = railState.calc[r.fecha] || new Set()).add(SUF_OF[r.vendor]); });
+  railState.lastCalc = null;
+}
+async function refrescarCalculado() { await calcDeApp(); renderRailEntregas(); renderRailCal(); }
+const ocCalculada = oc => !!(railState.calcOC && railState.calcOC.has(String(oc)));
 /* Resumen para la tarjeta de Entregas en el Centro de Control: las mismas
    próximas entregas del lateral (4 fechas con OC, cita y si ya está
    calculada). Se deja en localStorage —el centro sirve esta app desde su
@@ -5466,8 +5484,7 @@ function publicarResumenCD() {
           .sort((a, b) => provCorto(a).localeCompare(provCorto(b)) || String(a.oc).localeCompare(String(b.oc)))
           .map(r => {
             const cita = r.cita && /\d/.test(r.cita) ? String(r.cita) : '';
-            const calc = (railState.calc || {})[f];
-            const calculado = !!(calc && calc.has(SUF_OF[r.vendor])) || f === railState.lastCalc;
+            const calculado = ocCalculada(r.oc);
             /* Igual que los colores del calendario: hoy se entrega; después,
                calculado (ya hay Excel en la carpeta) o por calcular. */
             const estado = f === t ? 'hoy' : calculado ? 'calculado' : cita ? 'por-calcular' : 'sin-cita';
@@ -5534,15 +5551,14 @@ function renderRailCal() {
     const f = ymdOf(d), ent = byDate[f];
     const calc = (railState.calc || {})[f];
     // Verde: entregado (hoy o antes) · Amarillo: calculado (tiene Excel en la carpeta) · Rojo: con OC y cita pero sin calcular
+    // Verde: día de entrega (hoy o antes) · Naranja: Enviar calculado de todas sus OC · Rojo: alguna OC sin calcular
     let est = '';
     if (ent && f <= todayKey) est = 'ok';
-    else if (f > todayKey && (calc || f === railState.lastCalc)) est = 'calc';
-    else if (f === railState.lastCalc) est = 'calc';
-    else if (ent && f > todayKey && ent.some(r => r.cita && /\d/.test(r.cita))) est = 'pend';
+    else if (ent && f > todayKey) est = ent.every(r => ocCalculada(r.oc)) ? 'calc' : 'pend';
     const cls = ['d', d.getMonth() !== mo ? 'out' : '', d.getDay() === 0 || d.getDay() === 6 ? 'we' : '', d.getTime() === today.getTime() ? 'hoy' : '', est ? 'p-' + est : ''].filter(Boolean).join(' ');
     const ESTXT = { ok: 'Entregado', calc: 'Calculado', pend: 'Sin calcular' };
     const tip = DIA_LARGO[d.getDay()] + ' ' + d.getDate() + ' de ' + MESES_LARGO[d.getMonth()].toLowerCase() + (est ? ' · ' + ESTXT[est] : '') +
-      (ent ? '\n' + ent.map(r => provCorto(r) + ' · OC ' + r.oc + ' · cita ' + (r.cita || '—') + (f > todayKey ? ((calc && calc.has(SUF_OF[r.vendor])) ? ' · calculado' : ' · sin calcular') : '')).join('\n') : '');
+      (ent ? '\n' + ent.map(r => provCorto(r) + ' · OC ' + r.oc + ' · cita ' + (r.cita || '—') + (f > todayKey ? (ocCalculada(r.oc) ? ' · calculado' : ' · sin calcular') : '')).join('\n') : '');
     cells += '<div class="' + cls + '" title="' + esc(tip) + '">' + d.getDate() + '</div>';
   }
   const isCur = y === today.getFullYear() && mo === today.getMonth();
