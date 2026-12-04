@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.70';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.71';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1304,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.70</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.71</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3283,7 +3283,47 @@ function wireColDrag(box) {
   box.addEventListener('dragend', () => { dragId = null; clear(); });
 }
 
-function renderEnvioResults() {
+/* ── Volver a dibujar sin saltos ──
+   Al cambiar un filtro u orden se reemplaza el HTML de una sección y la página "brinca": se pierde el
+   desplazamiento, el foco y el scroll de las tablas. sinSaltos() lo evita: deja el elemento que tocaste
+   (o el que tiene el foco) en el mismo lugar de la pantalla, conserva el scroll de las tablas y mantiene
+   el alto de la sección mientras se dibuja para que la página no se encoja de golpe. */
+let anclaClic = null;
+function selDe(el) {
+  if (!el || !el.getAttribute) return null;
+  if (el.id) return '#' + CSS.escape(el.id);
+  const at = Array.from(el.attributes).filter(a => a.name.startsWith('data-'));
+  return at.length ? el.tagName.toLowerCase() + at.map(a => '[' + a.name + '="' + CSS.escape(a.value) + '"]').join('') : null;
+}
+document.addEventListener('pointerdown', e => {
+  let el = e.target; while (el && el !== document.body && !selDe(el)) el = el.parentElement;
+  anclaClic = el && el !== document.body ? selDe(el) : null;
+}, true);
+function sinSaltos(box, fn) {
+  const sc = box.closest('.scroll') || document.scrollingElement;
+  const ae = document.activeElement;
+  const selFoco = ae && box.contains(ae) ? selDe(ae) : null;
+  const sel = selFoco || anclaClic;
+  const a = sel ? box.querySelector(sel) : null;
+  const t0 = a ? a.getBoundingClientRect().top : null, y0 = sc.scrollTop;
+  const divs0 = Array.from(box.querySelectorAll('div')), scr = [];
+  divs0.forEach((d, i) => { if (d.scrollTop || d.scrollLeft) scr.push([i, d.scrollTop, d.scrollLeft]); });
+  box.style.minHeight = box.offsetHeight + 'px';
+  fn();
+  const divs1 = box.querySelectorAll('div');
+  scr.forEach(([i, t, l]) => { const d = divs1[i]; if (d) { d.scrollTop = t; d.scrollLeft = l; } });
+  sc.scrollTop = y0;
+  if (a) { const a2 = box.querySelector(sel); if (a2) sc.scrollTop += a2.getBoundingClientRect().top - t0; }
+  if (selFoco) { const f = box.querySelector(selFoco); if (f && f !== document.activeElement) try { f.focus({ preventScroll: true }); } catch (e) {} }
+  requestAnimationFrame(() => {
+    const y = sc.scrollTop, need = y + sc.clientHeight;
+    box.style.minHeight = '';
+    if (sc.scrollHeight < need) box.style.minHeight = (box.offsetHeight + need - sc.scrollHeight) + 'px';
+    sc.scrollTop = y;
+  });
+}
+function renderEnvioResults() { const box = $('env-results'); if (!box) return; sinSaltos(box, renderEnvioResults0); }
+function renderEnvioResults0() {
   applySameDay();
   const box = $('env-results'); if (!box) return;
   const P = env.params;
@@ -4028,18 +4068,7 @@ function stBtn(r, k) {
 }
 function renderControl() {
   const box = $('control'); if (!box) return;
-  // Conserva dónde estabas (página y tabla) al volver a dibujar
-  const pag = box.closest('.scroll'), tb0 = box.querySelector('.ctab');
-  const pos = { y: pag ? pag.scrollTop : 0, ty: tb0 ? tb0.scrollTop : 0, tx: tb0 ? tb0.scrollLeft : 0 };
-  const ae = document.activeElement, foco = ae && box.contains(ae) && ae.dataset ? { f: ae.dataset.f, oc: ae.dataset.oc, st: ae.dataset.st, rev: ae.dataset.rev } : null;
-  renderControl0(box);
-  if (foco) {
-    const sel = foco.f ? '[data-f="' + foco.f + '"][data-oc="' + foco.oc + '"]' : foco.st ? '[data-st="' + foco.st + '"][data-oc="' + foco.oc + '"]' : foco.rev ? '[data-rev="' + foco.rev + '"]' : null;
-    const el = sel && box.querySelector(sel); if (el) el.focus({ preventScroll: true });
-  }
-  const tb1 = box.querySelector('.ctab');
-  if (pag) pag.scrollTop = pos.y;
-  if (tb1) { tb1.scrollTop = pos.ty; tb1.scrollLeft = pos.tx; }
+  sinSaltos(box, () => renderControl0(box));
 }
 function renderControl0(box) {
   const d = ctrl.data;
