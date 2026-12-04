@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.75';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.76';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1304,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.75</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.76</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3004,7 +3004,7 @@ async function openEnvio(interactive) {
   env.rampa = (await DB.get('fraguaRampa').catch(() => null)) || FR_RAMPA_DEF;
   const saved = await DB.get('envioParams').catch(() => null);
   if (saved) { env.params = { ...ENVIO_DEFAULTS, ...saved }; if (!saved.v2) { if (saved.maxDoh === 14) env.params.maxDoh = 18; env.params.v2 = 1; DB.set('envioParams', env.params).catch(() => {}); } }
-  env.hist = await histAll();
+  env.hist = await histAll(); publicarHist(env.hist);
   env.fuente = (await DB.get('envioFuente').catch(() => null)) || 'excel';
   env.files = await envioFolderFiles(interactive);
   try { await loadMailData(false); } catch (e) {}
@@ -3346,7 +3346,7 @@ function sinSaltos(box, fn) {
     sc.scrollTop = y;
   });
 }
-function renderEnvioResults() { const box = $('env-results'); if (!box) return; sinSaltos(box, renderEnvioResults0); }
+function renderEnvioResults() { const box = $('env-results'); if (!box) return; sinSaltos(box, renderEnvioResults0); clearTimeout(renderEnvioResults.t); renderEnvioResults.t = setTimeout(publicarEnvioHoy, 400); }
 function renderEnvioResults0() {
   applySameDay();
   const box = $('env-results'); if (!box) return;
@@ -3717,6 +3717,22 @@ function publicarHist(h) {
     const out = {};
     Object.values(h).forEach(r => { if (!r.fecha || r.fecha < desde) return; let p = 0, e = 0, ok = 0; r.filas.forEach(f => { p += f[3]; e += f[4]; ok += Math.min(f[3], f[4]); }); out[r.oc] = { f: r.fecha, s: r.sem, c: r.cita, v: r.suf, ped: p, env: e, ok }; });
     localStorage.setItem('rz.cedi.envios', JSON.stringify(out));
+    /* Para Control de Producción (tarjeta 5HD2): promedio de bolsas a enviar por clave según el día
+       de la semana en que se hizo el cálculo (últimos 4 de ese día con cierre). */
+    const porDia = {};
+    Object.values(h).forEach(r => { if (!r.ts) return; const d = ymdOf(new Date(r.ts)), m = (porDia[d] = porDia[d] || {}); r.filas.forEach(f => { const k = String(f[2] || '').trim(); if (k) m[k] = (m[k] || 0) + (Number(f[4]) || 0); }); });
+    const dow = {};
+    Object.keys(porDia).sort().reverse().forEach(d => { const w = new Date(d + 'T12:00:00').getDay(), x = (dow[w] = dow[w] || { n: 0, items: {} }); if (x.n >= 4) return; x.n++; Object.entries(porDia[d]).forEach(([k, v]) => { x.items[k] = (x.items[k] || 0) + v; }); });
+    Object.values(dow).forEach(x => Object.keys(x.items).forEach(k => { x.items[k] = Math.round(x.items[k] / x.n * 10) / 10; }));
+    localStorage.setItem('rz.cedi.promDow', JSON.stringify({ v: 1, actualizado: Date.now(), dow }));
+  } catch (e) {}
+}
+/* Lo que se decidió enviar en el cálculo abierto, por clave (bolsas), para Control de Producción. */
+function publicarEnvioHoy() {
+  try {
+    const R = resumenData(); if (!R.items.length) return;
+    const items = {}; R.items.forEach(i => { if (i.enviar) items[i.it] = i.enviar; });
+    localStorage.setItem('rz.cedi.hoy', JSON.stringify({ v: 1, calc: ymdOf(new Date()), entrega: R.fecha || '', items, ts: Date.now() }));
   } catch (e) {}
 }
 
