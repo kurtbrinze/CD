@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.64';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.65';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1304,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.64</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.65</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3524,7 +3524,9 @@ async function buildListado(x, filas) {
   const str = (ref, s, v) => '<c r="' + ref + '" s="' + s + '" t="inlineStr"><is><t xml:space="preserve">' + xmlEsc(v) + '</t></is></c>';
   const nb = (ref, s, v) => '<c r="' + ref + '" s="' + s + '"' + (v == null || v === '' ? '/>' : '><v>' + v + '</v></c>');
   let rows = '', r = 3, tp = 0, te = 0;
-  for (const f of filas) {
+  // Por Store NBR de menor a mayor (preferencia de Kurt); dentro de cada tienda, el orden de los ítems se mantiene.
+  const orden = filas.map((f, i) => [f, i]).sort((a, b) => (Number(a[0].tienda) || 0) - (Number(b[0].tienda) || 0) || a[1] - b[1]).map((x) => x[0]);
+  for (const f of orden) {
     rows += '<row r="' + r + '">' + nb('A' + r, r === 3 ? 27 : 33, f.tienda) + str('B' + r, 28, f.fmt) + str('C' + r, 28, f.nombre) + nb('D' + r, 29, f.item) +
       str('E' + r, 30, f.clave) + nb('F' + r, 31, f.pedido) + nb('G' + r, 32, f.enviar) + '<c r="H' + r + '" s="38"><f>G' + r + '-F' + r + '</f><v>' + (f.enviar - f.pedido) + '</v></c></row>';
     tp += f.pedido; te += f.enviar; r++;
