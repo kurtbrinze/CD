@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.73';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.74';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1304,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.73</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.74</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -5080,8 +5080,9 @@ async function generarFragua(which, btn) {
     if (gar) {
       const d = ymdDate(gar.fecha), cuando = DIA_LARGO[d.getDay()].toLowerCase() + ' ' + dmyOf(d);
       const sinPlaca = gar.items.filter(it => !it.g.placa).map(it => it.g.cita);
-      // QR Gar se marca en las OC de esta hoja (las que se entregan) y en las de la entrega anterior
-      try { await ctrlMarcarVarias(sel.map(x => String(x.wbk.form.oc || '')).filter(Boolean).concat(...gar.items.map(it => it.g.ocs || [])), { qrGar: 'Si' }); } catch (e) {}
+      // QR Gar se marca sólo en las OC cuyo QR Garita va en esta hoja (las de la entrega anterior),
+      // no en las OC de la hoja: su QR Garita se arma después, con la hoja de la entrega siguiente.
+      try { const conQR = [].concat(...gar.items.map(it => it.g.ocs || [])).map(String).filter(Boolean); if (conQR.length) await ctrlMarcarVarias(conQR, { qrGar: 'Si' }); } catch (e) {}
       garitaMsg = ' Con QR Garita de la entrega anterior (' + cuando + ', ' + gar.items.map(it => 'cita ' + it.g.cita).join(' y ') + ') en una hoja horizontal al final.' +
         (sinPlaca.length ? ' Ojo: el Control OC no tiene placa para ' + sinPlaca.join(' y ') + '.' : '');
       if (gBack) {
