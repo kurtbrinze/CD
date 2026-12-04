@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.68';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.69';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1304,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.68</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.69</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -4404,7 +4404,7 @@ async function cargarCentro(forzar) {
   d.items = await itemsMaestro();
   d.porClave = new Map(); d.items.forEach((v, k) => { const a = d.porClave.get(v.clave) || []; a.push(k); d.porClave.set(v.clave, a); });
   // Walmart Análisis: últimos 21 días de la base diaria
-  d.oh = new Map(); d.vsa = new Map(); d.ohDia = null; d.vsaSem = null;
+  d.oh = new Map(); d.vsa = new Map(); d.vsem = new Map(); d.ohDia = null; d.vsaSem = null; d.vsemSem = null;
   const wb = await idbAbrirSoloLectura('walmart_base');
   if (wb && wb.objectStoreNames.contains('dias')) {
     const dias = (await idbReq(wb.transaction('dias').objectStore('dias').getAll(IDBKeyRange.lowerBound(addDays(todayYMD(), -21))))) || [];
@@ -4419,6 +4419,9 @@ async function cargarCentro(forzar) {
       const f = ymdDate(ult.iso), sab = addDays(ult.iso, -((f.getDay() + 1) % 7));
       const ini = addDays(sab, -7), fin = addDays(sab, -1);
       const sem = dias.filter(x => x.iso >= ini && x.iso <= fin);
+      // Venta acumulada de la semana Walmart en curso (del sábado al día del último OH): columna Vta Sem
+      dias.filter(x => x.iso >= sab && x.iso <= ult.iso).forEach(x => Object.entries(x.c || {}).forEach(([k, v]) => { if (v && v[1] != null) d.vsem.set(k, (d.vsem.get(k) || 0) + v[1]); }));
+      d.vsemSem = sab + ' al ' + ult.iso;
       if (sem.length === 7) {
         d.vsaSem = ini + ' al ' + fin;
         sem.forEach(x => Object.entries(x.c || {}).forEach(([k, v]) => { if (v && v[1] != null) d.vsa.set(k, (d.vsa.get(k) || 0) + v[1]); }));
@@ -4506,6 +4509,7 @@ async function wbkDesdeOC(pdf) {
       const oh = valCentro(d.oh, d, s, item); r.G = oh;
       const pr = valCentro(d.promMap, d, s, item, v => v.prom); r.K = pr != null ? Math.floor(pr) : null;
       const vs = valCentro(d.vsa, d, s, item); r.M = d.vsaSem ? (vs || 0) : null;
+      const vw = valCentro(d.vsem, d, s, item); r.J = d.vsemSem ? (vw || 0) : null;
       const fw = valCentro(d.fc, d, s, item);
       r.Q = fw && wk1 && fw[wk1] != null ? Math.ceil(fw[wk1] - 1e-9) : null;
       r.R = fw && wk2 && fw[wk2] != null ? Math.ceil(fw[wk2] - 1e-9) : null;
@@ -4528,7 +4532,7 @@ async function wbkDesdeOC(pdf) {
     form: { oc: +oc, cita: crow && /\d/.test(crow.cita || '') ? +crow.cita : null, vendor: +vendor || null, hora: hm ? (+hm[1] * 60 + +hm[2]) / 1440 : HORA_FIJA },
     formPath: 'centro', fecha, suf, pdfName: pdf.name, avisos,
     readSheet: async nm => (mc ? mc.readSheet(nm) : null),
-    fuentes: { oh: d.ohDia, prom: d.promSem, vsa: d.vsaSem, fc: d.fcFecha, wk1, wk2 },
+    fuentes: { oh: d.ohDia, prom: d.promSem, vsa: d.vsaSem, vsem: d.vsemSem, fc: d.fcFecha, wk1, wk2 },
   };
 }
 function dinfoCentro(wbk, fecha, transitDays) {
@@ -4582,6 +4586,7 @@ function fuentesHtml(x) {
   it.push('OH ' + (F.oh ? chipDate(F.oh) : '—'));
   it.push('Prom 5 sem' + (F.prom ? ' (' + F.prom + ')' : ' —'));
   it.push('Venta sem. ant.' + (F.vsa ? ' ' + F.vsa.split(' al ').map(chipDate).join(' al ') : ' —'));
+  if (F.vsem) it.push('Vta sem. actual ' + F.vsem.split(' al ').map(chipDate).join(' al '));
   it.push('FCST ' + (F.wk1 || '') + ' y ' + (F.wk2 || '') + (F.fc ? ' (cargado ' + chipDate(F.fc) + ')' : ' —'));
   return '<span class="fact" title="Datos del Centro usados en este cálculo">Datos del Centro: ' + esc(it.join(' · ')) + '</span>';
 }
