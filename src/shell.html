@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.67';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.68';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1304,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.67</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.68</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -4481,6 +4481,7 @@ async function wbkDesdeOC(pdf) {
   const cd = info.cancelDate;
   const fecha = cd ? cd.y + '-' + String(cd.m).padStart(2, '0') + '-' + String(cd.d).padStart(2, '0') : '';
   const d = await cargarCentro();
+  try { await ctrlLoad(); } catch (e) {}
   await ctrlLoad(); env.hist = await histAll();
   const crow = ctrlRow(oc);
   const mc = await maestroCalc(suf);
@@ -4515,7 +4516,10 @@ async function wbkDesdeOC(pdf) {
   const avisos = d.avisos.slice();
   if (sinClave.size) avisos.push('Ítems sin clave en la tabla Items Walmart: ' + Array.from(sinClave).join(', ') + '.');
   if (d.ohDia && fecha && d.ohDia < addDays(fecha, -3)) avisos.push('El último OH de Walmart Análisis es del ' + chipDate(d.ohDia) + ': revisá que estén cargados los crudos recientes.');
-  const sinHist = previos.filter(x => x < fecha && x >= addDays(fecha, -env.params.transitDays) && !env7[x]);
+  /* Sólo se avisa de un día sin historial si ese día hubo entrega (una OC con esa fecha en Control de OC).
+     Los domingos no se entrega: valen 0 salvo que CEDI genere una OC con cita para ese domingo. */
+  const conOC = x => !!(ctrl.data && ctrl.data.rows.some(r => r.fecha === x));
+  const sinHist = previos.filter(x => x < fecha && x >= addDays(fecha, -env.params.transitDays) && !env7[x] && conOC(x));
   if (sinHist.length) avisos.push('No tengo en el historial lo enviado el ' + sinHist.map(chipDate).join(' y ') + ': el tránsito de esos días cuenta como 0 (cerrá esos envíos o importá el historial en Control de OC).');
   const hm = crow && /^(\d{1,2}):(\d{2})/.exec(crow.hora || '');
   return {
