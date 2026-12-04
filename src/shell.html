@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.69';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.70';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1304,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.69</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.70</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -4404,10 +4404,11 @@ async function cargarCentro(forzar) {
   d.items = await itemsMaestro();
   d.porClave = new Map(); d.items.forEach((v, k) => { const a = d.porClave.get(v.clave) || []; a.push(k); d.porClave.set(v.clave, a); });
   // Walmart Análisis: últimos 21 días de la base diaria
-  d.oh = new Map(); d.vsa = new Map(); d.vsem = new Map(); d.ohDia = null; d.vsaSem = null; d.vsemSem = null;
+  d.oh = new Map(); d.vsa = new Map(); d.vsem = new Map(); d.dev = new Map(); d.devSem = null; d.ohDia = null; d.vsaSem = null; d.vsemSem = null;
   const wb = await idbAbrirSoloLectura('walmart_base');
   if (wb && wb.objectStoreNames.contains('dias')) {
     const dias = (await idbReq(wb.transaction('dias').objectStore('dias').getAll(IDBKeyRange.lowerBound(addDays(todayYMD(), -21))))) || [];
+    const semanas = wb.objectStoreNames.contains('semanas') ? ((await idbReq(wb.transaction('semanas').objectStore('semanas').getAll())) || []) : [];
     wb.close();
     dias.sort((a, b) => a.iso.localeCompare(b.iso));
     const conOH = dias.filter(x => Object.values(x.c || {}).some(v => v && v[0] != null));
@@ -4422,6 +4423,11 @@ async function cargarCentro(forzar) {
       // Venta acumulada de la semana Walmart en curso (del sábado al día del último OH): columna Vta Sem
       dias.filter(x => x.iso >= sab && x.iso <= ult.iso).forEach(x => Object.entries(x.c || {}).forEach(([k, v]) => { if (v && v[1] != null) d.vsem.set(k, (d.vsem.get(k) || 0) + v[1]); }));
       d.vsemSem = sab + ' al ' + ult.iso;
+      // Devoluciones (DEV, columna P): las de la semana Walmart anterior (o la última cargada antes de esa)
+      const wmAnt = wmSemana(ini);
+      const conDev = semanas.filter(w => w && w.dev && Object.keys(w.dev).length && String(w.wm) <= wmAnt).sort((a, b) => String(a.wm).localeCompare(String(b.wm)));
+      const wd = conDev[conDev.length - 1];
+      if (wd) { d.devSem = String(wd.wm); Object.entries(wd.dev).forEach(([k, v]) => { const t = Array.isArray(v) ? (v[2] != null ? v[2] : (v[0] || 0) + (v[1] || 0)) : +v; if (t) d.dev.set(k, t); }); }
       if (sem.length === 7) {
         d.vsaSem = ini + ' al ' + fin;
         sem.forEach(x => Object.entries(x.c || {}).forEach(([k, v]) => { if (v && v[1] != null) d.vsa.set(k, (d.vsa.get(k) || 0) + v[1]); }));
@@ -4510,6 +4516,7 @@ async function wbkDesdeOC(pdf) {
       const pr = valCentro(d.promMap, d, s, item, v => v.prom); r.K = pr != null ? Math.floor(pr) : null;
       const vs = valCentro(d.vsa, d, s, item); r.M = d.vsaSem ? (vs || 0) : null;
       const vw = valCentro(d.vsem, d, s, item); r.J = d.vsemSem ? (vw || 0) : null;
+      const dv = valCentro(d.dev, d, s, item); r.P = d.devSem ? (dv || 0) : null;
       const fw = valCentro(d.fc, d, s, item);
       r.Q = fw && wk1 && fw[wk1] != null ? Math.ceil(fw[wk1] - 1e-9) : null;
       r.R = fw && wk2 && fw[wk2] != null ? Math.ceil(fw[wk2] - 1e-9) : null;
@@ -4532,7 +4539,7 @@ async function wbkDesdeOC(pdf) {
     form: { oc: +oc, cita: crow && /\d/.test(crow.cita || '') ? +crow.cita : null, vendor: +vendor || null, hora: hm ? (+hm[1] * 60 + +hm[2]) / 1440 : HORA_FIJA },
     formPath: 'centro', fecha, suf, pdfName: pdf.name, avisos,
     readSheet: async nm => (mc ? mc.readSheet(nm) : null),
-    fuentes: { oh: d.ohDia, prom: d.promSem, vsa: d.vsaSem, vsem: d.vsemSem, fc: d.fcFecha, wk1, wk2 },
+    fuentes: { oh: d.ohDia, prom: d.promSem, vsa: d.vsaSem, vsem: d.vsemSem, dev: d.devSem, fc: d.fcFecha, wk1, wk2 },
   };
 }
 function dinfoCentro(wbk, fecha, transitDays) {
@@ -4587,6 +4594,7 @@ function fuentesHtml(x) {
   it.push('Prom 5 sem' + (F.prom ? ' (' + F.prom + ')' : ' —'));
   it.push('Venta sem. ant.' + (F.vsa ? ' ' + F.vsa.split(' al ').map(chipDate).join(' al ') : ' —'));
   if (F.vsem) it.push('Vta sem. actual ' + F.vsem.split(' al ').map(chipDate).join(' al '));
+  it.push('Dev ' + (F.dev ? 'sem ' + F.dev : '—'));
   it.push('FCST ' + (F.wk1 || '') + ' y ' + (F.wk2 || '') + (F.fc ? ' (cargado ' + chipDate(F.fc) + ')' : ' —'));
   return '<span class="fact" title="Datos del Centro usados en este cálculo">Datos del Centro: ' + esc(it.join(' · ')) + '</span>';
 }
