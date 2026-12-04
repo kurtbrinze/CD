@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.66';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.67';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1304,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.66</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.67</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1792,7 +1792,7 @@ async function recuperarEnviar(file) {
         if (v === baseEnv(x, z)) x.edits.delete(z.r.row); else x.edits.set(z.r.row, v);
         puestas++; tot[it] = (tot[it] || 0) + v;
       }
-      if (cambios) x.guardado = false;
+      if (cambios) { x.guardado = false; x.cerrado = null; }
       const sinPdf = [...enExcel].filter(n => !S[n]).length, sinExcel = Object.keys(S).filter(n => !enExcel.has(n));
       saveDraft(x);
       /* Se compara lo recuperado contra la página "Resumen por clave" del mismo PDF */
@@ -3391,11 +3391,17 @@ function renderEnvioResults() {
   };
   box.onfocusin = ev => { const inp = ev.target.closest('.env-in'); if (inp) setTimeout(() => inp.select(), 0); };
 }
-/* Marca junto al nombre: X roja = el Excel no tiene guardado lo que está en Enviar; cheque verde = ya se guardó. */
+/* Marca junto al nombre: cheque verde = el envío está cerrado (Listado y Formulario generados) con lo que hay
+   en Enviar; X roja = falta cerrarlo, o se cambió algo después del cierre. Ya no depende de guardar el Excel. */
+function cerradoDe(x) {
+  if (x.cerrado !== undefined) return x.cerrado;          // cerrado en esta sesión, o null si se editó después
+  const h = env.hist && x.wbk.form.oc ? env.hist[String(x.wbk.form.oc)] : null;
+  return h ? h.ts : null;                                  // cerrado antes y sin cambios desde que se abrió
+}
 function saveMark(x, i) {
-  return x.guardado
-    ? '<span data-savemk="' + i + '" title="Excel guardado con Enviar" style="color:#16a34a;font-weight:800;margin-right:8px">✓</span>'
-    : '<span data-savemk="' + i + '" title="Falta guardar el Excel con Enviar" style="color:#dc2626;font-weight:800;margin-right:8px">✗</span>';
+  return cerradoDe(x)
+    ? '<span data-savemk="' + i + '" title="Envío cerrado: OC Listado y Formulario generados" style="color:#16a34a;font-weight:800;margin-right:8px">✓</span>'
+    : '<span data-savemk="' + i + '" title="Falta cerrar el envío' + (x.cerrado === null ? ' (cambió después del cierre)' : '') + '" style="color:#dc2626;font-weight:800;margin-right:8px">✗</span>';
 }
 function cierreMark(x) {
   const h = env.hist && x.wbk.form.oc ? env.hist[String(x.wbk.form.oc)] : null;
@@ -3404,7 +3410,8 @@ function cierreMark(x) {
   return '<span class="fact" title="Último cierre de esta OC" style="background:#e8f6ee;color:#166534">Cerrado ' + esc(d.toLocaleDateString('es-GT', { day:'numeric', month:'short' }) + ' ' + d.toLocaleTimeString('es-GT', { hour:'2-digit', minute:'2-digit' })) + (h.sem ? ' · sem ' + esc(h.sem) : '') + '</span>';
 }
 function setGuardado(x, v) {
-  x.guardado = v; const i = env.results.indexOf(x);
+  x.guardado = v; if (!v) x.cerrado = null;
+  const i = env.results.indexOf(x);
   const el = document.querySelector('[data-savemk="' + i + '"]'); if (el) el.outerHTML = saveMark(x, i);
 }
 function onEnvInput(inp, commit) {
@@ -3437,7 +3444,7 @@ function onEnvInput(inp, commit) {
   if (x.nextSameDay) scheduleSameDay();   // recalcula la OC siguiente del mismo día
 }
 function bulkEnviar(x, mode) {
-  x.guardado = false;
+  x.guardado = false; x.cerrado = null;
   const rows = x.res.rows.filter(z => !x.filterItem || z.r.E === x.filterItem);
   if (mode === 'sug' && !x.filterItem) { x.useFile = false; x.edits.clear(); }
   else rows.forEach(z => {
