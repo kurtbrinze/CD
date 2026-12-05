@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.77';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.78';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1304,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.77</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.78</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -4085,6 +4085,51 @@ function ctrlRecords() {
   return (ctrl.data ? ctrl.data.rows : []).map(r => ({ proveedor: r.prov, vendor: r.vendor, oc: r.oc, fecha: r.fecha, cita: r.cita || '', hora: r.hora || '', placa: (r.camion || '').toUpperCase() }));
 }
 
+/* OC a CEDI subidas en Documentos del Centro: Documentos deja su resumen en localStorage (rz.ocWM.CD, mismo sitio)
+   y el PDF en Crudos\OC Walmart CD. Aquí se agregan solas al Control de OC (como si se soltaran aquí) y el PDF se
+   copia a «JMFB y PANISA OC Futuras» con el nombre de siempre. Así se cargan una sola vez, en Documentos. */
+async function crudosHandle() {
+  try {
+    const db = await new Promise((ok, mal) => { const r = indexedDB.open('centro_docs', 1); r.onupgradeneeded = () => r.transaction.abort(); r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); });
+    if (!db.objectStoreNames.contains('carpetas')) { db.close(); return null; }
+    const h = await new Promise(ok => { const r = db.transaction('carpetas').objectStore('carpetas').get('crudos'); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); });
+    db.close();
+    if (!h) return null;
+    return (await h.queryPermission({ mode: 'read' })) === 'granted' ? h : null;
+  } catch (e) { return null; }
+}
+async function ctrlDesdeDocumentos() {
+  let L = {}; try { L = (JSON.parse(localStorage.getItem('rz.ocWM.CD') || '{}').ocs) || {}; } catch (e) { return []; }
+  let hechas = {}; try { hechas = JSON.parse(localStorage.getItem('cd.ocDocumentos') || '{}'); } catch (e) {}
+  const desde = addDays(todayYMD(), -3), res = [];
+  let crudos;
+  for (const o of Object.values(L)) {
+    const oc = String(o.po || '').trim(), vendor = String(o.proveedor || '').trim(), suf = VENDOR_SUFFIX[vendor];
+    if (!oc || !suf || !o.cancel || o.cancel < desde) continue;
+    const r = { archivo: 'Documentos', oc, fecha: o.cancel, suf, desdeDocs: true };
+    try { r.nuevo = await ctrlUpsertApp({ vendor, oc, fecha: o.cancel, uni: o.unidades || null }, true); } catch (e) { r.error = e.message || String(e); }
+    if (!hechas[oc] && o.archivo && !o.sinPdf) {
+      if (crudos === undefined) crudos = await crudosHandle();
+      if (crudos) {
+        try {
+          let d = crudos; const partes = o.archivo.split('/'); const nom = partes.pop();
+          for (const p of partes) d = await d.getDirectoryHandle(p);
+          const f = await (await d.getFileHandle(nom)).getFile();
+          r.futuras = await guardarOcFuturas(f, r);
+          if (/^(guardado|ya estaba)/.test(r.futuras)) hechas[oc] = Date.now();
+        } catch (e) { r.futuras = ''; }
+      }
+    }
+    if (r.nuevo || r.error || (r.futuras && /^guardado/.test(r.futuras))) res.push(r);
+  }
+  const corte = Date.now() - 90 * 864e5; Object.keys(hechas).forEach(k => { if (hechas[k] < corte) delete hechas[k]; });
+  try { localStorage.setItem('cd.ocDocumentos', JSON.stringify(hechas)); } catch (e) {}
+  return res;
+}
+/* Al abrir la app y cuando Documentos guarda OC nuevas (otra pestaña del Centro), se toman solas. */
+async function ocDocsAuto() { try { const r = await ctrlDesdeDocumentos(); if (r.length && $('ct-msg')) { renderControl(); ctrlMsgRes(r); } } catch (e) { console.warn('OC de Documentos', e); } }
+addEventListener('storage', e => { if (e.key === 'rz.ocWM.CD') ocDocsAuto(); });
+setTimeout(ocDocsAuto, 2500);
 async function openControl() {
   await ctrlLoad();
   env.hist = await histAll();
@@ -4096,6 +4141,7 @@ async function openControl() {
     if (r.perm) { const m = $('ct-msg'); if (m) { m.innerHTML = '<div class="infobox" style="margin-top:10px">Para tomar las OC nuevas de OC Futuras falta dar acceso. <button class="btn" id="ct-perm">Dar acceso</button></div>'; $('ct-perm').onclick = async () => { const x = await ctrlBuscarFuturas(true); renderControl(); ctrlMsgRes(x.res); }; } }
     else if (r.res.length) { renderControl(); ctrlMsgRes(r.res); }
   } catch (e) { console.warn('OC Futuras', e); }
+  try { const r = await ctrlDesdeDocumentos(); if (r.length) { renderControl(); ctrlMsgRes(r); } } catch (e) { console.warn('OC de Documentos', e); }
 }
 function ctrlMsgRes(res) {
   const m = $('ct-msg'); if (!m || !res || !res.length) return;
