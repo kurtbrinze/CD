@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.78';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.79';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1304,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.78</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.79</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3979,11 +3979,12 @@ async function ctrlDesdePdf(file) {
    "<OC> <Día> <DD>_<1|2>.pdf" (día y DD de la fecha de cancelación, que es la de entrega).
    Si ya hay un PDF de esa OC en la carpeta (con o sin X), no lo repite. */
 const DIA3 = ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'];
-async function guardarOcFuturas(file, r) {
+async function guardarOcFuturas(file, r, sinPedir) {
   if (!r || r.error || !r.oc || !r.fecha || !r.suf) return '';
   const rec = templates.find(t => t.kind === 'ocfuturas');
   if (!rec || !rec.handle) return 'sin carpeta';
   let perm = await qPerm(rec.handle, 'readwrite').catch(() => 'denied');
+  if (perm !== 'granted' && sinPedir) return 'sin permiso';
   if (perm !== 'granted') perm = await rec.handle.requestPermission({ mode: 'readwrite' }).catch(() => 'denied');
   if (perm !== 'granted') return 'sin permiso';
   for await (const [nm, e] of rec.handle.entries()) if (e.kind === 'file' && OC_DE_NOMBRE(nm) === r.oc) return 'ya estaba: ' + nm;
@@ -4095,13 +4096,37 @@ async function crudosHandle() {
     const h = await new Promise(ok => { const r = db.transaction('carpetas').objectStore('carpetas').get('crudos'); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); });
     db.close();
     if (!h) return null;
-    return (await h.queryPermission({ mode: 'read' })) === 'granted' ? h : null;
+    return h;
   } catch (e) { return null; }
+}
+/* Permisos que hacen falta para tomar las OC de Documentos: leer Crudos y escribir en OC Futuras.
+   Chrome sólo deja pedirlos con un clic: si faltan, sale una barra con el botón «Dar permisos». */
+async function permisosOcDocs(pedir) {
+  const falta = [];
+  const cr = await crudosHandle();
+  if (!cr) falta.push('Crudos (elígela en Documentos)');
+  else { let p = await cr.queryPermission({ mode: 'read' }).catch(() => 'denied'); if (p !== 'granted' && pedir) p = await cr.requestPermission({ mode: 'read' }).catch(() => 'denied'); if (p !== 'granted') falta.push('Crudos'); }
+  const rec = templates.find(t => t.kind === 'ocfuturas');
+  if (!rec || !rec.handle) falta.push('OC Futuras (sin vincular)');
+  else { let p = await qPerm(rec.handle, 'readwrite').catch(() => 'denied'); if (p !== 'granted' && pedir) p = await rec.handle.requestPermission({ mode: 'readwrite' }).catch(() => 'denied'); if (p !== 'granted') falta.push('OC Futuras'); }
+  return falta;
+}
+function barraPermisos(falta) {
+  let b = document.getElementById('permBar');
+  if (!falta.length) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'permBar'; b.style.cssText = 'position:sticky;top:0;z-index:50;margin:0 0 10px;padding:10px 14px;border-radius:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--warn-bg,#3b2a0a);border:1px solid var(--warn,#b45309);color:var(--tx,#fff);font-size:14px'; (document.querySelector('main') || document.body).prepend(b); }
+  const sinCrudos = falta.some(x => /elígela/.test(x)), sinFut = falta.some(x => /sin vincular/.test(x)), pedir = falta.some(x => !/\(/.test(x));
+  b.innerHTML = '<span>Para tomar solas las OC que subes en Documentos falta acceso a: <b>' + falta.map(esc).join(', ') + '</b>.</span>' +
+    (sinFut ? '<button class="btn" id="permFut">Vincular OC Futuras</button>' : '') + (pedir ? '<button class="btn" id="permBtn">Dar permisos</button>' : '');
+  const btn = document.getElementById('permBtn'), bf = document.getElementById('permFut');
+  if (btn) btn.onclick = async () => { const f = await permisosOcDocs(true); barraPermisos(f); await ocDocsAuto(); };
+  if (bf) bf.onclick = async () => { await linkTemplate('ocfuturas'); barraPermisos(await permisosOcDocs(true)); await ocDocsAuto(); };
+  void sinCrudos;
 }
 async function ctrlDesdeDocumentos() {
   let L = {}; try { L = (JSON.parse(localStorage.getItem('rz.ocWM.CD') || '{}').ocs) || {}; } catch (e) { return []; }
   let hechas = {}; try { hechas = JSON.parse(localStorage.getItem('cd.ocDocumentos') || '{}'); } catch (e) {}
-  const desde = addDays(todayYMD(), -3), res = [];
+  const desde = addDays(todayYMD(), -3), res = []; let pendientes = 0;
   let crudos;
   for (const o of Object.values(L)) {
     const oc = String(o.po || '').trim(), vendor = String(o.proveedor || '').trim(), suf = VENDOR_SUFFIX[vendor];
@@ -4109,14 +4134,15 @@ async function ctrlDesdeDocumentos() {
     const r = { archivo: 'Documentos', oc, fecha: o.cancel, suf, desdeDocs: true };
     try { r.nuevo = await ctrlUpsertApp({ vendor, oc, fecha: o.cancel, uni: o.unidades || null }, true); } catch (e) { r.error = e.message || String(e); }
     if (!hechas[oc] && o.archivo && !o.sinPdf) {
-      if (crudos === undefined) crudos = await crudosHandle();
+      if (crudos === undefined) { crudos = await crudosHandle(); if (crudos && (await crudos.queryPermission({ mode: 'read' }).catch(() => 'denied')) !== 'granted') crudos = null; }
+      if (!crudos) pendientes++;
       if (crudos) {
         try {
           let d = crudos; const partes = o.archivo.split('/'); const nom = partes.pop();
           for (const p of partes) d = await d.getDirectoryHandle(p);
           const f = await (await d.getFileHandle(nom)).getFile();
-          r.futuras = await guardarOcFuturas(f, r);
-          if (/^(guardado|ya estaba)/.test(r.futuras)) hechas[oc] = Date.now();
+          r.futuras = await guardarOcFuturas(f, r, true);
+          if (/^(guardado|ya estaba)/.test(r.futuras)) hechas[oc] = Date.now(); else pendientes++;
         } catch (e) { r.futuras = ''; }
       }
     }
@@ -4124,10 +4150,17 @@ async function ctrlDesdeDocumentos() {
   }
   const corte = Date.now() - 90 * 864e5; Object.keys(hechas).forEach(k => { if (hechas[k] < corte) delete hechas[k]; });
   try { localStorage.setItem('cd.ocDocumentos', JSON.stringify(hechas)); } catch (e) {}
+  res.pendientes = pendientes;
   return res;
 }
 /* Al abrir la app y cuando Documentos guarda OC nuevas (otra pestaña del Centro), se toman solas. */
-async function ocDocsAuto() { try { const r = await ctrlDesdeDocumentos(); if (r.length && $('ct-msg')) { renderControl(); ctrlMsgRes(r); } } catch (e) { console.warn('OC de Documentos', e); } }
+async function ocDocsAuto() {
+  try {
+    const r = await ctrlDesdeDocumentos();
+    if (r.length && $('ct-msg')) { renderControl(); ctrlMsgRes(r); }
+    barraPermisos(r.pendientes ? await permisosOcDocs(false) : []);
+  } catch (e) { console.warn('OC de Documentos', e); }
+}
 addEventListener('storage', e => { if (e.key === 'rz.ocWM.CD') ocDocsAuto(); });
 setTimeout(ocDocsAuto, 2500);
 async function openControl() {
@@ -4141,7 +4174,7 @@ async function openControl() {
     if (r.perm) { const m = $('ct-msg'); if (m) { m.innerHTML = '<div class="infobox" style="margin-top:10px">Para tomar las OC nuevas de OC Futuras falta dar acceso. <button class="btn" id="ct-perm">Dar acceso</button></div>'; $('ct-perm').onclick = async () => { const x = await ctrlBuscarFuturas(true); renderControl(); ctrlMsgRes(x.res); }; } }
     else if (r.res.length) { renderControl(); ctrlMsgRes(r.res); }
   } catch (e) { console.warn('OC Futuras', e); }
-  try { const r = await ctrlDesdeDocumentos(); if (r.length) { renderControl(); ctrlMsgRes(r); } } catch (e) { console.warn('OC de Documentos', e); }
+  await ocDocsAuto();
 }
 function ctrlMsgRes(res) {
   const m = $('ct-msg'); if (!m || !res || !res.length) return;
