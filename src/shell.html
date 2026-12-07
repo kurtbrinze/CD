@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.80';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.81';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -243,7 +243,7 @@ button{font:inherit;cursor:pointer}
 .ctab th{white-space:normal;line-height:1.15}
 .ctab .stb{min-width:34px;padding:3px 5px}
 .ctab .ct-in{padding:3px 4px}
-#v-control .envtab{max-height:calc(100vh - 230px)}
+#v-control .envtab{max-height:calc(100vh - 215px)}
 .podl{display:flex;flex-direction:column;gap:8px}
 .podr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;padding:8px 12px}
 .podr .ok{color:var(--ok);font-weight:600}
@@ -257,6 +257,19 @@ button{font:inherit;cursor:pointer}
 .ctgrid .send-row{margin-top:10px;flex-wrap:wrap}
 .ctgrid .podl{gap:6px;margin-bottom:8px}
 .ctgrid .podr{padding:5px 10px;gap:8px}
+/* Franja fija de Control de OC: tarjetas compactas (solo título, datos y botones); cada tarjeta recibe sus archivos. */
+#v-control .ctgrid{position:sticky;top:0;z-index:6;background:var(--paper);padding:0 0 10px;margin:0 0 4px;gap:10px}
+#v-control .ctgrid .mcard{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 12px;min-height:0}
+#v-control .ctgrid .mcard h2{margin:0;font-size:15px}
+#v-control .ctgrid .ctinfo{font-size:12.5px;color:var(--muted)}
+#v-control .ctgrid .ctinfo b{color:var(--text)}
+#v-control .ctgrid .ctacc{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+#v-control .ctgrid .ctacc .btn{padding:5px 10px;font-size:13px}
+#v-control .ctgrid .podl{flex-basis:100%;margin:0;gap:4px}
+#v-control .ctgrid .podr{padding:3px 8px;font-size:12.5px}
+#v-control .ctgrid .hint,#v-control .ctgrid #fbd-res .okbox,#v-control .ctgrid #fbd-res .warnbox{flex-basis:100%;margin:0;font-size:12.5px}
+#v-control .ctgrid #fbd-res:empty{display:none}
+#v-control .ctgrid .mcard.over{outline:2px dashed var(--blue);outline-offset:-4px;background:color-mix(in srgb,var(--blue) 8%,var(--card))}
 #pod-card.over,#fbd-card.over,#ct-drop.over{outline:2px dashed var(--blue);outline-offset:-6px}
 @media (max-width:1100px){.ctgrid{grid-template-columns:1fr}}
 #fbd-card.over{outline:2px dashed var(--blue);outline-offset:-6px}
@@ -623,7 +636,7 @@ button{font:inherit;cursor:pointer}
 .ctab th{white-space:normal;line-height:1.15}
 .ctab .stb{min-width:34px;padding:3px 5px}
 .ctab .ct-in{padding:3px 4px}
-#v-control .envtab{max-height:calc(100vh - 230px)}
+#v-control .envtab{max-height:calc(100vh - 215px)}
 .podl{display:flex;flex-direction:column;gap:8px}
 .podr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;padding:8px 12px}
 .podr .ok{color:var(--ok);font-weight:600}
@@ -637,6 +650,19 @@ button{font:inherit;cursor:pointer}
 .ctgrid .send-row{margin-top:10px;flex-wrap:wrap}
 .ctgrid .podl{gap:6px;margin-bottom:8px}
 .ctgrid .podr{padding:5px 10px;gap:8px}
+/* Franja fija de Control de OC: tarjetas compactas (solo título, datos y botones); cada tarjeta recibe sus archivos. */
+#v-control .ctgrid{position:sticky;top:0;z-index:6;background:var(--paper);padding:0 0 10px;margin:0 0 4px;gap:10px}
+#v-control .ctgrid .mcard{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 12px;min-height:0}
+#v-control .ctgrid .mcard h2{margin:0;font-size:15px}
+#v-control .ctgrid .ctinfo{font-size:12.5px;color:var(--muted)}
+#v-control .ctgrid .ctinfo b{color:var(--text)}
+#v-control .ctgrid .ctacc{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+#v-control .ctgrid .ctacc .btn{padding:5px 10px;font-size:13px}
+#v-control .ctgrid .podl{flex-basis:100%;margin:0;gap:4px}
+#v-control .ctgrid .podr{padding:3px 8px;font-size:12.5px}
+#v-control .ctgrid .hint,#v-control .ctgrid #fbd-res .okbox,#v-control .ctgrid #fbd-res .warnbox{flex-basis:100%;margin:0;font-size:12.5px}
+#v-control .ctgrid #fbd-res:empty{display:none}
+#v-control .ctgrid .mcard.over{outline:2px dashed var(--blue);outline-offset:-4px;background:color-mix(in srgb,var(--blue) 8%,var(--card))}
 #pod-card.over,#fbd-card.over,#ct-drop.over{outline:2px dashed var(--blue);outline-offset:-6px}
 @media (max-width:1100px){.ctgrid{grid-template-columns:1fr}}
 #fbd-card.over{outline:2px dashed var(--blue);outline-offset:-6px}
@@ -1008,7 +1034,7 @@ button{font:inherit;cursor:pointer}
 .ctab th{white-space:normal;line-height:1.15}
 .ctab .stb{min-width:34px;padding:3px 5px}
 .ctab .ct-in{padding:3px 4px}
-#v-control .envtab{max-height:calc(100vh - 230px)}
+#v-control .envtab{max-height:calc(100vh - 215px)}
 .podl{display:flex;flex-direction:column;gap:8px}
 .podr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;padding:8px 12px}
 .podr .ok{color:var(--ok);font-weight:600}
@@ -1022,6 +1048,19 @@ button{font:inherit;cursor:pointer}
 .ctgrid .send-row{margin-top:10px;flex-wrap:wrap}
 .ctgrid .podl{gap:6px;margin-bottom:8px}
 .ctgrid .podr{padding:5px 10px;gap:8px}
+/* Franja fija de Control de OC: tarjetas compactas (solo título, datos y botones); cada tarjeta recibe sus archivos. */
+#v-control .ctgrid{position:sticky;top:0;z-index:6;background:var(--paper);padding:0 0 10px;margin:0 0 4px;gap:10px}
+#v-control .ctgrid .mcard{flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 12px;min-height:0}
+#v-control .ctgrid .mcard h2{margin:0;font-size:15px}
+#v-control .ctgrid .ctinfo{font-size:12.5px;color:var(--muted)}
+#v-control .ctgrid .ctinfo b{color:var(--text)}
+#v-control .ctgrid .ctacc{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+#v-control .ctgrid .ctacc .btn{padding:5px 10px;font-size:13px}
+#v-control .ctgrid .podl{flex-basis:100%;margin:0;gap:4px}
+#v-control .ctgrid .podr{padding:3px 8px;font-size:12.5px}
+#v-control .ctgrid .hint,#v-control .ctgrid #fbd-res .okbox,#v-control .ctgrid #fbd-res .warnbox{flex-basis:100%;margin:0;font-size:12.5px}
+#v-control .ctgrid #fbd-res:empty{display:none}
+#v-control .ctgrid .mcard.over{outline:2px dashed var(--blue);outline-offset:-4px;background:color-mix(in srgb,var(--blue) 8%,var(--card))}
 #pod-card.over,#fbd-card.over,#ct-drop.over{outline:2px dashed var(--blue);outline-offset:-6px}
 @media (max-width:1100px){.ctgrid{grid-template-columns:1fr}}
 #fbd-card.over{outline:2px dashed var(--blue);outline-offset:-6px}
@@ -1304,7 +1343,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.80</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.81</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3944,10 +3983,10 @@ function pintarFBD() {
 }
 function fbdCardHtml() {
   const d = templates.find(t => t.kind === 'fbd');
-  return '<div class="mcard ctc" id="fbd-card"><h2>FBD</h2><p class="sub">Cargá el FBD descargado de Walmart para procesarlo.</p>' +
-    (d ? '' : (HAS_DIR ? '<p class="hint" style="margin:0 0 8px">Vinculá la carpeta FBD en Inicio para guardarlo en su año y mes.</p>' : '')) +
-    '<div id="fbd-res"></div><div class="dropbox" id="fbd-drop">Soltá aquí el FBD (Appointment_Details)</div>' +
-    '<div class="send-row"><button class="btn primary" id="fbd-pick">Elegir FBD…</button></div></div>';
+  return '<div class="mcard ctc" id="fbd-card" title="Suelta aquí el FBD (Appointment_Details)"><h2>FBD</h2>' +
+    '<span class="ctacc"><button class="btn primary" id="fbd-pick">Elegir FBD…</button></span>' +
+    (d ? '' : (HAS_DIR ? '<p class="hint">Vinculá la carpeta FBD en Inicio para guardarlo en su año y mes.</p>' : '')) +
+    '<div id="fbd-res" style="flex-basis:100%"></div></div>';
 }
 function fbdDropWire(card) {
   if (!card) return;
@@ -4235,11 +4274,10 @@ function renderControl0(box) {
   const hist = env.hist || {};
   const nfut = d ? d.rows.filter(r => r.fecha >= todayYMD()).length : 0;
   let html = '<div class="ctgrid">' +
-    '<div class="mcard ctc"><h2>Control de OC</h2><p class="sub">Control de órdenes de compra generadas por Walmart' + (d ? ' · ' + nfut + ' por entregar' : '') + '.</p>' +
-      (d ? '' : '<p class="hint" style="margin:0 0 8px">Todavía no hay datos: importá tu "Control OC FBD POD.xlsx".</p>') +
-      '<div class="dropbox" id="ct-drop">Soltá aquí los PDF de OC como vienen del portal: se agregan aquí y se guardan en OC Futuras con su nombre</div>' +
-      '<div class="send-row"><button class="btn primary" id="ct-pdf">Elegir PDF…</button><button class="btn" id="ct-add">A mano</button>' +
-      '<button class="btn ghost" id="ct-imp" title="' + (d && d.importedAt ? 'Importado el ' + esc(fmtDate(d.importedAt)) : 'Control OC FBD POD.xlsx') + '">' + (d && d.importedAt ? 'Reimportar Excel' : 'Importar Excel') + '</button></div></div>' +
+    '<div class="mcard ctc" id="ct-card" title="Suelta aquí los PDF de OC del portal"><h2>Control de OC</h2>' + (d ? '<span class="ctinfo"><b>' + nfut + '</b> por entregar</span>' : '') +
+      '<span class="ctacc"><button class="btn primary" id="ct-pdf">Elegir PDF…</button><button class="btn" id="ct-add">A mano</button>' +
+      '<button class="btn ghost" id="ct-imp" title="' + (d && d.importedAt ? 'Importado el ' + esc(fmtDate(d.importedAt)) : 'Control OC FBD POD.xlsx') + '">' + (d && d.importedAt ? 'Reimportar Excel' : 'Importar Excel') + '</button></span>' +
+      (d ? '' : '<p class="hint">Todavía no hay datos: importá tu "Control OC FBD POD.xlsx".</p>') + '</div>' +
     podCardHtml() + fbdCardHtml() +
   '</div><div id="ct-msg"></div>';
   if (d && d.rows.length) {
@@ -4305,8 +4343,7 @@ function renderControl0(box) {
     renderControl(); ctrlMsgRes(res);
   };
   $('ct-pdf').onclick = () => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.pdf'; i.onchange = () => porPdf(Array.from(i.files)); i.click(); };
-  const dz = $('ct-drop');
-  dz.onclick = () => $('ct-pdf').click();
+  const dz = $('ct-card');
   dz.ondragover = e => { e.preventDefault(); dz.classList.add('over'); };
   dz.ondragleave = () => dz.classList.remove('over');
   dz.ondrop = e => { e.preventDefault(); dz.classList.remove('over'); porPdf(Array.from(e.dataTransfer.files)); };
@@ -4456,16 +4493,17 @@ function podFechas() {
 }
 function podCardHtml() {
   const rec = templates.find(t => t.kind === 'pod');
-  const head = '<div class="mcard ctc" id="pod-card"><div class="sec-h" style="margin:0"><h2>POD</h2>' + (rec && pod.state !== 'perm' ? '<button class="btn ghost" id="pod-scan">Volver a buscar</button>' : '') + '</div><p class="sub">POD generados para enviar por correo.</p>';
-  const pie = '<div class="dropbox" id="pod-drop">Soltá aquí los POD del portal</div><div class="send-row"><button class="btn primary" id="pod-pick">Elegir PDF…</button></div></div>';
-  if (!rec) return head + '<p class="hint" style="margin:0 0 8px">Vinculá en Inicio la <b>Carpeta POD (CD\\POD)</b>.</p>' + pie;
-  if (pod.state === 'perm') return head + '<p class="hint" style="margin:0 0 8px">Falta dar acceso a «' + esc(rec.name) + '». <button class="btn" id="pod-perm">Dar acceso</button></p>' + pie;
+  const head = '<div class="mcard ctc" id="pod-card" title="Suelta aquí los POD del portal"><h2>POD</h2>';
+  const acc = '<span class="ctacc"><button class="btn primary" id="pod-pick">Elegir PDF…</button>' + (rec && pod.state !== 'perm' ? '<button class="btn ghost" id="pod-scan">Volver a buscar</button>' : '') + '</span>';
+  const pie = '</div>';
+  if (!rec) return head + acc + '<p class="hint">Vinculá en Inicio la <b>Carpeta POD (CD\\POD)</b>.</p>' + pie;
+  if (pod.state === 'perm') return head + acc + '<p class="hint">Falta dar acceso a «' + esc(rec.name) + '». <button class="btn" id="pod-perm">Dar acceso</button></p>' + pie;
   const pend = ctrl.data ? podFechas().filter(o => o.rows.some(r => r.pod !== 'Si' && pod.files && pod.files[r.oc])).slice(0, 4) : [];
-  return head + (pend.length ? '<div class="podl">' + pend.map(o => {
+  return head + (pend.length ? '<span class="ctinfo"><b>' + pend.length + '</b> ' + (pend.length === 1 ? 'día' : 'días') + ' con POD por enviar</span>' : '<span class="ctinfo">No hay POD nuevos por enviar</span>') + acc + (pend.length ? '<div class="podl">' + pend.map(o => {
       const con = o.rows.filter(r => pod.files && pod.files[r.oc]), sin = o.rows.filter(r => !(pod.files && pod.files[r.oc]));
       return '<div class="podr"><b>' + esc(chipDate(o.fecha)) + '</b><span>' + o.rows.map(r => '<span class="' + (pod.files && pod.files[r.oc] ? 'ok' : 'falta') + '" title="' + (pod.files && pod.files[r.oc] ? 'Tiene POD' : 'Falta el PDF de POD') + '">' + esc(r.oc.slice(-3)) + (r.pod === 'Si' ? ' ✓' : '') + '</span>').join(' ') + '</span>' +
         '<button class="btn' + (sin.length ? '' : ' primary') + '" data-podmail="' + o.fecha + '"' + (con.length ? '' : ' disabled') + '>Correo</button></div>';
-    }).join('') + '</div>' : '<p class="hint" style="margin:0 0 8px">No hay POD nuevos por enviar.</p>') + pie;
+    }).join('') + '</div>' : '') + pie;
 }
 // POD que se baja del portal: se lee la OC y la fecha del PDF y se guarda con tu nombre en POD\AAAA\MM Mes
 // Texto de un PDF con pdf.js (el de Documentos): los POD de Walmart guardan el texto de una forma que el lector rápido no entiende
