@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.79';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.80';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1304,7 +1304,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.79</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.80</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2898,16 +2898,46 @@ async function guardarAvance(x, btn) {
   clearTimeout(draftTimer);
   x.avanceTs = Date.now();
   await DB.set(draftKey(x), { rows: Object.fromEntries(x.edits), useFile: x.useFile, ts: x.avanceTs, manual: x.avanceTs });
+  await guardarFijo(x, 'avance');
   const n = x.edits.size;
   toast('Avance guardado' + (n ? ' (' + n + (n === 1 ? ' cambio' : ' cambios') + ' respecto al sugerido)' : '') + '. Al volver a abrir esta OC se recupera tal cual.', 6000);
   if (btn) { const o = btn.textContent; btn.textContent = '✓ Avance guardado'; setTimeout(() => { btn.textContent = o; }, 2500); }
 }
+/* «Enviar fijo»: lo que se decidió enviar en TODAS las filas de la OC, por tienda + clave, guardado al
+   armar la Hoja para Fragua (y al Guardar avance o Cerrar envío). Sin esto, al volver otro día las filas
+   que no se habían tocado tomaban el sugerido nuevo (cambia con el inventario y el tránsito del día) y
+   el Enviar ya no era el del PDF. Va por número de OC, así no depende de que el Excel sea el mismo. */
+const fijoKey = (x) => { const oc = String((x.wbk && x.wbk.form && x.wbk.form.oc) || '').trim(); return oc ? 'envio-fijo:' + oc : null; };
+const filaKey = (z) => String(z.r.A).trim().replace(/\.0+$/, '') + '|' + String(z.r.E).trim();
+async function guardarFijo(x, origen) {
+  const k = fijoKey(x); if (!k || !x.res || !x.res.rows) return;
+  const rows = {}, vistos = new Set();
+  x.res.rows.forEach(z => { const fk = filaKey(z); if (vistos.has(fk)) return; vistos.add(fk); rows[fk] = envOf(x, z); });
+  x.fijoTs = Date.now(); x.fijoOrigen = origen;
+  try { await DB.set(k, { rows, ts: x.fijoTs, origen }); } catch (e) {}
+}
 async function setupEnviar(x) {
   x.edits = new Map();
   x.useFile = x.res.rows.some(z => z.hStatic && z.H != null && z.H > 0);
-  x.draftCount = 0;
+  x.draftCount = 0; x.fijoTs = null;
+  let fijo = null;
+  try {
+    const k = fijoKey(x); if (k) fijo = await DB.get(k);
+    if (fijo && fijo.rows) {
+      const vistos = new Set(); let n = 0;
+      for (const z of x.res.rows) {
+        const fk = filaKey(z); if (!(fk in fijo.rows) || vistos.has(fk)) continue; vistos.add(fk);
+        const v = clampEnv(fijo.rows[fk], z.F);
+        if (v !== baseEnv(x, z)) x.edits.set(z.r.row, v);
+        n++;
+      }
+      if (n) { x.fijoTs = fijo.ts; x.fijoOrigen = fijo.origen; x.fijoN = n; }
+    }
+  } catch (e) {}
   try {
     const d = await DB.get(draftKey(x));
+    /* Lo que se cambió a mano después del PDF manda sobre lo fijo; lo de antes, no. */
+    if (d && d.rows && fijo && fijo.rows && (d.ts || 0) <= (fijo.ts || 0)) return;
     if (d && d.rows) {
       if (typeof d.useFile === 'boolean') x.useFile = d.useFile;
       const byRow = new Map(x.res.rows.map(z => [z.r.row, z]));
@@ -3405,6 +3435,7 @@ function renderEnvioResults0() {
       (x.info && x.info.length ? '<div class="infobox" style="margin:12px 0 0">' + x.info.map(esc).join('<br>') + '</div>' : '') +
       (x.warn.length ? '<div class="warnbox" style="margin:12px 0 0">' + x.warn.map(esc).join('<br>') + '</div>' : '') +
       (x.useFile ? '<div class="infobox">La columna Enviar ya traía valores en el archivo: los cargué como tu decisión. <button class="btn" data-bulk="sug" data-i="' + i + '">Reemplazar por el sugerido' + scope + '</button></div>' : '') +
+      (x.fijoTs ? '<div class="infobox">Enviar es el que quedó ' + (x.fijoOrigen === 'pdf' ? 'al armar la Hoja para Fragua' : x.fijoOrigen === 'cierre' ? 'al cerrar el envío' : 'al guardar el avance') + ' el ' + esc(new Date(x.fijoTs).toLocaleString('es-GT', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })) + ': no cambia aunque el sugerido se recalcule con el inventario de hoy. <button class="btn" data-bulk="sug" data-i="' + i + '">Volver al sugerido de hoy</button></div>' : '') +
       (x.draftCount ? '<div class="infobox">' + (x.avanceTs ? 'Recuperé el avance que guardaste el ' + esc(new Date(x.avanceTs).toLocaleString('es-GT', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })) + ' (' + x.draftCount + (x.draftCount === 1 ? ' cambio' : ' cambios') + ').' : 'Recuperé ' + x.draftCount + ' ' + (x.draftCount === 1 ? 'cambio que no habías guardado' : 'cambios que no habías guardado') + ' en este archivo.') + '</div>' : '') +
       '<div class="date-line" style="margin:14px 0 8px;gap:8px"><div class="dchips"><button class="dchip' + (!(x.filterItem || '') ? ' sel' : '') + '" data-i="' + i + '" data-item="">Todos</button>' +
         items.map(it => '<button class="dchip' + ((x.filterItem || '') === it ? ' sel' : '') + '" data-i="' + i + '" data-item="' + esc(it) + '">' + esc(it) + '</button>').join('') + '</div>' +
@@ -3518,6 +3549,9 @@ function bulkEnviar(x, mode) {
     if (v === baseEnv(x, z)) x.edits.delete(z.r.row); else x.edits.set(z.r.row, v);
   });
   saveDraft(x);
+  /* Volver al sugerido de toda la OC suelta lo fijo; lo demás queda como la nueva decisión. */
+  if (mode === 'sug' && !x.filterItem) { const k = fijoKey(x); x.fijoTs = null; if (k) DB.set(k, null).catch(() => {}); }
+  else if (x.fijoTs) guardarFijo(x, x.fijoOrigen || 'avance');
   renderEnvioResults();
   toast(mode === 'oc' ? 'Enviar = Pedido OC en ' + rows.length + ' filas.' : 'Enviar = sugerido en ' + rows.length + ' filas.');
 }
@@ -3743,6 +3777,7 @@ async function cerrarEnvio(x, btn) {
   try {
     const filas = cierreFilas(x);
     const oc = x.wbk.form.oc;
+    await guardarFijo(x, 'cierre');
     const lis = await buildListado(x, filas);
     const fo = await buildFormulario(x, filas);
     const XT = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
@@ -5169,6 +5204,7 @@ async function generarFragua(which, btn) {
   try {
     const ocs = [];
     for (const x of sel) ocs.push(fraguaOc(x, await fraguaExtra(x)));
+    for (const x of sel) await guardarFijo(x, 'pdf');
     ocs.sort((a, b) => a.suf.localeCompare(b.suf));
     let gar = null, garErr = '', garitaMsg = '';
     if (which === 'all') {
