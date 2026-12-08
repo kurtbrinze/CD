@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.84';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.85';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1355,7 +1355,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.84</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.85</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -4766,6 +4766,15 @@ function rfEnlazar(d) {
     if (t.dataset.rfrem != null) { const o = RF.ocs[t.dataset.rfrem]; o.reemplaza = t.value || null; rfClaves(o); rfRepartir(o); return rfPintar(); }
     if (t.dataset.rffecha) { const o = RF.ocs[t.dataset.rffecha]; if (RF.pods[o.oc]) RF.pods[o.oc].fecha = t.value; return; }
     if (t.dataset.rfcita) { const o = RF.ocs[t.dataset.rfcita]; o.cita = t.value.trim(); if (RF.pods[o.oc]) RF.pods[o.oc].cita = o.cita; return; }
+  };
+  // Flechas y Enter para moverse entre las cantidades (sin saltos: sólo cambia el foco)
+  d.onkeydown = e => {
+    const t = e.target; if (!t.classList || !t.classList.contains('rf-q')) return;
+    if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) return;
+    const qs = Array.from(d.querySelectorAll('.rf-q')).filter(x => x.offsetParent !== null), i = qs.indexOf(t);
+    const n = qs[i + (e.key === 'ArrowUp' || (e.key === 'Enter' && e.shiftKey) ? -1 : 1)];
+    e.preventDefault(); if (t.value !== t.defaultValue) t.dispatchEvent(new Event('change', { bubbles: true }));
+    if (n) { n.focus(); n.select(); }
   };
   const dz = d.querySelector('#rf-drop');
   if (dz) { dz.ondragover = e => { e.preventDefault(); dz.classList.add('sobre'); }; dz.ondragleave = () => dz.classList.remove('sobre');
