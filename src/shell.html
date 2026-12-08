@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.85';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.86';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1334,8 +1334,8 @@ table,td,th{font-variant-numeric:tabular-nums}
     </section>
     <section class="view" id="v-correo" aria-label="Correo a CEDI">
       <div class="bar"><div class="bar-title"><span class="nav-num">7</span>Correo a CEDI</div>
-        <div class="bar-chips"><span class="chip" style="cursor:default;background:none;border-color:transparent;color:var(--muted);font-weight:400">Texto y destinatarios desde la pestaña eMAIL de Control OC</span></div>
-        <div class="bar-right"><button class="btn" id="mail-reload">Volver a leer Control OC</button></div>
+        <div class="bar-chips"><span class="chip" style="cursor:default;background:none;border-color:transparent;color:var(--muted);font-weight:400">OC y citas desde Control de OC de la app</span></div>
+        <div class="bar-right"><button class="btn" id="mail-reload" title="Vuelve a tomar las OC y citas del Control de OC">Actualizar</button></div>
       </div>
       <div class="scroll"><div class="mail" id="mail"></div></div>
     </section>
@@ -1355,7 +1355,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.85</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.86</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -2411,10 +2411,11 @@ async function renderCorreo() {
   const dir = templates.find(t => t.kind === 'carpeta');
   const srcLbl = { carpeta:'carpeta ' + (dir ? dir.name : ''), app:'guardado desde Generador QR Entrega', manual:'agregado a mano' };
   const ctrl = templates.find(t => t.kind === 'controloc');
-  const ctrlStale = ctrl && ctrl.lastModified < startOfDay();
+  // Con el Control de OC de la app, el Excel ya no hace falta: el aviso sólo aplica si se lee del Excel.
+  const ctrlStale = !String(mail.dataKey || '').startsWith('app|') && ctrl && ctrl.lastModified < startOfDay();
 
   $('mail').innerHTML =
-    (ctrlStale ? '<div class="warnbox">El Control OC se modificó por última vez el ' + esc(fmtDate(ctrl.lastModified)) + '. Si lo actualizaste hoy, guardalo en Excel y tocá "Volver a leer Control OC".</div>' : '') +
+    (ctrlStale ? '<div class="warnbox">El Control OC se modificó por última vez el ' + esc(fmtDate(ctrl.lastModified)) + '. Si lo actualizaste hoy, guardalo en Excel y tocá "Actualizar".</div>' : '') +
     '<div class="mcard"><h2>Fecha de entrega</h2><p class="sub">La misma fecha que usás en QR Garita (columna CANCEL D de la tabla PANISA).</p>' +
       '<div class="date-line"><input type="date" id="mail-date" value="' + esc(mail.fecha) + '"><div class="dchips">' +
       up.map(d => '<button class="dchip' + (d === mail.fecha ? ' sel' : '') + '" data-d="' + d + '">' + esc(chipDate(d)) + '</button>').join('') + '</div></div>' +
