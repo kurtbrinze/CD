@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.86';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.87';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1355,7 +1355,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.86</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.87</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3837,8 +3837,11 @@ function publicarHist(h) {
   try {
     const lim = new Date(); lim.setDate(lim.getDate() - 400);
     const desde = lim.toISOString().slice(0, 10);
+    const l6 = new Date(); l6.setDate(l6.getDate() - 190); const desde6 = l6.toISOString().slice(0, 10);
     const out = {};
-    Object.values(h).forEach(r => { if (!r.fecha || r.fecha < desde || r.reemplazadaPor) return; let p = 0, e = 0, ok = 0; r.filas.forEach(f => { p += f[3]; e += f[4]; ok += Math.min(f[3], f[4]); }); out[r.oc] = { f: r.fecha, s: r.sem, c: r.cita, v: r.suf, ped: p, env: e, ok }; });
+    Object.values(h).forEach(r => { if (!r.fecha || r.fecha < desde || r.reemplazadaPor) return; let p = 0, e = 0, ok = 0; r.filas.forEach(f => { p += f[3]; e += f[4]; ok += Math.min(f[3], f[4]); }); out[r.oc] = { f: r.fecha, s: r.sem, c: r.cita, v: r.suf, ped: p, env: e, ok };
+      // Por tienda (últimos 6 meses), para el Fill Rate por formato de Walmart Análisis: tienda → [pedido, cumplido]
+      if (r.fecha >= desde6) { const t = {}; r.filas.forEach(f => { const a = t[f[0]] || (t[f[0]] = [0, 0]); a[0] += f[3]; a[1] += Math.min(f[3], f[4]); }); out[r.oc].t = t; } });
     localStorage.setItem('rz.cedi.envios', JSON.stringify(out));
     /* Para Control de Producción (tarjeta 5HD2): promedio de bolsas a enviar por clave según el día
        de la semana en que se hizo el cálculo (últimos 4 de ese día con cierre). */
