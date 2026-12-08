@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.81';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.82';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -235,6 +235,8 @@ button{font:inherit;cursor:pointer}
 .stb{min-width:42px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:3px 7px;font-size:12px;font-weight:700}
 .stb.si{background:#e8f6ee;border-color:#9fd8b4;color:#166534}
 .stb.pend{background:#fff4e0;border-color:#f3c98b;color:#8a4b00}
+.stb.anul{background:#fde8e8;border-color:#f19999;color:#b91c1c}
+.ctab tr.anulada td{opacity:.55}.ctab tr.anulada td .cpy.b{text-decoration:line-through}.ctab tr.anulada td:has(.stb.anul){opacity:1}
 .stb.otro{color:var(--text)}
 .ctab .ct-in{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text)}
 .ctab tr.hoy td{background:rgba(255,194,32,.12)}
@@ -628,6 +630,8 @@ button{font:inherit;cursor:pointer}
 .stb{min-width:42px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:3px 7px;font-size:12px;font-weight:700}
 .stb.si{background:#e8f6ee;border-color:#9fd8b4;color:#166534}
 .stb.pend{background:#fff4e0;border-color:#f3c98b;color:#8a4b00}
+.stb.anul{background:#fde8e8;border-color:#f19999;color:#b91c1c}
+.ctab tr.anulada td{opacity:.55}.ctab tr.anulada td .cpy.b{text-decoration:line-through}.ctab tr.anulada td:has(.stb.anul){opacity:1}
 .stb.otro{color:var(--text)}
 .ctab .ct-in{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text)}
 .ctab tr.hoy td{background:rgba(255,194,32,.12)}
@@ -1026,6 +1030,8 @@ button{font:inherit;cursor:pointer}
 .stb{min-width:42px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:3px 7px;font-size:12px;font-weight:700}
 .stb.si{background:#e8f6ee;border-color:#9fd8b4;color:#166534}
 .stb.pend{background:#fff4e0;border-color:#f3c98b;color:#8a4b00}
+.stb.anul{background:#fde8e8;border-color:#f19999;color:#b91c1c}
+.ctab tr.anulada td{opacity:.55}.ctab tr.anulada td .cpy.b{text-decoration:line-through}.ctab tr.anulada td:has(.stb.anul){opacity:1}
 .stb.otro{color:var(--text)}
 .ctab .ct-in{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text)}
 .ctab tr.hoy td{background:rgba(255,194,32,.12)}
@@ -1343,7 +1349,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.81</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.82</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1909,7 +1915,7 @@ async function ocCentroLista(pedir) {
       const m = n.match(/^(?:([XA])\s+)?(\d{8,})\s+([A-Za-zÁÉÍÓÚáéíóú]{3})\w*\s+(\d{1,2})(?:_(\d))?\s*\.pdf$/i);
       if (!m) continue;
       const fecha = ocFechaDe(OC_DIAS[m[3].toLowerCase()], +m[4]);
-      ocCentro.lista.push({ nombre: n, fh, po: m[2], suf: m[5] || '', fecha, cargada: (m[1] || '').toUpperCase() === 'X', anular: (m[1] || '').toUpperCase() === 'A' });
+      ocCentro.lista.push({ nombre: n, fh, po: m[2], suf: m[5] || '', fecha, cargada: (m[1] || '').toUpperCase() === 'X', anular: (m[1] || '').toUpperCase() === 'A' || ocAnulada(m[2]) });
     }
   } catch (e) {}
   return ocCentro.lista;
@@ -2039,6 +2045,11 @@ async function ingresoPdfLoaded(file) {
   let info = null;
   try { info = await w.getPdfHeaderInfo(new Uint8Array(await file.arrayBuffer()), w.eval('browserIo')); } catch (e) {}
   const sup = info && info.supplierNumber ? String(info.supplierNumber).trim() : '';
+  if (info && info.poNumber && ocAnulada(info.poNumber)) {
+    try { const c = v.frame.contentDocument.getElementById('clear-pdf'); if (c) c.click(); } catch (e) {}
+    barMsg('ingreso', 'La OC ' + esc(String(info.poNumber)) + ' está marcada para anular (Rev «A» en Control de OC): no se carga. Si ya no se anula, cambiale la Rev.', 'warn');
+    return;
+  }
   if (sup && info.poNumber && VENDOR_SUFFIX[sup]) { try { const cd = info.cancelDate; await ctrlUpsertApp({ vendor: sup, oc: String(info.poNumber).trim(), fecha: cd ? cd.y + '-' + String(cd.m).padStart(2, '0') + '-' + String(cd.d).padStart(2, '0') : '' }); } catch (e) {} }
   if (!sup) { barMsg('ingreso', 'No pude leer el Supplier Number del PDF. Elegí la plantilla a mano.', 'warn'); return; }
   const po = info.poNumber ? ' (PO ' + info.poNumber + ')' : '';
@@ -3133,6 +3144,7 @@ function pickMsg(html, kind) { const m = $('env-pickmsg'); if (m) m.innerHTML = 
 
 function findByOc(oc) {
   if (!/^\d{6,}$/.test(oc)) { pickMsg('Escribí un número de OC válido.', 'warn'); return; }
+  if (ocAnulada(oc)) { pickMsg('La OC ' + esc(oc) + ' está marcada para anular (Rev «A» en Control de OC): no tiene sugerido.', 'warn'); return; }
   if (env.fuente === 'centro') { const rec = mail.data && mail.data.records.find(r => r.oc === oc); return centroPorOCs([oc], 'OC ' + oc + (rec ? ' · entrega ' + chipDate(rec.fecha) : '')); }
   const rec = mail.data && mail.data.records.find(r => r.oc === oc);
   if (rec) {
@@ -4011,12 +4023,16 @@ const ctrl = { data: null, desde: '', q: '', prov: '' };
 async function ctrlLoad() { if (!ctrl.data) ctrl.data = (await DB.get('ctrlOC').catch(() => null)) || null; return ctrl.data; }
 async function ctrlSave() { ctrl.data.savedAt = Date.now(); await DB.set('ctrlOC', ctrl.data); mail.dataKey = ''; }
 function ctrlRow(oc) { return ctrl.data ? ctrl.data.rows.find(r => r.oc === String(oc)) : null; }
-async function ctrlMarcar(oc, cambios) {
+/* Rev «A» (roja) = la OC se va a anular: no entra a Ingreso Pedidos, no tiene Sugerido ni archivos para QR,
+   y no sale en entregas, Garita ni Correo. */
+function ocAnulada(oc) { if (!ctrl.data || oc == null) return false; const k = String(oc).trim().replace(/^0+/, ''); return ctrl.data.rows.some(r => r.rev === 'A' && String(r.oc).replace(/^0+/, '') === k); }
+async function ctrlMarcar(oc, cambios, op) {
   await ctrlLoad(); if (!ctrl.data) return;
   const r = ctrlRow(oc); if (!r) return;
   Object.assign(r, cambios); r.ed = Array.from(new Set((r.ed || []).concat(Object.keys(cambios))));
   await ctrlSave();
-  if (current === 'control') renderControl();
+  // Desde la tabla se actualiza sólo esa fila: la tabla no se vuelve a dibujar y no salta.
+  if (current === 'control') { if (op && op.enSitio && ctrlFilaEnSitio(r)) {} else renderControl(); }
   if ('rev' in cambios) refrescarCalculado().catch(() => {});
 }
 async function ctrlMarcarVarias(ocs, cambios) {
@@ -4157,7 +4173,7 @@ async function ctrlImport(file) {
 }
 // Registros con la forma que usan Correo, Sugerido y la Hoja para Fragua
 function ctrlRecords() {
-  return (ctrl.data ? ctrl.data.rows : []).map(r => ({ proveedor: r.prov, vendor: r.vendor, oc: r.oc, fecha: r.fecha, cita: r.cita || '', hora: r.hora || '', placa: (r.camion || '').toUpperCase() }));
+  return (ctrl.data ? ctrl.data.rows : []).filter(r => r.rev !== 'A').map(r => ({ proveedor: r.prov, vendor: r.vendor, oc: r.oc, fecha: r.fecha, cita: r.cita || '', hora: r.hora || '', placa: (r.camion || '').toUpperCase() }));
 }
 
 /* OC a CEDI subidas en Documentos del Centro: Documentos deja su resumen en localStorage (rz.ocWM.CD, mismo sitio)
@@ -4263,6 +4279,37 @@ function stBtn(r, k) {
   const cls = v === 'Si' ? 'si' : v === 'Pend' ? 'pend' : v ? 'otro' : '';
   return '<button class="stb ' + cls + '" data-st="' + k + '" data-oc="' + esc(r.oc) + '" title="' + CTRL_HDR[k] + ': tocá para cambiar">' + (v === 'Si' ? '✓' : v === 'Pend' ? 'Pend' : esc(v) || '·') + '</button>';
 }
+function ctrlRevBtn(r) {
+  return '<button class="stb ' + (r.rev === '✔' ? 'si' : r.rev === 'A' ? 'anul' : r.rev ? 'pend' : '') + '" data-rev="' + esc(r.oc) + '" title="' + (r.rev === 'A' ? 'Se anulará: no cuenta en Ingreso Pedidos, Sugerido, QR, Garita ni Correo. Tocá para volver a Pendiente.' : 'Tocá para cambiar: P → ✔ → A (se anulará)') + '">' + esc(r.rev || '·') + '</button>';
+}
+function ctrlFilaCls(r) {
+  const hoy = todayYMD(), sinCita = r.fecha >= hoy && !/\d/.test(r.cita || '');
+  return (r.fecha === hoy ? 'hoy' : r.fecha > hoy ? 'fut' : '') + (sinCita && r.rev !== 'A' ? ' sincita' : '') + (r.rev === 'A' ? ' anulada' : '');
+}
+/* Cambia en su lugar los botones y el color de la fila de una OC. false si la fila no está en pantalla. */
+function ctrlFilaEnSitio(r) {
+  const box = $('control'); if (!box) return false;
+  const rb = box.querySelector('[data-rev="' + CSS.escape(r.oc) + '"]'); const tr = rb && rb.closest('tr'); if (!tr) return false;
+  tr.className = ctrlFilaCls(r);
+  const t = document.createElement('template');
+  t.innerHTML = ctrlRevBtn(r); const nb = t.content.firstChild; rb.replaceWith(nb); ctrlBindRev(nb);
+  tr.querySelectorAll('[data-st]').forEach(b => { t.innerHTML = stBtn(r, b.dataset.st); const x = t.content.firstChild; b.replaceWith(x); ctrlBindSt(x); });
+  return true;
+}
+function ctrlBindSt(b) {
+  b.onclick = async () => {
+    const ord = ['', 'Pend', 'Si']; const r = ctrlRow(b.dataset.oc); const k = b.dataset.st;
+    await ctrlMarcar(r.oc, { [k]: ord[(ord.indexOf(r[k] || '') + 1) % 3] }, { enSitio: true });
+  };
+}
+function ctrlBindRev(b) {
+  b.onclick = async () => {
+    const r = ctrlRow(b.dataset.rev), antes = r.rev;
+    const sig = antes === '✔' ? 'A' : antes === 'A' ? 'P' : '✔';
+    await ctrlMarcar(r.oc, { rev: sig }, { enSitio: true });
+    if (sig === 'A' || antes === 'A') { try { await loadRailData(false); } catch (e) {} toast(sig === 'A' ? 'OC ' + r.oc + ' marcada para anular: ya no cuenta en Ingreso, Sugerido ni QR.' : 'OC ' + r.oc + ' vuelve a contar.'); }
+  };
+}
 function renderControl() {
   const box = $('control'); if (!box) return;
   sinSaltos(box, () => renderControl0(box));
@@ -4283,6 +4330,8 @@ function renderControl0(box) {
   if (d && d.rows.length) {
     const q = ctrl.q.trim();
     let rows = d.rows.filter(r => (!ctrl.desde || (r.fecha || '') >= ctrl.desde) && (!ctrl.prov || r.prov === ctrl.prov) && (!q || r.oc.includes(q) || String(r.cita).includes(q)));
+    // Por defecto, por Entrega: de la más antigua a la más reciente (y dentro del día, por hora).
+    rows = rows.slice().sort((a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999') || (a.hora || '99').localeCompare(b.hora || '99') || String(a.oc).localeCompare(String(b.oc)));
     const provs = Array.from(new Set(d.rows.map(r => r.prov).filter(Boolean))).sort();
     const hoy = todayYMD();
     html += '<div class="mcard"><div class="date-line" style="gap:12px;margin-bottom:10px">' +
@@ -4296,12 +4345,12 @@ function renderControl0(box) {
         const h = hist[r.oc];
         const uni = r.uni != null ? r.uni : (d.items[r.oc] ? Object.values(d.items[r.oc]).reduce((a, b) => a + b, 0) : null);
         const sinCita = r.fecha >= hoy && !/\d/.test(r.cita || '');
-        return '<tr class="' + (r.fecha === hoy ? 'hoy' : r.fecha > hoy ? 'fut' : '') + (sinCita ? ' sincita' : '') + '"><td>' + esc(r.prov) + '</td>' +
+        return '<tr class="' + ctrlFilaCls(r) + '"><td>' + esc(r.prov) + '</td>' +
           '<td><button class="cpy" data-cpy="' + esc(r.vendor) + '" title="Copiar Vendor Number">' + esc(r.vendor) + '</button></td>' +
           '<td><button class="cpy b" data-cpy="' + esc(r.oc) + '" title="Copiar OC">' + esc(r.oc) + '</button>' + (r.origen === 'app' ? ' <span class="mut">nueva</span>' : '') + '</td><td>' + esc(r.day || '') + '</td><td>' + esc(r.fecha ? r.fecha.split('-').reverse().join('/') : '') + '</td>' +
           '<td class="n">' + (uni != null ? nf(uni) : '') + '</td>' +
           '<td><input class="ct-in" data-f="cita" data-oc="' + esc(r.oc) + '" value="' + esc(r.cita || '') + '" inputmode="numeric" placeholder="Cita" style="width:86px"></td>' +
-          '<td><button class="stb ' + (r.rev === '✔' ? 'si' : r.rev ? 'pend' : '') + '" data-rev="' + esc(r.oc) + '">' + esc(r.rev || '·') + '</button></td>' +
+          '<td>' + ctrlRevBtn(r) + '</td>' +
           '<td><input class="ct-in" type="time" data-f="hora" data-oc="' + esc(r.oc) + '" value="' + esc(r.hora || '') + '" style="width:104px"></td>' +
           CTRL_ST.map(k => '<td>' + stBtn(r, k) + '</td>').join('') +
           '<td><input class="ct-in" data-f="camion" data-oc="' + esc(r.oc) + '" value="' + esc(r.camion || '') + '" style="width:80px"></td>' +
@@ -4354,12 +4403,10 @@ function renderControl0(box) {
   const ds = $('ct-desde'); if (ds) ds.onchange = () => { ctrl.desde = ds.value; renderControl(); };
   const pv = $('ct-prov'); if (pv) pv.onchange = () => { ctrl.prov = pv.value; renderControl(); };
   const qq = $('ct-q'); if (qq) qq.onchange = () => { ctrl.q = qq.value; renderControl(); };
-  box.querySelectorAll('[data-st]').forEach(b => b.onclick = async () => {
-    const ord = ['', 'Pend', 'Si']; const r = ctrlRow(b.dataset.oc); const k = b.dataset.st;
-    await ctrlMarcar(r.oc, { [k]: ord[(ord.indexOf(r[k] || '') + 1) % 3] });
-  });
-  box.querySelectorAll('[data-rev]').forEach(b => b.onclick = async () => { const r = ctrlRow(b.dataset.rev); await ctrlMarcar(r.oc, { rev: r.rev === '✔' ? 'P' : '✔' }); });
-  box.querySelectorAll('.ct-in').forEach(inp => inp.onchange = async () => { await ctrlMarcar(inp.dataset.oc, { [inp.dataset.f]: inp.value.trim() }); toast('Guardado.'); });
+  box.querySelectorAll('[data-st]').forEach(ctrlBindSt);
+  box.querySelectorAll('[data-rev]').forEach(ctrlBindRev);
+
+  box.querySelectorAll('.ct-in').forEach(inp => inp.onchange = async () => { await ctrlMarcar(inp.dataset.oc, { [inp.dataset.f]: inp.value.trim() }, { enSitio: true }); toast('Guardado.'); });
   $('ct-hist').onclick = () => importarHistorial();
   $('ct-bk').onclick = async () => {
     const data = { app: 'envios-cd', v: 1, fecha: new Date().toISOString(), ctrlOC: ctrl.data, envHist: await histAll() };
@@ -4817,6 +4864,8 @@ async function runCentro(pdfs, label) {
   renderEnvioResults();
 }
 async function centroPorOCs(ocs, label) {
+  const anul = ocs.filter(ocAnulada); ocs = ocs.filter(oc => !ocAnulada(oc));
+  if (!ocs.length) { pickMsg((anul.length === 1 ? 'La OC ' : 'Las OC ') + anul.map(esc).join(', ') + ' está' + (anul.length === 1 ? '' : 'n') + ' marcada' + (anul.length === 1 ? '' : 's') + ' para anular (Rev «A»): no tiene' + (anul.length === 1 ? '' : 'n') + ' sugerido.', 'warn'); return; }
   const pdfs = [], falta = [];
   for (const oc of ocs) { const f = await pdfDeOC(oc); if (f) pdfs.push(f); else falta.push(oc); }
   if (!pdfs.length) { pickMsg('No encontré el PDF de ' + (falta.length === 1 ? 'la OC ' : 'las OC ') + falta.map(esc).join(', ') + ' en la carpeta de OC Futuras. Elegilo con «Elegir PDF de OC…».', 'warn'); return; }
