@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.83';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.84';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -236,6 +236,8 @@ button{font:inherit;cursor:pointer}
 .stb.si{background:#e8f6ee;border-color:#9fd8b4;color:#166534}
 .stb.pend{background:#fff4e0;border-color:#f3c98b;color:#8a4b00}
 .stb.anul{background:#fde8e8;border-color:#f19999;color:#b91c1c}
+dialog:has(.rf){max-width:min(980px,96vw)}.rf .rf-cab{display:flex;justify-content:space-between;align-items:center}.rf-drop{border:1.5px dashed var(--line);border-radius:10px;padding:12px;display:flex;gap:12px;align-items:center;color:var(--muted)}.rf-drop.sobre{border-color:var(--accent,#2563eb);background:rgba(37,99,235,.06)}.rf-oc{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}.rf-oct{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:8px;font-size:14px}.rf-in{font:inherit;padding:3px 6px;border:1.5px solid var(--line);border-radius:6px}.rf-tb,.rf-tb2{width:100%;border-collapse:collapse;font-size:13px}.rf-tb th,.rf-tb td,.rf-tb2 th,.rf-tb2 td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}.rf-tb .r,.rf-tb2 .r{text-align:right}.rf-tb tfoot td{font-weight:700}.rf-tb2{margin:4px 0 8px;background:rgba(0,0,0,.02)}.rf-tb2 td.dif{color:#b45309;font-weight:700}.rf-q{width:70px;font:inherit;text-align:right;padding:2px 6px;border:1.5px solid var(--line);border-radius:6px}.rf .ok{color:#16a34a;font-weight:700}.rf .bad{color:#b91c1c;font-weight:700}.rf .pill.r{background:#fde8e8;color:#b91c1c}.rf .pill.a{background:#fff4e0;color:#8a4b00}.rf .pill{padding:2px 8px;border-radius:999px;font-size:12px}
+.ctab tr.refact td:first-child{box-shadow:inset 3px 0 0 #7c3aed}
 .ctab tr.anulada td{opacity:.55}.ctab tr.anulada td .cpy.b{text-decoration:line-through}.ctab tr.anulada td:has(.stb.anul){opacity:1}
 .stb.otro{color:var(--text)}
 .ctab .ct-in{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text)}
@@ -631,6 +633,8 @@ button{font:inherit;cursor:pointer}
 .stb.si{background:#e8f6ee;border-color:#9fd8b4;color:#166534}
 .stb.pend{background:#fff4e0;border-color:#f3c98b;color:#8a4b00}
 .stb.anul{background:#fde8e8;border-color:#f19999;color:#b91c1c}
+dialog:has(.rf){max-width:min(980px,96vw)}.rf .rf-cab{display:flex;justify-content:space-between;align-items:center}.rf-drop{border:1.5px dashed var(--line);border-radius:10px;padding:12px;display:flex;gap:12px;align-items:center;color:var(--muted)}.rf-drop.sobre{border-color:var(--accent,#2563eb);background:rgba(37,99,235,.06)}.rf-oc{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}.rf-oct{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:8px;font-size:14px}.rf-in{font:inherit;padding:3px 6px;border:1.5px solid var(--line);border-radius:6px}.rf-tb,.rf-tb2{width:100%;border-collapse:collapse;font-size:13px}.rf-tb th,.rf-tb td,.rf-tb2 th,.rf-tb2 td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}.rf-tb .r,.rf-tb2 .r{text-align:right}.rf-tb tfoot td{font-weight:700}.rf-tb2{margin:4px 0 8px;background:rgba(0,0,0,.02)}.rf-tb2 td.dif{color:#b45309;font-weight:700}.rf-q{width:70px;font:inherit;text-align:right;padding:2px 6px;border:1.5px solid var(--line);border-radius:6px}.rf .ok{color:#16a34a;font-weight:700}.rf .bad{color:#b91c1c;font-weight:700}.rf .pill.r{background:#fde8e8;color:#b91c1c}.rf .pill.a{background:#fff4e0;color:#8a4b00}.rf .pill{padding:2px 8px;border-radius:999px;font-size:12px}
+.ctab tr.refact td:first-child{box-shadow:inset 3px 0 0 #7c3aed}
 .ctab tr.anulada td{opacity:.55}.ctab tr.anulada td .cpy.b{text-decoration:line-through}.ctab tr.anulada td:has(.stb.anul){opacity:1}
 .stb.otro{color:var(--text)}
 .ctab .ct-in{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text)}
@@ -1031,6 +1035,8 @@ button{font:inherit;cursor:pointer}
 .stb.si{background:#e8f6ee;border-color:#9fd8b4;color:#166534}
 .stb.pend{background:#fff4e0;border-color:#f3c98b;color:#8a4b00}
 .stb.anul{background:#fde8e8;border-color:#f19999;color:#b91c1c}
+dialog:has(.rf){max-width:min(980px,96vw)}.rf .rf-cab{display:flex;justify-content:space-between;align-items:center}.rf-drop{border:1.5px dashed var(--line);border-radius:10px;padding:12px;display:flex;gap:12px;align-items:center;color:var(--muted)}.rf-drop.sobre{border-color:var(--accent,#2563eb);background:rgba(37,99,235,.06)}.rf-oc{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:12px}.rf-oct{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:8px;font-size:14px}.rf-in{font:inherit;padding:3px 6px;border:1.5px solid var(--line);border-radius:6px}.rf-tb,.rf-tb2{width:100%;border-collapse:collapse;font-size:13px}.rf-tb th,.rf-tb td,.rf-tb2 th,.rf-tb2 td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}.rf-tb .r,.rf-tb2 .r{text-align:right}.rf-tb tfoot td{font-weight:700}.rf-tb2{margin:4px 0 8px;background:rgba(0,0,0,.02)}.rf-tb2 td.dif{color:#b45309;font-weight:700}.rf-q{width:70px;font:inherit;text-align:right;padding:2px 6px;border:1.5px solid var(--line);border-radius:6px}.rf .ok{color:#16a34a;font-weight:700}.rf .bad{color:#b91c1c;font-weight:700}.rf .pill.r{background:#fde8e8;color:#b91c1c}.rf .pill.a{background:#fff4e0;color:#8a4b00}.rf .pill{padding:2px 8px;border-radius:999px;font-size:12px}
+.ctab tr.refact td:first-child{box-shadow:inset 3px 0 0 #7c3aed}
 .ctab tr.anulada td{opacity:.55}.ctab tr.anulada td .cpy.b{text-decoration:line-through}.ctab tr.anulada td:has(.stb.anul){opacity:1}
 .stb.otro{color:var(--text)}
 .ctab .ct-in{font:inherit;font-size:13px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--text)}
@@ -1349,7 +1355,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.83</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.84</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3831,12 +3837,12 @@ function publicarHist(h) {
     const lim = new Date(); lim.setDate(lim.getDate() - 400);
     const desde = lim.toISOString().slice(0, 10);
     const out = {};
-    Object.values(h).forEach(r => { if (!r.fecha || r.fecha < desde) return; let p = 0, e = 0, ok = 0; r.filas.forEach(f => { p += f[3]; e += f[4]; ok += Math.min(f[3], f[4]); }); out[r.oc] = { f: r.fecha, s: r.sem, c: r.cita, v: r.suf, ped: p, env: e, ok }; });
+    Object.values(h).forEach(r => { if (!r.fecha || r.fecha < desde || r.reemplazadaPor) return; let p = 0, e = 0, ok = 0; r.filas.forEach(f => { p += f[3]; e += f[4]; ok += Math.min(f[3], f[4]); }); out[r.oc] = { f: r.fecha, s: r.sem, c: r.cita, v: r.suf, ped: p, env: e, ok }; });
     localStorage.setItem('rz.cedi.envios', JSON.stringify(out));
     /* Para Control de Producción (tarjeta 5HD2): promedio de bolsas a enviar por clave según el día
        de la semana en que se hizo el cálculo (últimos 4 de ese día con cierre). */
     const porDia = {};
-    Object.values(h).forEach(r => { if (!r.ts) return; const d = ymdOf(new Date(r.ts)), m = (porDia[d] = porDia[d] || {}); r.filas.forEach(f => { const k = String(f[2] || '').trim(); if (k) m[k] = (m[k] || 0) + (Number(f[4]) || 0); }); });
+    Object.values(h).forEach(r => { if (!r.ts || r.refactura) return; const d = ymdOf(new Date(r.ts)), m = (porDia[d] = porDia[d] || {}); r.filas.forEach(f => { const k = String(f[2] || '').trim(); if (k) m[k] = (m[k] || 0) + (Number(f[4]) || 0); }); });
     const dow = {};
     Object.keys(porDia).sort().reverse().forEach(d => { const w = new Date(d + 'T12:00:00').getDay(), x = (dow[w] = dow[w] || { n: 0, items: {} }); if (x.n >= 4) return; x.n++; Object.entries(porDia[d]).forEach(([k, v]) => { x.items[k] = (x.items[k] || 0) + v; }); });
     Object.values(dow).forEach(x => Object.keys(x.items).forEach(k => { x.items[k] = Math.round(x.items[k] / x.n * 10) / 10; }));
@@ -4056,7 +4062,7 @@ async function ctrlSave() { ctrl.data.savedAt = Date.now(); await DB.set('ctrlOC
 function ctrlRow(oc) { return ctrl.data ? ctrl.data.rows.find(r => r.oc === String(oc)) : null; }
 /* Rev «A» (roja) = la OC se va a anular: no entra a Ingreso Pedidos, no tiene Sugerido ni archivos para QR,
    y no sale en entregas, Garita ni Correo. */
-function ocAnulada(oc) { if (!ctrl.data || oc == null) return false; const k = String(oc).trim().replace(/^0+/, ''); return ctrl.data.rows.some(r => r.rev === 'A' && String(r.oc).replace(/^0+/, '') === k); }
+function ocAnulada(oc) { if (!ctrl.data || oc == null) return false; const k = String(oc).trim().replace(/^0+/, ''); return ctrl.data.rows.some(r => (r.rev === 'A' || r.refactura) && String(r.oc).replace(/^0+/, '') === k); }
 async function ctrlMarcar(oc, cambios, op) {
   await ctrlLoad(); if (!ctrl.data) return;
   const r = ctrlRow(oc); if (!r) return;
@@ -4204,7 +4210,7 @@ async function ctrlImport(file) {
 }
 // Registros con la forma que usan Correo, Sugerido y la Hoja para Fragua
 function ctrlRecords() {
-  return (ctrl.data ? ctrl.data.rows : []).filter(r => r.rev !== 'A').map(r => ({ proveedor: r.prov, vendor: r.vendor, oc: r.oc, fecha: r.fecha, cita: r.cita || '', hora: r.hora || '', placa: (r.camion || '').toUpperCase() }));
+  return (ctrl.data ? ctrl.data.rows : []).filter(r => r.rev !== 'A' && !r.refactura).map(r => ({ proveedor: r.prov, vendor: r.vendor, oc: r.oc, fecha: r.fecha, cita: r.cita || '', hora: r.hora || '', placa: (r.camion || '').toUpperCase() }));
 }
 
 /* OC a CEDI subidas en Documentos del Centro: Documentos deja su resumen en localStorage (rz.ocWM.CD, mismo sitio)
@@ -4315,7 +4321,7 @@ function ctrlRevBtn(r) {
 }
 function ctrlFilaCls(r) {
   const hoy = todayYMD(), sinCita = r.fecha >= hoy && !/\d/.test(r.cita || '');
-  return (r.fecha === hoy ? 'hoy' : r.fecha > hoy ? 'fut' : '') + (sinCita && r.rev !== 'A' ? ' sincita' : '') + (r.rev === 'A' ? ' anulada' : '');
+  return (r.fecha === hoy ? 'hoy' : r.fecha > hoy ? 'fut' : '') + (sinCita && r.rev !== 'A' && !r.refactura ? ' sincita' : '') + (r.rev === 'A' ? ' anulada' : '') + (r.refactura ? ' refact' : '');
 }
 /* Cambia en su lugar los botones y el color de la fila de una OC. false si la fila no está en pantalla. */
 function ctrlFilaEnSitio(r) {
@@ -4353,7 +4359,7 @@ function renderControl0(box) {
   const nfut = d ? d.rows.filter(r => r.fecha >= todayYMD()).length : 0;
   let html = '<div class="ctgrid">' +
     '<div class="mcard ctc" id="ct-card" title="Suelta aquí los PDF de OC del portal"><h2>Control de OC</h2>' + (d ? '<span class="ctinfo"><b>' + nfut + '</b> por entregar</span>' : '') +
-      '<span class="ctacc"><button class="btn primary" id="ct-pdf">Elegir PDF…</button><button class="btn" id="ct-add">A mano</button>' +
+      '<span class="ctacc"><button class="btn primary" id="ct-pdf">Elegir PDF…</button><button class="btn" id="ct-add">A mano</button><button class="btn" id="ct-rf" title="Cuando el CEDI genera OC nuevas para recibir una entrega: reparte lo recibido en el POD y genera el OC Listado para facturar">Refacturar con POD…</button>' +
       '<button class="btn ghost" id="ct-imp" title="' + (d && d.importedAt ? 'Importado el ' + esc(fmtDate(d.importedAt)) : 'Control OC FBD POD.xlsx') + '">' + (d && d.importedAt ? 'Reimportar Excel' : 'Importar Excel') + '</button></span>' +
       (d ? '' : '<p class="hint">Todavía no hay datos: importá tu "Control OC FBD POD.xlsx".</p>') + '</div>' +
     podCardHtml() + fbdCardHtml() +
@@ -4408,6 +4414,7 @@ function renderControl0(box) {
     } catch (e) { msg(esc(e.message || String(e)), 'warnbox'); }
   };
   $('ct-add').onclick = () => dlgAgregarOC();
+  $('ct-rf').onclick = () => abrirRefactura();
   wirePod(); wireFBD();
   const porPdf = async files => {
     files = files.filter(f => /\.pdf$/i.test(f.name)); if (!files.length) return;
@@ -4585,6 +4592,233 @@ function podCardHtml() {
 }
 // POD que se baja del portal: se lee la OC y la fecha del PDF y se guarda con tu nombre en POD\AAAA\MM Mes
 // Texto de un PDF con pdf.js (el de Documentos): los POD de Walmart guardan el texto de una forma que el lector rápido no entiende
+// ═════════════ Refacturar con POD: OC nueva que reemplaza a la del día de entrega ═════════════
+// Cuando el CEDI no puede recibir y genera OC nuevas (con citas y POD propios), se factura con lo que
+// dice el POD. Lo recibido de cada producto se reparte entre las tiendas de la OC nueva: primero lo menor
+// entre lo que se envió (historial de la OC reemplazada) y lo que pide la OC nueva; luego se completa o se
+// recorta hasta cuadrar exacto con el POD. Sale el «OC <nueva> Listado.xlsx» con fecha del POD, la OC
+// reemplazada pasa a Rev «A» y la nueva queda en Control de OC marcada «Refactura» (no va a Ingreso,
+// Sugerido ni QR).
+const RF = { ocs: {}, pods: {}, msgs: [] };
+function podDatos(txt) {
+  const out = { oc: null, cita: null, fecha: null, items: {} };
+  const t = txt.replace(/\s+/g, ' ');
+  const mc = /Delivery #.*?\b(\d{8})\b/.exec(t); if (mc) out.cita = mc[1];
+  const md = /Arrival Date.*?(\d{2})\/(\d{2})\/(\d{4})/.exec(t) || /Receiving Stop Time.*?(\d{2})\/(\d{2})\/(\d{4})/.exec(t);
+  if (md) out.fecha = md[3] + '-' + md[1] + '-' + md[2];
+  // Línea: PO  Línea  Item  UPC  Dept  UOM  Order  FBQ  Rcvd ...
+  const re = /\b(23\d{8})\s+(\d{1,3})\s+(\d{5,9})\s+(\d{12,14})\s+\d{1,3}\s+[A-Z]{2,6}\s+([\d,]+)\s+([\d,]+)\s+([\d,]+)/g;
+  let m; while ((m = re.exec(t))) { out.oc = m[1]; const it = +m[3]; out.items[it] = { pedido: +m[5].replace(/,/g, ''), rcvd: +m[7].replace(/,/g, '') }; }
+  if (!out.oc) { const o = /\b(23\d{8})\b/.exec(t); if (o) out.oc = o[1]; }
+  return out;
+}
+async function rfLeer(files) {
+  const w = await ingresoHelper(); const io = w.eval('browserIo');
+  await ctrlLoad(); env.hist = await histAll();
+  let d = null; try { d = await cargarCentro(); } catch (e) {}
+  for (const f of files) {
+    try {
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      let txt = ''; try { txt = (await w.getPdfLines(bytes, io)).join('\n'); } catch (e) {}
+      if (/DELIVERY CONFIRMATION/i.test(txt) || !/Purchase Order/i.test(txt)) {
+        if (!/DELIVERY CONFIRMATION/i.test(txt)) { const t2 = await pdfTexto(bytes); if (/DELIVERY CONFIRMATION/i.test(t2)) txt = t2; }
+        if (/DELIVERY CONFIRMATION/i.test(txt)) {
+          const p = podDatos(txt);
+          if (!p.oc || !Object.keys(p.items).length) { RF.msgs.push(f.name + ': no pude leer las líneas del POD.'); continue; }
+          if (!Object.keys(p.items).length) { const t2 = podDatos(await pdfTexto(bytes)); if (Object.keys(t2.items).length) Object.assign(p, t2); }
+          RF.pods[p.oc] = Object.assign(p, { archivo: f.name, file: f });
+          continue;
+        }
+      }
+      const info = await w.getPdfOcFull(bytes, io);
+      if (!info || !info.poNumber) { RF.msgs.push(f.name + ': no es una OC ni un POD de Walmart.'); continue; }
+      const oc = String(info.poNumber).trim(), vendor = String(info.supplierNumber || '').trim();
+      if (!VENDOR_SUFFIX[vendor]) { RF.msgs.push(f.name + ': el proveedor ' + (vendor || '?') + ' no es PANISA 1 ni 2.'); continue; }
+      const cita = (/Cit[ae]_?(\d{8})/i.exec(f.name) || [])[1] || null;
+      const lineas = info.lineas.map(ln => {
+        const inf = d && d.items ? d.items.get(String(ln.item)) : null;
+        return { item: ln.item, clave: inf ? inf.clave : null, pares: ln.pares.filter(p => p[1] > 0) };
+      });
+      // Nombres de tienda: maestro de Walmart Análisis; si falta, la hoja «Lista Store Nbr» del Excel de cálculo
+      const nom = {};
+      try { const mc = await maestroCalc(VENDOR_SUFFIX[vendor]); const ls = mc && await mc.readSheet('Lista Store Nbr'); if (ls) for (const rn of ls.rows.keys()) { const a = num(ls.get('A' + rn)), c = ls.get('C' + rn); if (a && c) nom[a] = String(c); } } catch (e) {}
+      RF.ocs[oc] = { oc, vendor, suf: VENDOR_SUFFIX[vendor], cita, lineas, archivo: f.name, reemplaza: null, fac: {}, tiendas: d ? d.tiendas : {}, nom };
+    } catch (e) { RF.msgs.push(f.name + ': ' + (e.message || e)); }
+  }
+  Object.values(RF.ocs).forEach(o => { if (!o.reemplaza) o.reemplaza = rfCandidatas(o)[0] || null; rfClaves(o); rfRepartir(o); });
+}
+// OC que puede reemplazar: mismo vendor, ya entregada (hasta la fecha del POD), no anulada ni refactura.
+function rfCandidatas(o) {
+  const p = RF.pods[o.oc], tope = p && p.fecha ? p.fecha : todayYMD();
+  return (ctrl.data ? ctrl.data.rows : []).filter(r => r.vendor === o.vendor && r.oc !== o.oc && r.rev !== 'A' && !r.refactura && r.fecha && r.fecha <= tope)
+    .sort((a, b) => b.fecha.localeCompare(a.fecha)).map(r => r.oc).slice(0, 8);
+}
+// Clave de cada ítem: maestro de ítems; si no, la que tenía en el envío de la OC reemplazada; si no, el código del proveedor.
+function rfClaves(o) {
+  const h = o.reemplaza && env.hist ? env.hist[o.reemplaza] : null, m = {};
+  if (h) h.filas.forEach(f => { if (f[2]) m[f[1]] = f[2]; });
+  o.lineas.forEach(ln => { if (!ln.claveM) ln.claveM = ln.clave; ln.clave = ln.claveM || m[ln.item] || (ITEM_INFO[ln.item] || [])[0] || String(ln.item); });
+}
+function rfEnviado(o) {
+  const h = o.reemplaza && env.hist ? env.hist[o.reemplaza] : null, m = {};
+  if (h) h.filas.forEach(f => { m[f[1] + '|' + f[0]] = (m[f[1] + '|' + f[0]] || 0) + (+f[4] || 0); });
+  return h ? m : null;
+}
+function rfRepartir(o) {
+  const p = RF.pods[o.oc], env0 = rfEnviado(o);
+  o.fac = {};
+  o.lineas.forEach(ln => {
+    const meta = p && p.items[ln.item] ? p.items[ln.item].rcvd : null;
+    const cap = ln.pares.map(([s, q]) => ({ s: String(s), q }));
+    cap.forEach(c => { c.f = env0 ? Math.min(c.q, env0[ln.item + '|' + c.s] || 0) : c.q; });
+    if (meta != null) {
+      let dif = meta - cap.reduce((a, c) => a + c.f, 0);
+      const paso = (n) => cap.every(c => c.q % 5 === 0) && Math.abs(n) % 5 === 0 ? 5 : 1;
+      let guard = 5000;
+      while (dif !== 0 && guard-- > 0) {
+        const st = paso(dif);
+        if (dif > 0) { // completar donde la OC nueva pide más de lo asignado (lo enviado primero)
+          const c = cap.filter(c => c.q - c.f >= st).sort((a, b) => ((env0 ? (env0[ln.item + '|' + b.s] || 0) - b.f : 0) - (env0 ? (env0[ln.item + '|' + a.s] || 0) - a.f : 0)) || (b.q - b.f) - (a.q - a.f))[0];
+          if (!c) break; c.f += st; dif -= st;
+        } else { // recortar en la tienda con más asignado
+          const c = cap.filter(c => c.f >= st).sort((a, b) => b.f - a.f)[0];
+          if (!c) break; c.f -= st; dif += st;
+        }
+      }
+    }
+    cap.forEach(c => { o.fac[ln.item + '|' + c.s] = c.f; });
+  });
+}
+function rfTotales(o, ln) {
+  const p = RF.pods[o.oc], env0 = rfEnviado(o);
+  let q = 0, f = 0, e = 0;
+  ln.pares.forEach(([s, n]) => { q += n; f += o.fac[ln.item + '|' + s] || 0; });
+  // Enviado: todo lo que se mandó de ese ítem en la OC reemplazada, también a tiendas que la OC nueva ya no trae
+  if (env0) Object.keys(env0).forEach(k => { if (k.split('|')[0] === String(ln.item)) e += env0[k]; });
+  return { q, f, e: env0 ? e : null, r: p && p.items[ln.item] ? p.items[ln.item].rcvd : null };
+}
+function rfListo(o) { const p = RF.pods[o.oc]; return !!(p && o.reemplaza && o.lineas.every(ln => { const t = rfTotales(o, ln); return t.r != null && t.r === t.f; })); }
+function rfTiendaNom(o, s) { const t = o.tiendas && o.tiendas[s]; return t && t.nombre ? String(t.nombre).trim() : (o.nom && o.nom[s] ? String(o.nom[s]).slice(2).trim() : ''); }
+function rfHtml() {
+  const ocs = Object.values(RF.ocs);
+  const sinOC = Object.keys(RF.pods).filter(k => !RF.ocs[k]);
+  let h = '<div class="dlg rf"><div class="rf-cab"><h3>Refacturar con POD</h3><button class="btn ghost" data-rf="cerrar" aria-label="Cerrar">✕</button></div>' +
+    '<p class="sub" style="margin:0 0 10px">Suelta las <b>OC nuevas</b> y sus <b>POD</b> (PDF). Lo recibido en el POD se reparte entre las tiendas de la OC nueva y sale el OC Listado con la fecha del POD. La OC que se reemplaza pasa a Rev «A».</p>' +
+    '<div class="rf-drop" id="rf-drop"><button class="btn primary" data-rf="elegir">Elegir PDF…</button><span>o arrástralos aquí</span></div>';
+  if (RF.msgs.length) h += '<div class="warnbox" style="margin:10px 0"><span>' + RF.msgs.map(esc).join('<br>') + '</span></div>';
+  if (sinOC.length) h += '<div class="infobox" style="margin:10px 0">POD sin su OC: ' + sinOC.map(esc).join(', ') + '. Suelta también el PDF de la OC.</div>';
+  ocs.forEach(o => {
+    const p = RF.pods[o.oc], cand = rfCandidatas(o), env0 = rfEnviado(o), listo = rfListo(o);
+    h += '<section class="rf-oc"><div class="rf-oct"><b>OC ' + esc(o.oc) + '</b> · PANISA ' + esc(o.suf) +
+      ' · <label>Cita <input class="rf-in" data-rfcita="' + esc(o.oc) + '" value="' + esc((p && p.cita) || o.cita || '') + '" style="width:96px"></label>' +
+      ' · <label>Fecha POD <input type="date" class="rf-in" data-rffecha="' + esc(o.oc) + '" value="' + esc((p && p.fecha) || '') + '"></label>' +
+      ' · <label>Reemplaza a <select class="rf-in" data-rfrem="' + esc(o.oc) + '"><option value="">—</option>' + cand.map(c => { const r = ctrlRow(c); return '<option value="' + c + '"' + (c === o.reemplaza ? ' selected' : '') + '>' + c + (r ? ' · ' + esc(r.day || '') + ' ' + esc(r.fecha.split('-').reverse().join('/')) : '') + '</option>'; }).join('') + '</select></label>' +
+      (p ? '' : ' <span class="pill r">falta el POD</span>') + (o.reemplaza && !env0 ? ' <span class="pill a" title="La OC reemplazada no tiene envío cerrado en el historial: se reparte sobre lo que pide la OC nueva">sin historial de envío</span>' : '') + '</div>' +
+      '<table class="rf-tb"><thead><tr><th>Clave</th><th class="r">OC nueva</th><th class="r">Enviado</th><th class="r">Recibido POD</th><th class="r">Facturar</th><th></th></tr></thead><tbody>';
+    o.lineas.forEach(ln => {
+      const t = rfTotales(o, ln), ok = t.r != null && t.r === t.f;
+      h += '<tr class="rf-ln" data-rfln="' + esc(o.oc) + '|' + ln.item + '"><td><b>' + esc(ln.clave) + '</b> <span class="muted">' + ln.item + '</span></td><td class="r">' + nf(t.q) + '</td><td class="r">' + (t.e == null ? '—' : nf(t.e)) + '</td><td class="r"><b>' + (t.r == null ? '—' : nf(t.r)) + '</b></td>' +
+        '<td class="r" data-rftot="' + esc(o.oc) + '|' + ln.item + '"><b>' + nf(t.f) + '</b> ' + (t.r == null ? '' : ok ? '<span class="ok">✓</span>' : '<span class="bad">' + (t.f > t.r ? '+' : '') + nf(t.f - t.r) + '</span>') + '</td>' +
+        '<td><button class="btn ghost mini" data-rfver="' + esc(o.oc) + '|' + ln.item + '">Tiendas ▾</button></td></tr>' +
+        '<tr class="rf-det" data-rfdet="' + esc(o.oc) + '|' + ln.item + '" hidden><td colspan="6"><table class="rf-tb2"><thead><tr><th>Tienda</th><th></th><th class="r">OC nueva</th><th class="r">Enviado</th><th class="r">Facturar</th></tr></thead><tbody>' +
+        ln.pares.slice().sort((a, b) => a[0] - b[0]).map(([s, q]) => { const k = ln.item + '|' + s, e = env0 ? (env0[k] || 0) : null, f = o.fac[k] || 0;
+          return '<tr><td>' + s + '</td><td class="muted">' + esc(rfTiendaNom(o, String(s))) + '</td><td class="r">' + q + '</td><td class="r' + (e != null && e !== q ? ' dif' : '') + '">' + (e == null ? '—' : e) + '</td><td class="r"><input class="rf-q" type="number" min="0" max="' + q + '" data-rfq="' + esc(o.oc) + '|' + k + '" value="' + f + '"></td></tr>'; }).join('') +
+        '</tbody></table></td></tr>';
+    });
+    const tt = o.lineas.reduce((a, ln) => { const t = rfTotales(o, ln); a.q += t.q; a.f += t.f; a.r += t.r || 0; a.e += t.e || 0; return a; }, { q: 0, f: 0, r: 0, e: 0 });
+    h += '</tbody><tfoot><tr><td>Total</td><td class="r">' + nf(tt.q) + '</td><td class="r">' + (env0 ? nf(tt.e) : '—') + '</td><td class="r">' + (p ? nf(tt.r) : '—') + '</td><td class="r" data-rfgt="' + esc(o.oc) + '"><b>' + nf(tt.f) + '</b></td><td></td></tr></tfoot></table>' +
+      '<div class="dlg-row" style="justify-content:space-between"><span class="muted" data-rfest="' + esc(o.oc) + '">' + rfEstado(o) + '</span><span><button class="btn" data-rfrep="' + esc(o.oc) + '">Volver a repartir</button> <button class="btn primary" data-rfgen="' + esc(o.oc) + '"' + (listo ? '' : ' disabled') + '>Generar Listado y registrar</button></span></div></section>';
+  });
+  return h + '</div>';
+}
+function rfEstado(o) {
+  const p = RF.pods[o.oc];
+  if (!p) return 'Falta el POD de esta OC.';
+  if (!o.reemplaza) return 'Elige qué OC reemplaza.';
+  const mal = o.lineas.filter(ln => { const t = rfTotales(o, ln); return t.r == null || t.r !== t.f; });
+  return mal.length ? 'No cuadra con el POD: ' + mal.map(l => l.clave).join(', ') + '.' : 'Cuadra con el POD. Listo para generar.';
+}
+function rfPintar() {
+  const d = $('dlg'); if (!d.open || !d.querySelector('.rf')) return;
+  d.innerHTML = rfHtml(); rfEnlazar(d);
+}
+function rfActualizar(o, ln) { // sin redibujar la tabla: sólo los totales de esa clave y el estado
+  const d = $('dlg'), t = rfTotales(o, ln), ok = t.r != null && t.r === t.f;
+  const c = d.querySelector('[data-rftot="' + o.oc + '|' + ln.item + '"]'); if (c) c.innerHTML = '<b>' + nf(t.f) + '</b> ' + (t.r == null ? '' : ok ? '<span class="ok">✓</span>' : '<span class="bad">' + (t.f > t.r ? '+' : '') + nf(t.f - t.r) + '</span>');
+  const g = d.querySelector('[data-rfgt="' + o.oc + '"]'); if (g) g.innerHTML = '<b>' + nf(o.lineas.reduce((a, l) => a + rfTotales(o, l).f, 0)) + '</b>';
+  const e = d.querySelector('[data-rfest="' + o.oc + '"]'); if (e) e.textContent = rfEstado(o);
+  const b = d.querySelector('[data-rfgen="' + o.oc + '"]'); if (b) b.disabled = !rfListo(o);
+}
+function rfEnlazar(d) {
+  const abrir = () => { const i = document.createElement('input'); i.type = 'file'; i.multiple = true; i.accept = '.pdf'; i.onchange = async () => { await rfLeer(Array.from(i.files)); rfPintar(); }; i.click(); };
+  d.onclick = async e => {
+    const a = e.target.closest('[data-rf],[data-rfver],[data-rfrep],[data-rfgen]'); if (!a) return;
+    if (a.dataset.rf === 'cerrar') return d.close();
+    if (a.dataset.rf === 'elegir') return abrir();
+    if (a.dataset.rfver) { const r = d.querySelector('[data-rfdet="' + a.dataset.rfver + '"]'); r.hidden = !r.hidden; a.textContent = r.hidden ? 'Tiendas ▾' : 'Tiendas ▴'; return; }
+    if (a.dataset.rfrep) { rfRepartir(RF.ocs[a.dataset.rfrep]); return rfPintar(); }
+    if (a.dataset.rfgen) return rfGenerar(RF.ocs[a.dataset.rfgen], a);
+  };
+  d.onchange = e => {
+    const t = e.target;
+    if (t.dataset.rfq) { const [oc, it, s] = t.dataset.rfq.split('|'); const o = RF.ocs[oc]; const ln = o.lineas.find(l => String(l.item) === it);
+      const max = +t.max, v = Math.max(0, Math.min(max, Math.round(+t.value || 0))); t.value = v; o.fac[it + '|' + s] = v; rfActualizar(o, ln); return; }
+    if (t.dataset.rfrem != null) { const o = RF.ocs[t.dataset.rfrem]; o.reemplaza = t.value || null; rfClaves(o); rfRepartir(o); return rfPintar(); }
+    if (t.dataset.rffecha) { const o = RF.ocs[t.dataset.rffecha]; if (RF.pods[o.oc]) RF.pods[o.oc].fecha = t.value; return; }
+    if (t.dataset.rfcita) { const o = RF.ocs[t.dataset.rfcita]; o.cita = t.value.trim(); if (RF.pods[o.oc]) RF.pods[o.oc].cita = o.cita; return; }
+  };
+  const dz = d.querySelector('#rf-drop');
+  if (dz) { dz.ondragover = e => { e.preventDefault(); dz.classList.add('sobre'); }; dz.ondragleave = () => dz.classList.remove('sobre');
+    dz.ondrop = async e => { e.preventDefault(); dz.classList.remove('sobre'); const fs = Array.from(e.dataTransfer.files || []).filter(f => /\.pdf$/i.test(f.name)); if (fs.length) { await rfLeer(fs); rfPintar(); } }; }
+}
+async function rfGenerar(o, btn) {
+  const p = RF.pods[o.oc]; if (!rfListo(o) || !p) return;
+  if (!p.fecha) { toast('Falta la fecha del POD.'); return; }
+  btn.disabled = true; const txt0 = btn.textContent; btn.textContent = 'Generando…';
+  try {
+    const rem = ctrlRow(o.reemplaza), cita = (p.cita || o.cita || '').trim();
+    // 1) OC Listado con la fecha del POD: Pedido = OC nueva, Enviar = lo repartido del POD
+    const FMT = { paiz: 'P', maxi: 'M', despensa: 'DF', walmart: 'W' };
+    const filas = [];
+    o.lineas.forEach(ln => ln.pares.forEach(([s, q]) => {
+      const t = o.tiendas && o.tiendas[String(s)] || {};
+      const fm = t.formato ? (FMT[String(t.formato).trim().toLowerCase()] || String(t.formato).slice(0, 2).toUpperCase()) : '';
+      const n = o.nom && o.nom[s] ? String(o.nom[s]) : '';
+      filas.push({ tienda: +s, fmt: t.nombre ? fm.padEnd(3, ' ') : (n ? n.slice(0, 3) : ''), nombre: t.nombre ? ' ' + String(t.nombre).trim() : (n ? n.slice(2, 32) : ''), item: ln.item, clave: ln.clave, pedido: q, enviar: o.fac[ln.item + '|' + s] || 0 });
+    }));
+    const x = { wbk: { form: { oc: o.oc, cita, vendor: o.vendor } }, fecha: p.fecha, f: { name: o.archivo } };
+    const lis = await buildListado(x, filas);
+    const XT = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+    const nL = 'OC ' + o.oc + ' Listado.xlsx';
+    const a = await guardarEnCarpeta('listado', nL, new Blob([lis], { type: XT }));
+    if (!a) { btn.disabled = false; btn.textContent = txt0; return; }
+    // 2) Control de OC: la nueva (Refactura, POD ✔) y la reemplazada a Rev «A»
+    await ctrlUpsertApp({ vendor: o.vendor, oc: o.oc, fecha: p.fecha, uni: filas.reduce((s, f) => s + f.pedido, 0) }, true);
+    const r = ctrlRow(o.oc);
+    Object.assign(r, { fecha: p.fecha, day: DIAS_ES[ymdDate(p.fecha).getDay()], cita, rev: '✔', pod: 'Si', refactura: o.reemplaza, hora: rem && rem.hora || r.hora, camion: rem && rem.camion || r.camion, nota: 'Refactura de la OC ' + o.reemplaza + ' (entrega ' + (rem ? rem.fecha : '') + ')' });
+    r.ed = Array.from(new Set((r.ed || []).concat(['fecha', 'cita', 'rev', 'pod', 'refactura', 'nota'])));
+    if (rem) { rem.rev = 'A'; rem.reemplazadaPor = o.oc; rem.nota = 'Reemplazada por la OC ' + o.oc + ' (refactura con POD)'; rem.ed = Array.from(new Set((rem.ed || []).concat(['rev', 'reemplazadaPor', 'nota']))); }
+    await ctrlSave();
+    // 3) Historial: la nueva con lo facturado; la reemplazada queda marcada (no cuenta doble en Fill Rate)
+    const h = await histAll();
+    h[o.oc] = { oc: o.oc, cita, fecha: p.fecha, sem: wmSemana(p.fecha), vendor: o.vendor, suf: o.suf, archivo: 'Refactura POD ' + (p.archivo || ''), ts: Date.now(), refactura: o.reemplaza,
+      filas: filas.map(f => [f.tienda, f.item, f.clave, f.pedido, f.enviar]) };
+    if (h[o.reemplaza]) h[o.reemplaza].reemplazadaPor = o.oc;
+    await DB.set('envHist', h); env.hist = h; publicarHist(h);
+    // 4) El PDF del POD a su carpeta
+    try { if (p.file) await guardarPOD([p.file]); } catch (e) {}
+    btn.textContent = '✓ Listo';
+    const est = $('dlg').querySelector('[data-rfest="' + o.oc + '"]');
+    if (est) est.innerHTML = '<span class="ok">✓ "' + esc(nL) + '" en ' + esc(a.donde) + '. OC ' + esc(o.reemplaza) + ' → Rev A; OC ' + esc(o.oc) + ' en Control como Refactura.</span>';
+    try { await loadRailData(false); } catch (e) {}
+    if (current === 'control') renderControl();
+  } catch (e) { console.error(e); toast('No se pudo generar: ' + (e.message || e)); btn.disabled = false; btn.textContent = txt0; }
+}
+function abrirRefactura() {
+  RF.ocs = {}; RF.pods = {}; RF.msgs = [];
+  const d = openDlg(rfHtml()); rfEnlazar(d);
+}
+
 async function pdfTexto(bytes) {
   const lib = await loadPdfJs();
   const doc = await lib.getDocument({ data: bytes }).promise;
@@ -4768,7 +5002,7 @@ function valCentro(map, d, s, item, get) {
 function enviadoPorFecha(fechas) {
   const out = {}; const set = new Set(fechas);
   Object.values(env.hist || {}).forEach(h => {
-    if (!h.fecha || !set.has(h.fecha)) return;
+    if (!h.fecha || !set.has(h.fecha) || h.refactura) return;  // la refactura no es un envío físico
     const m = out[h.fecha] || (out[h.fecha] = new Map());
     h.filas.forEach(f => { const k = f[0] + '|' + String(f[2]).trim(); m.set(k, (m.get(k) || 0) + (f[4] || 0)); });
   });
