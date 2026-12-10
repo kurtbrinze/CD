@@ -37,14 +37,19 @@
       };
     });
   }
-  function link(re) { return [].slice.call(document.querySelectorAll('a, button, input[type=button], input[type=submit]')).filter(function (a) { return visible(a) && re.test(txt(a) || a.value || ''); })[0]; }
+  /* Queue PDF y Download Selected solo existen con algo marcado, y en ventanas angostas su texto va escondido:
+     se buscan por el texto aunque no se vean (el clic funciona igual). */
+  function link(re) {
+    var xs = [].slice.call(document.querySelectorAll('a, button, input[type=button], input[type=submit]')).filter(function (a) { return re.test((a.textContent || a.value || '').replace(/\s+/g, ' ').trim()); });
+    return xs.filter(visible)[0] || xs[0];
+  }
   function masPaginas() {
     var n = [].slice.call(document.querySelectorAll('.paginate_button.next, a[aria-label*="Next" i], li.next, .pagination .next')).filter(visible)[0];
     return !!(n && !/disabled/.test(n.className + ' ' + (n.parentNode && n.parentNode.className)) && n.getAttribute('aria-disabled') !== 'true');
   }
   /* Si la tabla tiene "Show N entries", se pone el máximo para ver todo en una página. */
   function verTodo() {
-    var s = [].slice.call(document.querySelectorAll('select')).filter(function (x) { return visible(x) && /length|entries|page/i.test(x.name + ' ' + x.id + ' ' + x.className + ' ' + txt(x.parentNode)); })[0];
+    var s = [].slice.call(document.querySelectorAll('select')).filter(function (x) { return visible(x) && x.options.length > 1 && [].every.call(x.options, function (o) { return /^-?\d+$/.test(o.value); }); })[0];
     if (!s) return false;
     var best = [].slice.call(s.options).reduce(function (a, o) { var v = +o.value; return v < 0 ? o : (a && (+a.value < 0 || +a.value >= v) ? a : o); }, null);
     if (best && s.value !== best.value) { s.value = best.value; s.dispatchEvent(new Event('change', { bubbles: true })); return true; }
@@ -109,7 +114,9 @@
     var f = $('[data-f]').value, st = estado();
     var h = sel.length ? '<b>' + sel.length + '</b> OC del ' + dmy(f) + ' en ' + Object.keys(sel.reduce(function (a, x) { a[x.loc] = 1; return a; }, {})).length + ' ubicaciones.' + lista(sel)
       : '<div class="av">No hay OC del ' + dmy(f) + ' con ese filtro en lo que se ve. Si ya se archivaron, cambia el filtro de la página a <b>Status = Archive</b>.</div>';
-    if (masPaginas()) h += '<div class="av">La tabla tiene más páginas: pon más filas por página o revisa las otras páginas.</div>';
+    var todas = filas() || [], ult = todas[todas.length - 1];
+    if (masPaginas() && ult && ult.fecha <= f) h += '<div class="av">La tabla tiene más páginas y puede haber OC del ' + dmy(f) + ' en la siguiente. Ordena por <b>Date</b> (más nuevo arriba) y vuelve a Buscar.</div>';
+    else if (ult && ult.fecha === f) h += '<div class="av">La última fila de la tabla también es del ' + dmy(f) + ': puede haber más OC en la página siguiente. Ordena por <b>Date</b> (más nuevo arriba) o revisa la otra página.</div>';
     if (sel.length && st.listos === sel.length) h += '<div class="ok">Los PDF ya están listos: puedes descargar directo.</div>';
     out(h);
     $('[data-queue]').disabled = !sel.length;
