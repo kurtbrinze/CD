@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.88';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.89';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1351,11 +1351,17 @@ table,td,th{font-variant-numeric:tabular-nums}
       </div>
       <div class="scroll"><div class="envwrap" id="control"></div></div>
     </section>
+    <section class="view" id="v-retail" aria-label="OC de Retail Link">
+      <div class="bar"><div class="bar-title"><span class="nav-num">8</span>OC de Retail Link</div>
+        <div class="bar-chips"><span class="chip" style="cursor:default;background:none;border-color:transparent;color:var(--muted);font-weight:400">WebEDI › Inbound Documents · buzón 46042</span></div>
+      </div>
+      <div class="scroll"><div class="mail" id="retail"></div></div>
+    </section>
     <!-- Las vistas de herramienta se crean bajo demanda -->
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.88</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.89</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1373,6 +1379,7 @@ const ICONS = {
   entregas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>',
   comprobador:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path d="M14 17l2.5 2.5L21 15"/></svg>',
   sugerido:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  retail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>',
   correo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg>',
   garita:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l4-3v15"/><path d="M7 12h14"/><path d="M10 12v-1M14 12v-1M18 12v-1"/><path d="M3 21h4"/></svg>',
 };
@@ -1384,6 +1391,7 @@ const TOOLS = [
   { id:'ingreso',     n:5, name:'Ingreso Pedidos',      short:'Pedidos',    desc:'OC en PDF a la plantilla CD PANISA, con OC y cita en el Formulario de Entrega.' },
   { id:'sugerido',    n:6, name:'Sugerido envío',       short:'Sugerido',   desc:'Calcula cuánto enviar por tienda e ítem y te deja decidir la columna Enviar.', native:true },
   { id:'correo',      n:7, name:'Correo a CEDI',        short:'Correo',     desc:'Formulario de entrega al CEDI con QR y Consolidado adjuntos.', native:true },
+  { id:'retail',      n:8, name:'OC de Retail Link',    short:'Retail Link', desc:'Favorito de un clic que baja las OC del día de WebEDI en un zip.', native:true },
 ];
 const toolById = id => TOOLS.find(t => t.id === id);
 
@@ -1671,6 +1679,7 @@ function go(id, opts = {}) {
   if (id === 'home') { $('v-home').classList.add('on'); renderHome(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); return; }
   if (id === 'sugerido') { $('v-sugerido').classList.add('on'); if (location.hash !== '#sugerido') history.replaceState(null, '', '#sugerido'); openEnvio(!!opts.user); return; }
   if (id === 'control') { $('v-control').classList.add('on'); if (location.hash !== '#control') history.replaceState(null, '', '#control'); openControl(); return; }
+  if (id === 'retail') { $('v-retail').classList.add('on'); if (location.hash !== '#retail') history.replaceState(null, '', '#retail'); openRetail(); return; }
   if (id === 'correo') { $('v-correo').classList.add('on'); if (location.hash !== '#correo') history.replaceState(null, '', '#correo'); openCorreo(!!opts.user); return; }
   const v = ensureView(id, {});
   v.section.classList.add('on');
@@ -2376,6 +2385,34 @@ async function scanAttachments(interactive) {
 const selectedAttachments = () => mail.found.filter(a => !mail.excluded.has(baseKey(a.file.name)));
 
 // ── Abrir / pintar ──
+/* ---------- OC de Retail Link ----------
+   Retail Link no deja que otra página lo maneje, así que la herramienta es un favorito (bookmarklet):
+   se toca estando en WebEDI y abre un panel ahí mismo que marca las OC del día, da Queue PDF,
+   espera a que estén listas y da Download Selected. Corre con la sesión del usuario en su Edge. */
+const RLOC_SRC = /*__RLOC__*/'';
+const RL_URL = 'https://retaillink2.wal-mart.com/Webedi2/inbound/46042';
+function openRetail() {
+  const el = $('retail'); if (el.dataset.ok) return; el.dataset.ok = '1';
+  const href = 'javascript:' + encodeURIComponent(RLOC_SRC.replace(/\n\s*/g, '\n'));
+  el.innerHTML =
+    '<h2 style="margin:0 0 6px">Bajar las OC del día de Retail Link</h2>' +
+    '<p class="sec-p">Un favorito de <b>Edge</b> hace los pasos en la página de Retail Link: marca las OC de la fecha (Directas sin CEDI 5406, solo CEDI o todas), da <b>Queue PDF</b>, espera a que todas estén listas y da <b>Download Selected</b>. Baja un solo <code>BulkDownload-….zip</code> a Descargas.</p>' +
+    '<div class="sec-h"><h2>Una sola vez: guarda el favorito</h2></div>' +
+    '<ol class="sec-p" style="padding-left:20px;line-height:1.7">' +
+    '<li>Muestra la barra de favoritos con <b>Ctrl + Shift + B</b>.</li>' +
+    '<li>Arrastra este botón a la barra: <a class="btn spark" id="rl-bm" draggable="true" style="text-decoration:none;cursor:grab" title="Arrástralo a la barra de favoritos" onclick="event.preventDefault();toast(\'Arrástralo a la barra de favoritos; no se usa desde aquí.\')">⬇ OC Retail Link</a></li>' +
+    '<li>Si no te deja arrastrar: toca <button class="btn" id="rl-copy">Copiar código</button>, luego en Edge <b>Ctrl + D</b> › Más › pega el código en <b>Dirección URL</b> y ponle de nombre <i>OC Retail Link</i>.</li></ol>' +
+    '<div class="sec-h"><h2>Cada día</h2></div>' +
+    '<ol class="sec-p" style="padding-left:20px;line-height:1.7">' +
+    '<li><a href="' + RL_URL + '" target="_blank" rel="noopener" style="color:var(--spark)">Abre Retail Link › WebEDI › Inbound Documents</a> (inicia sesión si te la pide).</li>' +
+    '<li>Toca el favorito <b>OC Retail Link</b>. Sale un panel arriba a la derecha con las OC de hoy y sus tiendas.</li>' +
+    '<li>Revisa la cantidad, toca <b>1 · Preparar PDF</b> y espera la barra (60 OC tardan unos 2 min).</li>' +
+    '<li>Toca <b>2 · Descargar zip</b>.</li>' +
+    '<li>Sube el zip tal cual en <b>Centro de Control › Documentos</b>: une las OC por tienda y las guarda como OC Walmart D.</li></ol>' +
+    '<p class="sec-p" style="color:var(--muted)">El favorito solo marca casillas y toca Queue PDF y Download Selected; no archiva ni cambia nada más, y no manda datos fuera de Retail Link. Si cambias de fecha en el panel, toca Buscar otra vez. Para cerrarlo, ✕ o vuelve a tocar el favorito.</p>';
+  const a = $('rl-bm'); a.setAttribute('href', href);
+  $('rl-copy').onclick = async () => { try { await navigator.clipboard.writeText(href); toast('Código copiado. Pégalo como Dirección URL del favorito.'); } catch (e) { prompt('Copia este código:', href); } };
+}
 async function openCorreo(interactive) {
   const box = $('mail');
   try {

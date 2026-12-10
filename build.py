@@ -14,7 +14,8 @@ tools = {t: (SRC / 'tools' / f'{t}.html').read_text(encoding='utf-8') for t in T
 # JSON seguro para incrustar dentro de <script>: sin "<" literal
 payload = json.dumps(tools, ensure_ascii=False).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
 shell = (SRC / 'shell.html').read_text(encoding='utf-8')
-shell = shell.replace('/*__TOOLS__*/', payload, 1).replace('/*__VERSION__*/', version, 1)
+rloc = json.dumps((SRC / 'rloc.js').read_text(encoding='utf-8'), ensure_ascii=False).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
+shell = shell.replace("/*__RLOC__*/''", rloc, 1).replace('/*__TOOLS__*/', payload, 1).replace('/*__VERSION__*/', version, 1)
 
 if DIST.exists(): shutil.rmtree(DIST)
 (DIST / 'icons').mkdir(parents=True)
