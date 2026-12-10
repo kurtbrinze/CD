@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.87';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.88';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1355,7 +1355,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.87</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.88</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1773,7 +1773,10 @@ function loadPdfJs() {
 async function leerFraguaPdf(file) {
   const lib = await loadPdfJs();
   const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
-  const W = 612, M = 24, BW = 134, GX = (W - 2 * M - 4 * BW) / 3, PASO = BW + GX;
+  const W = 612, M = 24;
+  /* Geometría de los cuadros: los PDF viejos traen 4 por fila (134 pt); los nuevos, FR_COLS con 8 pt entre cuadros.
+     Se elige la que tiene más correlativos justo en el borde izquierdo de un cuadro. */
+  const GEOS = [{ n: 4, BW: 134, GX: (W - 2 * M - 4 * 134) / 3 }].concat([4, 5, 6].map(n => ({ n, GX: 8, BW: (W - 2 * M - (n - 1) * 8) / n })));
   const out = { ocs: {} };
   for (let p = 1; p <= doc.numPages; p++) {
     const tc = await (await doc.getPage(p)).getTextContent();
@@ -1788,14 +1791,18 @@ async function leerFraguaPdf(file) {
         txt.forEach(l => { const m = l.match(/^(\d+) (\d+) ([0-9A-Z]{2,6}) (\d+)\b/); if (m && m[3] !== 'TOTAL') O.resumen[m[3]] = +m[4]; }); }
       continue;
     }
-    const c0 = its.find(i => /Cuadros por tienda/.test(i.t)); if (!c0) continue;
+    /* Una hoja puede traer dos secciones (copia 1 y, después de la línea de corte, la copia 2): se lee solo la copia 1. */
+    const cabs = its.filter(i => /Cuadros por tienda/.test(i.t)).sort((a, b) => b.y - a.y);
+    const c0 = cabs[0]; if (!c0) continue;
     const linea = its.filter(i => Math.abs(i.y - c0.y) <= 2).sort((a, b) => a.x - b.x).map(i => i.t).join(' ');
-    const cab = { y: c0.y };
+    const cab = { y: c0.y }, hasta = cabs[1] ? cabs[1].y + 20 : -Infinity;
     const mo = linea.match(/OC\s+(\d+)/), mc = linea.match(/Copia\s+(\d+)/);
     if (!mo || (mc && mc[1] !== '1')) continue;
     const oc = mo[1]; const O = out.ocs[oc] || (out.ocs[oc] = { stores: {} });
-    const cuerpo = its.filter(i => i.y < cab.y - 4 && !/^Clave en gris/.test(i.t) && !/^Hoja \d+ de/.test(i.t) && !/^PANISA/.test(i.t) && !/X: tienda/.test(i.t));
-    for (let c = 0; c < 4; c++) {
+    const cuerpo = its.filter(i => i.y < cab.y - 4 && i.y > hasta && !/^Clave en gris/.test(i.t) && !/^Hoja \d+ de/.test(i.t) && !/^PANISA/.test(i.t) && !/X: tienda/.test(i.t) && !/cortar aquí/.test(i.t));
+    const pega = g => cuerpo.filter(i => /^\d/.test(i.t) && Array.from({ length: g.n }, (_, c) => M + c * (g.BW + g.GX)).some(cx => Math.abs(i.x - cx) < 1.5)).length;
+    const G = GEOS.reduce((b, g) => (pega(g) > pega(b) ? g : b), GEOS[0]), BW = G.BW, PASO = G.BW + G.GX;
+    for (let c = 0; c < G.n; c++) {
       const cx = M + c * PASO;
       const col = cuerpo.filter(i => i.x >= cx - 2 && i.x < cx + BW + 2).sort((a, b) => b.y - a.y || a.x - b.x);
       const filas = [];
@@ -1804,7 +1811,7 @@ async function leerFraguaPdf(file) {
       let st = null;
       for (const f of filas) {
         f.it.sort((a, b) => a.x - b.x);
-        const der = f.it.filter(i => i.x >= cx + 70 && /^\d+$/.test(i.t));
+        const der = f.it.filter(i => i.x >= cx + BW * 0.52 && /^\d+$/.test(i.t));
         const tk = f.it.filter(i => !der.includes(i)).map(i => i.t).join(' ').split(/\s+/).filter(Boolean);
         const t0 = tk[0] || '';
         if (/^\d+$/.test(t0) && tk.length >= 2 && (/^\d+-\d+$/.test(tk[1]) || /^\d+$/.test(tk[1]))) {
@@ -5231,6 +5238,7 @@ function fraguaOc(x, extra) {
   };
 }
 const FR_COPIAS = 2;
+const FR_COLS = 5;  // cuadros por fila en la Hoja para Fragua
 const FR_RAMPA_DEF = '2053';
 async function buildFraguaPdf(ocs, gar) {
   const jsPDF = await loadJsPDF();
@@ -5240,59 +5248,93 @@ async function buildFraguaPdf(ocs, gar) {
   const color = (k, what) => { const c = C[k]; if (what === 'draw') doc.setDrawColor(...c); else if (what === 'fill') doc.setFillColor(...c); else doc.setTextColor(...c); };
   const font = (st, sz) => { doc.setFont('helvetica', st); doc.setFontSize(sz); };
   const fitSize = (txt, st, sz, maxw, min) => { font(st, sz); while (sz > (min || 3) && doc.getTextWidth(txt) > maxw) { sz -= 0.25; font(st, sz); } return sz; };
-  const total = ocs.reduce((a, o) => a + o.gridPages * FR_COPIAS + 1, 0) + (gar && gar.items.length ? Math.ceil(gar.items.length / 2) : 0);
+  /* Cuadros por tienda en cuadrícula pareja para cortar: todos los cuadros de la OC llevan las mismas claves en el
+     mismo orden (las que aparecen en esa OC; en gris las que esa tienda no tiene) y miden lo mismo, 4 por fila,
+     llenando la hoja por filas. Si la última hoja de una copia ocupa menos de la mitad, la copia siguiente arranca en esa
+     misma hoja después de una línea de corte, con su mismo encabezado. Las columnas quedan en la posición de
+     siempre (las lee Recuperar Enviar). */
+  const COLS = FR_COLS, GX = 8, BW = (W - 2 * M - (COLS - 1) * GX) / COLS, TOP = 58, BOT = H - 32, GY = 10, HH = 13, RH = 11.8;
+  const SEC = 46; // alto del encabezado de una copia que arranca a media hoja (línea de corte + título + datos)
+  /* → páginas [{ secs: [{ cp, y, cells: [{ s, idx, col, y }] }] }] */
+  const acomodar = o => {
+    o._claves = o.items.filter(it => o.stores.some(s => s.inOc.has(it)));
+    const lineas = Math.max(2, o._claves.length);
+    o._bh = HH + lineas * RH; o._lineas = lineas;
+    const paso = o._bh + GY, pags = [];
+    let pg = null, y = TOP;
+    for (let cp = 1; cp <= FR_COPIAS; cp++) {
+      // ¿La copia anterior dejó más de la mitad de la hoja libre? Entonces sigue ahí, después del corte.
+      if (pg && y - GY <= TOP + (BOT - TOP) / 2 && y + SEC + o._bh <= BOT) { pg.secs.push({ cp, y, cells: [] }); y += SEC; }
+      else { pg = { secs: [{ cp, y: null, cells: [] }] }; pags.push(pg); y = TOP; }
+      let col = 0;
+      o.stores.forEach((s, i) => {
+        if (col === COLS) { col = 0; y += paso; }
+        if (y + o._bh > BOT) { pg = { secs: [{ cp, y: null, cells: [] }] }; pags.push(pg); y = TOP; col = 0; }
+        pg.secs[pg.secs.length - 1].cells.push({ s, idx: i + 1, col, y });
+        col++;
+      });
+      y += paso;
+    }
+    return pags;
+  };
+  ocs.forEach(o => { o._pags = acomodar(o); });
+  const total = ocs.reduce((a, o) => a + o._pags.length + 1, 0) + (gar && gar.items.length ? Math.ceil(gar.items.length / 2) : 0);
   let page = 0;
   const newPage = () => { if (page > 0) doc.addPage(); page++; };
-  const header = (o, sub) => {
-    font('bold', 12); color('ink'); doc.text(o.titulo, M, 32);
+  const header = (o, sub, y) => {
+    const t = y == null ? 32 : y;
+    font('bold', 12); color('ink'); doc.text(o.titulo, M, t);
     font('normal', 8.5); color('gray');
-    doc.text('OC ' + o.oc + '   ·   Cita ' + o.cita + (sub ? '   ·   ' + sub : ''), M, 45);
-    doc.text('Hoja ' + page + ' de ' + total, W - M, 32, { align: 'right' });
+    doc.text('OC ' + o.oc + '   ·   Cita ' + o.cita + (sub ? '   ·   ' + sub : ''), M, t + 13);
+    doc.text('Hoja ' + page + ' de ' + total, W - M, t, { align: 'right' });
     color('ink');
   };
   const footer = txt => { font('normal', 7); color('gray'); doc.text(txt, M, H - 20); color('ink'); };
+  const corte = y => {
+    doc.setLineDashPattern([4, 4], 0); doc.setLineWidth(0.6); color('line', 'draw'); doc.line(M, y, W - M, y); doc.setLineDashPattern([], 0);
+    font('normal', 6.5); color('gray'); doc.text('cortar aquí', W / 2, y - 3, { align: 'center' }); color('ink');
+  };
 
   for (const o of ocs) {
     // ── Cuadros por tienda, en copias ──
-    const cols = 4, rowsPg = 4, per = cols * rowsPg, bw = 134, gx = (W - 2 * M - cols * bw) / (cols - 1);
-    const hh = 13, n = o.items.length, rh = Math.min(11.8, 141.6 / n * (12 / 12)), bh = hh + n * rh, gy = 14;
-    for (let cp = 1; cp <= FR_COPIAS; cp++) {
-      for (let p = 0; p < o.gridPages; p++) {
-        newPage();
-        header(o, 'Cuadros por tienda (' + o.stores.length + ')   ·   Copia ' + cp + ' de ' + FR_COPIAS);
-        const top = 58;
-        o.stores.slice(p * per, (p + 1) * per).forEach((s, i) => {
-          const idx = p * per + i + 1, col = i % cols, row = Math.floor(i / cols);
-          const x = M + col * (bw + gx), y = top + row * (bh + gy);
+    for (const pg of o._pags) {
+      newPage();
+      pg.secs.forEach(sec => {
+        const sub = 'Cuadros por tienda (' + o.stores.length + ')   ·   Copia ' + sec.cp + ' de ' + FR_COPIAS;
+        if (sec.y == null) header(o, sub);
+        else { corte(sec.y + 4); header(o, sub, sec.y + 22); }
+        sec.cells.forEach(({ s, idx, col, y }) => {
+          const x = M + col * (BW + GX);
           // Encabezado: correlativo, código de despacho, número de tienda, formato y nombre (completo)
-          let nx = x;
-          font('normal', 6.5); color('gray'); doc.text(String(idx), nx, y + 9); nx += doc.getTextWidth(String(idx)) + 3;
-          if (s.slot) { doc.text(s.slot, nx, y + 9); nx += doc.getTextWidth(s.slot) + 3; }
-          font('bold', 8.5); color('ink'); doc.text(s.nbr, nx, y + 9); nx += doc.getTextWidth(s.nbr) + 3;
+          // Toda la línea del mismo tamaño (correlativo, código, tienda y nombre); se achica junta si no cabe
           const nm = (s.fmt + ' ' + s.name).replace(/\s+/g, ' ').trim();
-          const sz = fitSize(nm, 'normal', 7.8, x + bw - nx, 2.5);
-          font('normal', sz); doc.text(nm, nx, y + 9);
-          // Filas por clave
-          const y0 = y + hh;
+          const partes = [[String(idx), 'normal', 'gray'], s.slot ? [s.slot, 'normal', 'gray'] : null, [s.nbr, 'bold', 'ink'], [nm, 'normal', 'ink']].filter(Boolean);
+          const ancho = sz => partes.reduce((a, [t, st]) => { font(st, sz); return a + doc.getTextWidth(t); }, 0) + (partes.length - 1) * sz * 0.35;
+          let sz = 7.5; while (sz > 4 && ancho(sz) > BW) sz -= 0.25;
+          let nx = x;
+          partes.forEach(([t, st, c]) => { font(st, sz); color(c); doc.text(t, nx, y + 9); nx += doc.getTextWidth(t) + sz * 0.35; });
+          color('ink');
+          const y0 = y + HH, alto = o._lineas * RH;
           doc.setLineWidth(0.5); color('line', 'draw');
-          o.items.forEach((it, k) => {
-            const ry = y0 + k * rh;
-            if (k) doc.line(x, ry, x + bw, ry);
-            const inOc = s.inOc.has(it);
-            font('normal', 7.5); color(inOc ? 'ink' : 'faint'); doc.text(it, x + 3, ry + rh - 3.3);
-            const v = s.q[it] || 0;
-            if (inOc && s.total) { font('bold', 9.5); color('ink'); doc.text(String(v), x + bw - 4, ry + rh - 3, { align: 'right' }); }
+          for (let k = 1; k < o._lineas; k++) doc.line(x, y0 + k * RH, x + BW, y0 + k * RH);
+          // Mismas claves y mismo orden en todos los cuadros de la OC; en gris las que esa tienda no tiene en la OC
+          o._claves.forEach((it, k) => {
+            const ry = y0 + k * RH, inOc = s.inOc.has(it);
+            font('normal', 7.5); color(inOc ? 'ink' : 'faint'); doc.text(it, x + 3, ry + RH - 3.3);
+            if (inOc && s.total) { const v = s.q[it] || 0; font('bold', 9.5); color(v ? 'ink' : 'faint'); doc.text(String(v), x + BW - 4, ry + RH - 3, { align: 'right' }); }
           });
-          doc.setLineWidth(0.9); color('ink', 'draw'); doc.rect(x, y0, bw, n * rh, 'S');
+          doc.setLineWidth(0.9); color('ink', 'draw'); doc.rect(x, y0, BW, alto, 'S');
           if (!s.total) {
-            const cx = x + bw / 2, cy = y0 + n * rh / 2, d = 26;
-            doc.setLineWidth(6); color('ink', 'draw'); doc.line(cx - d, cy - d, cx + d, cy + d); doc.line(cx - d, cy + d, cx + d, cy - d);
-            doc.setLineWidth(3.6); doc.setDrawColor(255, 255, 255); doc.line(cx - d + 1, cy - d + 1, cx + d - 1, cy + d - 1); doc.line(cx - d + 1, cy + d - 1, cx + d - 1, cy - d + 1);
+            // Tienda de la OC sin envío
+            // X sin relleno: trazo negro con el centro blanco
+            const cx = x + BW / 2, cy = y0 + alto / 2, d = Math.min(26, alto / 2 - 4), lw = Math.max(3, d / 4.3);
+            doc.setLineWidth(lw); color('ink', 'draw'); doc.line(cx - d, cy - d, cx + d, cy + d); doc.line(cx - d, cy + d, cx + d, cy - d);
+            doc.setLineWidth(lw * 0.6); doc.setDrawColor(255, 255, 255); doc.line(cx - d + 1, cy - d + 1, cx + d - 1, cy + d - 1); doc.line(cx - d + 1, cy + d - 1, cx + d - 1, cy - d + 1);
             color('ink', 'draw');
           }
         });
-        footer('Clave en gris: esa tienda no la tiene en la OC.   X: tienda de la OC sin envío.');
-      }
+      });
+      footer('Claves de esta OC, en el mismo orden en todos los cuadros. Clave en gris: esa tienda no la tiene en la OC.   X: tienda de la OC sin envío.');
     }
     // ── Resumen por clave: dos copias en la misma hoja, para cortar ──
     newPage();
