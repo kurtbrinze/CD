@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.90';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.91';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1361,7 +1361,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.90</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.91</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -5127,7 +5127,7 @@ async function wbkDesdeOC(pdf) {
   const avisos = d.avisos.slice(), infos = [];
   if (sinClave.size) avisos.push('Ítems sin clave en la tabla Items Walmart: ' + Array.from(sinClave).join(', ') + '.');
   if (d.ohDia) {
-    const ayer = addDays(todayYMD(), -1), larga = f => ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][ymdDate(f).getDay()] + ' ' + f.split('-').reverse().join('/');
+    const ayer = addDays(todayYMD(), -1), larga = f => ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][ymdDate(f).getDay()] + ' ' + dmyOf(ymdDate(f));
     if (d.ohDia >= ayer) infos.push('Último OH cargado: ' + larga(d.ohDia) + '.');
     else avisos.push('Último OH cargado: ' + larga(d.ohDia) + '. No es el de ayer (' + larga(ayer) + '): revisá que estén cargados los crudos recientes en Walmart Análisis.');
   }
@@ -5754,7 +5754,10 @@ const horaOf = x => (x.horaEdit != null ? x.horaEdit : x.wbk.form.hora);
 const hmOf = f => { if (f == null) return ''; const t = Math.round(f * 1440); return String(Math.floor(t / 60) % 24).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
 const fracOfHm = hm => { const m = /^(\d{1,2}):(\d{2})/.exec(hm || ''); return m ? (+m[1] * 60 + +m[2]) / 1440 : null; };
 const fmtHora = f => { if (f == null) return ''; const m = Math.round(f * 1440); let h = Math.floor(m / 60) % 24, mi = m % 60; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + String(mi).padStart(2, '0') + ' ' + ap; };
-const dmyOf = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
+/* Fechas en pantalla, PDF e imágenes con el mes en letras: 11/DIC/2026. dmyNum es la de números, para nombres de archivo. */
+const MESES_TXT = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'];
+const dmyOf = d => String(d.getDate()).padStart(2, '0') + '/' + MESES_TXT[d.getMonth()] + '/' + d.getFullYear();
+const dmyNum = d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
 function parteTxt(r) {
   if (!r.enviar) return { a: '', b: '' };
   const a = r.parr ? (r.parr + ' + ' + (r.bolsas || '')).trim() : String(r.bolsas || '');
@@ -5860,7 +5863,7 @@ async function openResumen() {
   paint();
   $('res-rampa').oninput = () => { DB.set('rampa', $('res-rampa').value.trim()).catch(() => {}); paint(); };
   dlg.onclick = e => { if (e.target.closest('[data-a="close"]')) dlg.close(); };
-  const fname = () => 'Resumen PANISA ' + (d.fecha ? dmyOf(ymdDate(d.fecha)).replace(/\//g, '-') : '') + '.png';
+  const fname = () => 'Resumen PANISA ' + (d.fecha ? dmyNum(ymdDate(d.fecha)).replace(/\//g, '-') : '') + '.png';
   const blob = () => new Promise(r => canvas.toBlob(r, 'image/png'));
   $('res-dl').onclick = async () => { const a = document.createElement('a'); a.href = URL.createObjectURL(await blob()); a.download = fname(); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); };
   const copyImg = async () => { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob() })]); };
@@ -6092,7 +6095,7 @@ function renderRailEntregas() {
     box.innerHTML = head + dates.map(f => {
       if (!f) return '<div class="rb-day">-</div><div class="rb-row"><span>-</span><span>-</span><span>-</span></div>';
       const d = ymdDate(f);
-      const lbl = (f === t ? 'Hoy · ' : '') + DIA_LARGO[d.getDay()] + ' ' + String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+      const lbl = (f === t ? 'Hoy · ' : '') + DIA_LARGO[d.getDay()] + ' ' + String(d.getDate()).padStart(2, '0') + '/' + MESES_TXT[d.getMonth()];
       const rows = recs.filter(r => r.fecha === f);
       const extra = rows.filter(r => !provs.includes(provCorto(r)));
       return '<div class="rb-day' + (f === t ? ' hoy' : '') + '">' + esc(lbl) + '</div>' +
