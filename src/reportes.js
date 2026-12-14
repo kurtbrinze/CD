@@ -130,18 +130,18 @@ function rptColores() {
     ped: '#85B7EB', env: '#378ADD', ok: '#4ADE80', warn: '#FBBF24', bad: '#F87171' };
 }
 const rptFRc = (C, v) => v == null ? C.mu : v >= 0.95 ? C.ok : v >= 0.85 ? C.warn : C.bad;
-function rptGrafFechas(L) {
+function rptGrafFechas(L, ancho) {
   const C = rptColores(), por = new Map();
   L.forEach(l => { const f = por.get(l.fecha) || { ped: 0, env: 0, ok: 0, okP: 0, dec: false }; f.ped += l.ped; if (l.env != null) { f.env += l.env; f.ok += Math.min(l.ped, l.env); f.okP += l.ped; f.dec = true; } por.set(l.fecha, f); });
   const fs = [...por.keys()].sort(); if (!fs.length) return '';
-  const W = 900, H = 290, pl = 46, pr = 12, pt = 26, pb = 46, iw = W - pl - pr, ih = H - pt - pb;
+  const W = Math.max(520, Math.round(ancho || 900)), H = 290, pl = 46, pr = 12, pt = 26, pb = 46, iw = W - pl - pr, ih = H - pt - pb;
   const max = Math.max(1, ...fs.map(f => Math.max(por.get(f).ped, por.get(f).env)));
   const paso = Math.pow(10, Math.floor(Math.log10(max))), top = Math.ceil(max / paso) * paso;
   const g = iw / fs.length, bw = Math.max(3, Math.min(22, g * 0.34)), y = v => pt + ih - v / top * ih;
   const hoy = todayYMD(); let s = '';
   for (let i = 0; i <= 4; i++) { const v = top * i / 4, yy = y(v); s += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + C.line + '" stroke-width="1"/><text x="' + (pl - 6) + '" y="' + (yy + 4) + '" text-anchor="end" font-size="10" fill="' + C.mu + '">' + nf(Math.round(v)) + '</text>'; }
   const iFut = fs.findIndex(f => f > hoy);
-  if (iFut >= 0) { const xf = pl + iFut * g; s += '<rect x="' + xf + '" y="' + pt + '" width="' + (W - pr - xf) + '" height="' + ih + '" fill="' + C.warn + '" opacity=".07"/><line x1="' + xf + '" x2="' + xf + '" y1="' + (pt - 8) + '" y2="' + (pt + ih) + '" stroke="' + C.warn + '" stroke-dasharray="4 3"/><text x="' + (xf + 5) + '" y="' + (pt - 12) + '" font-size="10.5" fill="' + C.warn + '">OC futuras pendientes de entrega →</text>'; }
+  if (iFut >= 0) { const xf = pl + iFut * g; s += '<rect x="' + xf + '" y="' + pt + '" width="' + (W - pr - xf) + '" height="' + ih + '" fill="' + C.warn + '" opacity=".07"/><line x1="' + xf + '" x2="' + xf + '" y1="' + (pt - 8) + '" y2="' + (pt + ih) + '" stroke="' + C.warn + '" stroke-dasharray="4 3"/>' + (W - pr - xf > 190 ? '<text x="' + (xf + 5) + '" y="' + (pt - 12) + '" font-size="10.5" fill="' + C.warn + '">OC futuras pendientes de entrega →</text>' : '<text x="' + (W - pr) + '" y="' + (pt - 12) + '" font-size="10.5" text-anchor="end" fill="' + C.warn + '">← OC futuras pendientes</text>'); }
   const rot = fs.length > 16;
   fs.forEach((f, i) => {
     const d = por.get(f), cx = pl + g * i + g / 2, fut = f > hoy;
@@ -155,10 +155,10 @@ function rptGrafFechas(L) {
   s += '<g font-size="10.5" fill="' + C.tx + '"><rect x="' + pl + '" y="6" width="10" height="10" rx="2" fill="' + C.ped + '"/><text x="' + (pl + 14) + '" y="15">Pedido Walmart</text><rect x="' + (pl + 110) + '" y="6" width="10" height="10" rx="2" fill="' + C.env + '"/><text x="' + (pl + 124) + '" y="15">Enviado</text><text x="' + (pl + 180) + '" y="15" fill="' + C.mu + '">% = fill rate</text></g>';
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Pedido contra enviado por fecha de entrega" style="display:block">' + s + '</svg>';
 }
-function rptGrafBarras(filas, titulo) {
+function rptGrafBarras(filas, titulo, ancho) {
   // filas: [{etq, fr, okP}] ordenadas; barras horizontales de fill rate
   const C = rptColores(); if (!filas.length) return '';
-  const W = 430, fh = 20, pl = 150, pr = 48, pt = 6, H = pt + filas.length * fh + 18, iw = W - pl - pr;
+  const W = Math.max(360, Math.round(ancho || 430)), fh = 20, pl = 150, pr = 48, pt = 6, H = pt + filas.length * fh + 18, iw = W - pl - pr;
   let s = '';
   [0, 0.5, 1].forEach(v => { const x = pl + v * iw; s += '<line x1="' + x + '" x2="' + x + '" y1="' + pt + '" y2="' + (H - 16) + '" stroke="' + C.line + '"/><text x="' + x + '" y="' + (H - 4) + '" font-size="9.5" text-anchor="middle" fill="' + C.mu + '">' + (v * 100) + '%</text>'; });
   const xm = pl + 0.95 * iw; s += '<line x1="' + xm + '" x2="' + xm + '" y1="' + pt + '" y2="' + (H - 16) + '" stroke="' + C.ok + '" stroke-dasharray="3 3"/>';
@@ -190,7 +190,7 @@ async function rptCompartir(svg, nombre) {
 const RPT_ICO_SH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
 function openReportes() {
   const el = $('reportes');
-  if (!el.dataset.ok) { el.dataset.ok = '1'; rptEnlazar(el); }
+  if (!el.dataset.ok) { el.dataset.ok = '1'; rptEnlazar(el); let t; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => { if (RPT.datos && Math.abs((el._w || 0) - el.clientWidth) > 40) rptPintar(); }, 250); }).observe(el); }
   if (!RPT.datos && !RPT.cargando) rptCargar(false); else rptPintar();
 }
 function rptSugTiendas() {
@@ -221,6 +221,7 @@ function rptPintar() {
   const porC = rptFRpor(L, l => l.clave), porT = rptFRpor(L, l => l.tienda);
   const fC = [...porC.entries()].map(([k, o]) => ({ etq: k, fr: o.okP ? o.ok / o.okP : null, okP: o.okP })).sort((a, b) => (a.fr ?? 2) - (b.fr ?? 2));
   const fT = [...porT.entries()].map(([k, o]) => { const t = rptTienda(k); return { etq: k + ' ' + (t.nombre || '').slice(0, 18), fr: o.okP ? o.ok / o.okP : null, okP: o.okP }; }).sort((a, b) => (a.fr ?? 2) - (b.fr ?? 2)).slice(0, 25);
+  const anchoT = Math.max(560, (el.clientWidth || 900) - 44), dosCol = anchoT >= 820 && porT.size > 1, anchoB = dosCol ? (anchoT - 16) / 2 - 44 : anchoT;
   const tit = RPT.tiendas.length === 1 ? ' · tienda ' + RPT.tiendas[0] : RPT.tiendas.length ? ' · ' + RPT.tiendas.length + ' tiendas' : '';
   const rango = rptDmy(RPT.desde) + ' a ' + rptDmy(RPT.hasta);
   let h = '<div class="mcard rpt-filtros">' +
@@ -250,12 +251,12 @@ function rptPintar() {
     kp('Entregas', nf(K.fechas.size), nf(O.length) + ' OC · ' + nf(K.tiendas.size) + ' tiendas') +
     kp('OC futuras', nf(K.futOC), nf(K.futU) + ' unidades pedidas') +
   '</div>';
-  h += '<div class="mcard rpt-graf"><div class="rpt-gh"><h2>Pedido contra enviado por fecha de entrega</h2><button class="rpt-sh" data-rpt-sh="g1" title="Compartir gráfica" aria-label="Compartir gráfica">' + RPT_ICO_SH + '</button></div><div id="rpt-g1">' + (rptGrafFechas(L) || '<p class="sub">Sin datos con estos filtros.</p>') + '</div></div>';
-  h += '<div class="rpt-dos"><div class="mcard rpt-graf"><div class="rpt-gh"><h2>Fill rate por clave</h2><button class="rpt-sh" data-rpt-sh="g2" title="Compartir gráfica" aria-label="Compartir gráfica">' + RPT_ICO_SH + '</button></div><div id="rpt-g2">' + (rptGrafBarras(fC, 'Fill rate por clave') || '<p class="sub">Sin envíos decididos.</p>') + '</div></div>' +
-    (porT.size > 1 ? '<div class="mcard rpt-graf"><div class="rpt-gh"><h2>Fill rate por tienda' + (porT.size > 25 ? ' · las 25 más bajas' : '') + '</h2><button class="rpt-sh" data-rpt-sh="g3" title="Compartir gráfica" aria-label="Compartir gráfica">' + RPT_ICO_SH + '</button></div><div id="rpt-g3">' + rptGrafBarras(fT, 'Fill rate por tienda') + '</div></div>' : '') + '</div>';
+  h += '<div class="mcard rpt-graf"><div class="rpt-gh"><h2>Pedido contra enviado por fecha de entrega</h2><button class="rpt-sh" data-rpt-sh="g1" title="Compartir gráfica" aria-label="Compartir gráfica">' + RPT_ICO_SH + '</button></div><div id="rpt-g1">' + (rptGrafFechas(L, anchoT) || '<p class="sub">Sin datos con estos filtros.</p>') + '</div></div>';
+  h += '<div class="rpt-dos" style="grid-template-columns:' + (dosCol ? '1fr 1fr' : '1fr') + '"><div class="mcard rpt-graf"><div class="rpt-gh"><h2>Fill rate por clave</h2><button class="rpt-sh" data-rpt-sh="g2" title="Compartir gráfica" aria-label="Compartir gráfica">' + RPT_ICO_SH + '</button></div><div id="rpt-g2">' + (rptGrafBarras(fC, 'Fill rate por clave', anchoB) || '<p class="sub">Sin envíos decididos.</p>') + '</div></div>' +
+    (porT.size > 1 ? '<div class="mcard rpt-graf"><div class="rpt-gh"><h2>Fill rate por tienda' + (porT.size > 25 ? ' · las 25 más bajas' : '') + '</h2><button class="rpt-sh" data-rpt-sh="g3" title="Compartir gráfica" aria-label="Compartir gráfica">' + RPT_ICO_SH + '</button></div><div id="rpt-g3">' + rptGrafBarras(fT, 'Fill rate por tienda', anchoB) + '</div></div>' : '') + '</div>';
   // Detalle
   h += '<div class="mcard"><div class="rpt-gh" style="flex-wrap:wrap;gap:10px"><h2>Detalle · ' + esc(rango) + esc(tit) + '</h2><div class="rpt-seg">' + seg('vista', 'oc', 'Por OC') + seg('vista', 'linea', 'Por línea') + seg('vista', 'matriz', 'Tienda × fecha') + '</div></div>' + rptTabla(L, O) + '</div>';
-  el.innerHTML = h;
+  el.innerHTML = h; el._w = el.clientWidth;
   el._g = { tit, rango };
 }
 function rptTabla(L, O) {
