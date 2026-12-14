@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.91';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.92';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -410,6 +410,27 @@ dialog::backdrop{background:rgba(13,33,64,.45)}
   .door-num{font-size:60px}
   .bar{padding-top:calc(8px + env(safe-area-inset-top,0px))}
 }
+/* 8 · Reportes */
+.rpt-fila{display:flex;flex-wrap:wrap;gap:14px}
+.rpt-campo{display:flex;flex-direction:column;gap:5px;position:relative}
+.rpt-campo>label{font-size:12px;color:var(--muted);font-weight:600}
+.rpt-box{display:flex;flex-wrap:wrap;align-items:center;gap:5px;border:1px solid var(--line);border-radius:9px;padding:4px 6px;min-height:38px;background:var(--card)}
+.rpt-box input{border:0!important;background:transparent!important;flex:1;min-width:120px;font:inherit;font-size:13.5px;color:var(--text);outline:none;padding:4px}
+.rpt-chip{padding:3px 6px 3px 10px;font-size:12.5px;background:transparent}
+.rpt-chip button{border:0;background:none;color:var(--muted);font-size:16px;line-height:1;cursor:pointer;padding:0 2px}
+.rpt-sug{position:absolute;top:62px;left:0;right:0;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);max-height:320px;overflow:auto}
+.rpt-sug button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--text);font:inherit;font-size:13px;padding:7px 12px;cursor:pointer}
+.rpt-sug button:hover{background:rgba(127,127,127,.12)}
+.rpt-atajos{font-size:12px;color:var(--muted)}.rpt-atajos .linkbtn{font-size:12px;font-weight:500}
+.rpt-seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.rpt-seg button{border:0;background:none;color:var(--text);font:inherit;font-size:13px;padding:7px 12px;cursor:pointer}
+.rpt-seg button.on{background:var(--blue);color:var(--paper)}
+.rpt-kps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.rpt-kp{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.rpt-kp small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}.rpt-kp b{font-size:24px}.rpt-kp span{font-size:12px;color:var(--muted)}
+.rpt-gh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.rpt-gh h2{margin:0}
+.rpt-sh{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.rpt-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}.rpt-dos .mcard{margin-bottom:16px}
 </style>
 <style id="rz-tema-oscuro" data-rz-tema="oscuro" media="screen">/* Tema Rinze · oscuro (copia de los estilos con los colores del tema; sólo pantalla) */
 @media screen{
@@ -1310,6 +1331,7 @@ table,td,th{font-variant-numeric:tabular-nums}
       <div class="home">
         <p class="today" id="today"></p>
         <h1>¿Qué toca hoy en las entregas?</h1>
+        <div style="margin:-6px 0 14px"><button class="btn" id="btn-rl" title="Cómo bajar las OC del día de WebEDI con el favorito de un clic">Instrucciones OC Retail Link</button></div>
 
         <div class="dock" id="dock"></div>
 
@@ -1351,17 +1373,17 @@ table,td,th{font-variant-numeric:tabular-nums}
       </div>
       <div class="scroll"><div class="envwrap" id="control"></div></div>
     </section>
-    <section class="view" id="v-retail" aria-label="OC de Retail Link">
-      <div class="bar"><div class="bar-title"><span class="nav-num">8</span>OC de Retail Link</div>
-        <div class="bar-chips"><span class="chip" style="cursor:default;background:none;border-color:transparent;color:var(--muted);font-weight:400">WebEDI › Inbound Documents · buzón 46042</span></div>
+    <section class="view" id="v-reportes" aria-label="Reportes">
+      <div class="bar"><div class="bar-title"><span class="nav-num">8</span>Reportes</div>
+        <div class="bar-chips"><span class="chip" style="cursor:default;background:none;border-color:transparent;color:var(--muted);font-weight:400">Pedido de Walmart contra lo enviado · historial de envíos y OC futuras</span></div>
       </div>
-      <div class="scroll"><div class="mail" id="retail"></div></div>
+      <div class="scroll"><div class="envwrap" id="reportes"></div></div>
     </section>
     <!-- Las vistas de herramienta se crean bajo demanda -->
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.91</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.92</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1379,6 +1401,7 @@ const ICONS = {
   entregas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7"/><circle cx="6" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>',
   comprobador:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path d="M14 17l2.5 2.5L21 15"/></svg>',
   sugerido:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  reportes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M8 16v-5M12 16V8M16 16v-3M20 16V6"/></svg>',
   retail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg>',
   correo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg>',
   garita:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l4-3v15"/><path d="M7 12h14"/><path d="M10 12v-1M14 12v-1M18 12v-1"/><path d="M3 21h4"/></svg>',
@@ -1391,7 +1414,7 @@ const TOOLS = [
   { id:'ingreso',     n:5, name:'Ingreso Pedidos',      short:'Pedidos',    desc:'OC en PDF a la plantilla CD PANISA, con OC y cita en el Formulario de Entrega.' },
   { id:'sugerido',    n:6, name:'Sugerido envío',       short:'Sugerido',   desc:'Calcula cuánto enviar por tienda e ítem y te deja decidir la columna Enviar.', native:true },
   { id:'correo',      n:7, name:'Correo a CEDI',        short:'Correo',     desc:'Formulario de entrega al CEDI con QR y Consolidado adjuntos.', native:true },
-  { id:'retail',      n:8, name:'OC de Retail Link',    short:'Retail Link', desc:'Favorito de un clic que baja las OC del día de WebEDI en un zip.', native:true },
+  { id:'reportes',    n:8, name:'Reportes',             short:'Reportes',   desc:'Qué pidió Walmart y qué se envió por tienda y OC, con gráficas y Excel.', native:true },
 ];
 const toolById = id => TOOLS.find(t => t.id === id);
 
@@ -1679,7 +1702,7 @@ function go(id, opts = {}) {
   if (id === 'home') { $('v-home').classList.add('on'); renderHome(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); return; }
   if (id === 'sugerido') { $('v-sugerido').classList.add('on'); if (location.hash !== '#sugerido') history.replaceState(null, '', '#sugerido'); openEnvio(!!opts.user); return; }
   if (id === 'control') { $('v-control').classList.add('on'); if (location.hash !== '#control') history.replaceState(null, '', '#control'); openControl(); return; }
-  if (id === 'retail') { $('v-retail').classList.add('on'); if (location.hash !== '#retail') history.replaceState(null, '', '#retail'); openRetail(); return; }
+  if (id === 'reportes') { $('v-reportes').classList.add('on'); if (location.hash !== '#reportes') history.replaceState(null, '', '#reportes'); openReportes(); return; }
   if (id === 'correo') { $('v-correo').classList.add('on'); if (location.hash !== '#correo') history.replaceState(null, '', '#correo'); openCorreo(!!opts.user); return; }
   const v = ensureView(id, {});
   v.section.classList.add('on');
@@ -2391,6 +2414,17 @@ const selectedAttachments = () => mail.found.filter(a => !mail.excluded.has(base
    espera a que estén listas y da Download Selected. Corre con la sesión del usuario en su Edge. */
 const RLOC_SRC = /*__RLOC__*/'';
 const RL_URL = 'https://retaillink2.wal-mart.com/Webedi2/inbound/46042';
+/*__REPORTES__*/
+// Instrucciones del favorito de Retail Link: en una ventana desde Inicio
+function abrirInstruccionesRL() {
+  const dlg = $('dlg');
+  dlg.innerHTML = '<div style="padding:18px 22px 20px;max-height:86vh;overflow:auto"><div style="display:flex;justify-content:flex-end"><button class="btn" id="rl-cerrar">Cerrar</button></div><div class="mail" id="retail"></div></div>';
+  dlg.style.maxWidth = 'min(820px,96vw)';
+  openRetail();
+  $('rl-cerrar').onclick = () => dlg.close();
+  dlg.addEventListener('close', () => { dlg.style.maxWidth = ''; }, { once: true });
+  if (!dlg.open) dlg.showModal();
+}
 function openRetail() {
   const el = $('retail'); if (el.dataset.ok) return; el.dataset.ok = '1';
   const href = 'javascript:' + encodeURIComponent(RLOC_SRC.replace(/\n\s*/g, '\n'));
@@ -6169,9 +6203,11 @@ setInterval(() => { const k = ymdOf(new Date()); if (railState.lastDay !== k) { 
   ctrlLoad().catch(() => {});
   renderNav(); renderDock(); updateNet();
   const fr = $('fs-retry'); if (fr) fr.onclick = retryFs;
+  const brl = $('btn-rl'); if (brl) brl.onclick = abrirInstruccionesRL;
   await loadTemplates();
   const h = location.hash.slice(1);
   go(toolById(h) ? h : 'home', { user:false });
+  if (h === 'retail') abrirInstruccionesRL();
   railState.lastDay = ymdOf(new Date());
   renderRailCal();
   loadRailData(false);

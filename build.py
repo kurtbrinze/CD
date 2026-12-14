@@ -15,6 +15,7 @@ tools = {t: (SRC / 'tools' / f'{t}.html').read_text(encoding='utf-8') for t in T
 payload = json.dumps(tools, ensure_ascii=False).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
 shell = (SRC / 'shell.html').read_text(encoding='utf-8')
 rloc = json.dumps((SRC / 'rloc.js').read_text(encoding='utf-8'), ensure_ascii=False).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
+shell = shell.replace('/*__REPORTES__*/', (SRC / 'reportes.js').read_text(encoding='utf-8'), 1)
 shell = shell.replace("/*__RLOC__*/''", rloc, 1).replace('/*__TOOLS__*/', payload, 1).replace('/*__VERSION__*/', version, 1)
 
 if DIST.exists(): shutil.rmtree(DIST)
