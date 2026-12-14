@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.93';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.94';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -231,7 +231,7 @@ button{font:inherit;cursor:pointer}
 @media (max-width:760px){ .crow{grid-template-columns:56px 1fr auto} .mail{padding:16px 12px 40px} .dock{grid-template-columns:repeat(2,1fr)} }
 
 /* ── Sugerido de envío ──────────────────────── */
-#v-sugerido .scroll,#v-control .scroll{flex:1;min-height:0;overflow:auto}
+#v-sugerido .scroll,#v-control .scroll,#v-reportes .scroll{flex:1;min-height:0;overflow:auto}
 .stb{min-width:42px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:3px 7px;font-size:12px;font-weight:700}
 .stb.si{background:#e8f6ee;border-color:#9fd8b4;color:#166534}
 .stb.pend{background:#fff4e0;border-color:#f3c98b;color:#8a4b00}
@@ -649,7 +649,7 @@ button{font:inherit;cursor:pointer}
 @media (max-width:760px){ .crow{grid-template-columns:56px 1fr auto} .mail{padding:16px 12px 40px} .dock{grid-template-columns:repeat(2,1fr)} }
 
 /* ── Sugerido de envío ──────────────────────── */
-#v-sugerido .scroll,#v-control .scroll{flex:1;min-height:0;overflow:auto}
+#v-sugerido .scroll,#v-control .scroll,#v-reportes .scroll{flex:1;min-height:0;overflow:auto}
 .stb{min-width:42px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:3px 7px;font-size:12px;font-weight:700}
 .stb.si{background:#e8f6ee;border-color:#9fd8b4;color:#166534}
 .stb.pend{background:#fff4e0;border-color:#f3c98b;color:#8a4b00}
@@ -1051,7 +1051,7 @@ button{font:inherit;cursor:pointer}
 @media (max-width:760px){ .crow{grid-template-columns:56px 1fr auto} .mail{padding:16px 12px 40px} .dock{grid-template-columns:repeat(2,1fr)} }
 
 /* ── Sugerido de envío ──────────────────────── */
-#v-sugerido .scroll,#v-control .scroll{flex:1;min-height:0;overflow:auto}
+#v-sugerido .scroll,#v-control .scroll,#v-reportes .scroll{flex:1;min-height:0;overflow:auto}
 .stb{min-width:42px;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:3px 7px;font-size:12px;font-weight:700}
 .stb.si{background:#e8f6ee;border-color:#9fd8b4;color:#166534}
 .stb.pend{background:#fff4e0;border-color:#f3c98b;color:#8a4b00}
@@ -1383,7 +1383,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.93</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.94</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
