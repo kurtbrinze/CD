@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.94';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.95';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -245,7 +245,7 @@ dialog:has(.rf){max-width:min(980px,96vw)}.rf .rf-cab{display:flex;justify-conte
 .ctab td{white-space:nowrap}
 .ctab th,.ctab td{padding:5px 6px}
 .ctab th{white-space:normal;line-height:1.15}
-.ctab .stb{min-width:34px;padding:3px 5px}
+.ctab .stb{min-width:34px;width:34px;padding:3px 0;text-align:center;overflow:hidden;white-space:nowrap}
 .ctab .ct-in{padding:3px 4px}
 #v-control .envtab{max-height:calc(100vh - 215px)}
 .podl{display:flex;flex-direction:column;gap:8px}
@@ -663,7 +663,7 @@ dialog:has(.rf){max-width:min(980px,96vw)}.rf .rf-cab{display:flex;justify-conte
 .ctab td{white-space:nowrap}
 .ctab th,.ctab td{padding:5px 6px}
 .ctab th{white-space:normal;line-height:1.15}
-.ctab .stb{min-width:34px;padding:3px 5px}
+.ctab .stb{min-width:34px;width:34px;padding:3px 0;text-align:center;overflow:hidden;white-space:nowrap}
 .ctab .ct-in{padding:3px 4px}
 #v-control .envtab{max-height:calc(100vh - 215px)}
 .podl{display:flex;flex-direction:column;gap:8px}
@@ -1065,7 +1065,7 @@ dialog:has(.rf){max-width:min(980px,96vw)}.rf .rf-cab{display:flex;justify-conte
 .ctab td{white-space:nowrap}
 .ctab th,.ctab td{padding:5px 6px}
 .ctab th{white-space:normal;line-height:1.15}
-.ctab .stb{min-width:34px;padding:3px 5px}
+.ctab .stb{min-width:34px;width:34px;padding:3px 0;text-align:center;overflow:hidden;white-space:nowrap}
 .ctab .ct-in{padding:3px 4px}
 #v-control .envtab{max-height:calc(100vh - 215px)}
 .podl{display:flex;flex-direction:column;gap:8px}
@@ -1383,7 +1383,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.94</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.95</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -4396,7 +4396,7 @@ function ctrlMsgRes(res) {
 function stBtn(r, k) {
   const v = r[k] || '';
   const cls = v === 'Si' ? 'si' : v === 'Pend' ? 'pend' : v ? 'otro' : '';
-  return '<button class="stb ' + cls + '" data-st="' + k + '" data-oc="' + esc(r.oc) + '" title="' + CTRL_HDR[k] + ': tocá para cambiar">' + (v === 'Si' ? '✓' : v === 'Pend' ? 'Pend' : esc(v) || '·') + '</button>';
+  return '<button class="stb ' + cls + '" data-st="' + k + '" data-oc="' + esc(r.oc) + '" title="' + CTRL_HDR[k] + ': tocá para cambiar">' + (v === 'Si' ? '✓' : v === 'Pend' ? 'P' : esc(v) || '·') + '</button>';
 }
 function ctrlRevBtn(r) {
   return '<button class="stb ' + (r.rev === '✔' ? 'si' : r.rev === 'A' ? 'anul' : r.rev ? 'pend' : '') + '" data-rev="' + esc(r.oc) + '" title="' + (r.rev === 'A' ? 'Se anulará: no cuenta en Ingreso Pedidos, Sugerido, QR, Garita ni Correo. Tocá para volver a Pendiente.' : 'Tocá para cambiar: P → ✔ → A (se anulará)') + '">' + esc(r.rev || '·') + '</button>';
