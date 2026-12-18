@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.95';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.96';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1383,7 +1383,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.95</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.96</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1952,6 +1952,7 @@ async function ocCarpeta(pedir) {
   } catch (e) { return { h: null, sin: false }; }
 }
 async function ocCentroLista(pedir) {
+  await ctrlLoad().catch(() => null);
   const r = await ocCarpeta(pedir); ocCentro.h = r.h; ocCentro.sin = r.sin; ocCentro.lista = [];
   if (!r.h) return ocCentro.lista;
   try {
@@ -1959,7 +1960,8 @@ async function ocCentroLista(pedir) {
       if (fh.kind !== 'file') continue;
       const m = n.match(/^(?:([XA])\s+)?(\d{8,})\s+([A-Za-zÁÉÍÓÚáéíóú]{3})\w*\s+(\d{1,2})(?:_(\d))?\s*\.pdf$/i);
       if (!m) continue;
-      const fecha = ocFechaDe(OC_DIAS[m[3].toLowerCase()], +m[4]);
+      const rc = ctrlRow(m[2]);
+      const fecha = (rc && rc.fecha) || ocFechaDe(OC_DIAS[m[3].toLowerCase()], +m[4]);
       ocCentro.lista.push({ nombre: n, fh, po: m[2], suf: m[5] || '', fecha, cargada: (m[1] || '').toUpperCase() === 'X', anular: (m[1] || '').toUpperCase() === 'A' || ocAnulada(m[2]) });
     }
   } catch (e) {}
@@ -4406,6 +4408,29 @@ function ctrlFilaCls(r) {
   return (r.fecha === hoy ? 'hoy' : r.fecha > hoy ? 'fut' : '') + (sinCita && r.rev !== 'A' && !r.refactura ? ' sincita' : '') + (r.rev === 'A' ? ' anulada' : '') + (r.refactura ? ' refact' : '');
 }
 /* Cambia en su lugar los botones y el color de la fila de una OC. false si la fila no está en pantalla. */
+/* Extensión del Cancel Date: Walmart a veces mueve la fecha de una OC (p. ej. una OC Manual que no se puede entregar).
+   La fecha de la tabla de OC manda en toda la app (Ingreso, Envíos, Correo, Garita, Reportes); se guarda la original. */
+function fdMes(ymd) { if (!ymd) return ''; const [y, m, d] = ymd.split('-'); return d + '/' + ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][+m - 1] + '/' + y; }
+async function ctrlCambiarFecha(inp) {
+  const r = ctrlRow(inp.dataset.oc); if (!r) return;
+  const nueva = inp.value, antes = r.fecha || '';
+  if (!nueva) { inp.value = antes; return toast('La OC necesita una fecha de entrega.'); }
+  if (nueva === antes) return;
+  if (!confirm('¿Cambiar el Cancel Date de la OC ' + r.oc + '?\n\nDe ' + (fdMes(antes) || 'sin fecha') + ' a ' + fdMes(nueva) + '.\n\nLa nueva fecha manda en toda la app (Ingreso, Envíos, Correo, Garita y Reportes).')) { inp.value = antes; return; }
+  const orig = r.fechaOrig || antes;
+  const cambios = { fecha: nueva, day: DIAS_ES[ymdDate(nueva).getDay()], fechaOrig: orig && orig !== nueva ? orig : '' };
+  await ctrlMarcar(r.oc, cambios, { enSitio: true });
+  // Sin redibujar la tabla (no salta): sólo el día y la marca «ext.» de esta fila.
+  const tr = inp.closest('tr');
+  if (tr) {
+    const dc = tr.querySelector('[data-dia]'); if (dc) dc.textContent = cambios.day;
+    let ex = tr.querySelector('[data-ext]');
+    if (cambios.fechaOrig) { if (!ex) { ex = document.createElement('span'); ex.className = 'mut'; ex.dataset.ext = ''; inp.after(' ', ex); } ex.textContent = 'ext.'; ex.title = 'Original ' + fdMes(cambios.fechaOrig); inp.title = 'Cancel date extendido · original ' + fdMes(cambios.fechaOrig); }
+    else if (ex) ex.remove();
+  }
+  ocCentro.lista = []; loadRailData && loadRailData(false);
+  toast('Cancel Date de la OC ' + r.oc + ': ' + fdMes(nueva), 2600);
+}
 function ctrlFilaEnSitio(r) {
   const box = $('control'); if (!box) return false;
   const rb = box.querySelector('[data-rev="' + CSS.escape(r.oc) + '"]'); const tr = rb && rb.closest('tr'); if (!tr) return false;
@@ -4466,7 +4491,7 @@ function renderControl0(box) {
         const sinCita = r.fecha >= hoy && !/\d/.test(r.cita || '');
         return '<tr class="' + ctrlFilaCls(r) + '"><td>' + esc(r.prov) + '</td>' +
           '<td><button class="cpy" data-cpy="' + esc(r.vendor) + '" title="Copiar Vendor Number">' + esc(r.vendor) + '</button></td>' +
-          '<td><button class="cpy b" data-cpy="' + esc(r.oc) + '" title="Copiar OC">' + esc(r.oc) + '</button>' + (r.origen === 'app' ? ' <span class="mut">nueva</span>' : '') + '</td><td>' + esc(r.day || '') + '</td><td>' + esc(r.fecha ? r.fecha.split('-').reverse().join('/') : '') + '</td>' +
+          '<td><button class="cpy b" data-cpy="' + esc(r.oc) + '" title="Copiar OC">' + esc(r.oc) + '</button>' + (r.origen === 'app' ? ' <span class="mut">nueva</span>' : '') + '</td><td data-dia>' + esc(r.day || '') + '</td><td><input class="ct-in" type="date" data-f="fecha" data-oc="' + esc(r.oc) + '" value="' + esc(r.fecha || '') + '" title="' + (r.fechaOrig ? 'Cancel date extendido · original ' + esc(fdMes(r.fechaOrig)) : 'Cancel date: cámbialo si Walmart extendió la fecha') + '" style="width:128px">' + (r.fechaOrig ? ' <span class="mut" data-ext title="Original ' + esc(fdMes(r.fechaOrig)) + '">ext.</span>' : '') + '</td>' +
           '<td class="n">' + (uni != null ? nf(uni) : '') + '</td>' +
           '<td><input class="ct-in" data-f="cita" data-oc="' + esc(r.oc) + '" value="' + esc(r.cita || '') + '" inputmode="numeric" placeholder="Cita" style="width:86px"></td>' +
           '<td>' + ctrlRevBtn(r) + '</td>' +
@@ -4526,7 +4551,10 @@ function renderControl0(box) {
   box.querySelectorAll('[data-st]').forEach(ctrlBindSt);
   box.querySelectorAll('[data-rev]').forEach(ctrlBindRev);
 
-  box.querySelectorAll('.ct-in').forEach(inp => inp.onchange = async () => { await ctrlMarcar(inp.dataset.oc, { [inp.dataset.f]: inp.value.trim() }, { enSitio: true }); toast('Guardado.'); });
+  box.querySelectorAll('.ct-in').forEach(inp => inp.onchange = async () => {
+    if (inp.dataset.f === 'fecha') return ctrlCambiarFecha(inp);
+    await ctrlMarcar(inp.dataset.oc, { [inp.dataset.f]: inp.value.trim() }, { enSitio: true }); toast('Guardado.');
+  });
   $('ct-hist').onclick = () => importarHistorial();
   $('ct-bk').onclick = async () => {
     const data = { app: 'envios-cd', v: 1, fecha: new Date().toISOString(), ctrlOC: ctrl.data, envHist: await histAll() };
