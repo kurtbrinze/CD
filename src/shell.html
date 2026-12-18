@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.96';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.97';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1383,7 +1383,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.96</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.97</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -4410,6 +4410,12 @@ function ctrlFilaCls(r) {
 /* Cambia en su lugar los botones y el color de la fila de una OC. false si la fila no está en pantalla. */
 /* Extensión del Cancel Date: Walmart a veces mueve la fecha de una OC (p. ej. una OC Manual que no se puede entregar).
    La fecha de la tabla de OC manda en toda la app (Ingreso, Envíos, Correo, Garita, Reportes); se guarda la original. */
+/* La lee el lector de PDF de OC (tools/ingreso.html · extractHeaderInfo): devuelve la fecha del Control de OC. */
+window.cdCancelOverride = function (po) {
+  const r = ctrlRow(po); if (!r || !r.fecha) return null;
+  const [y, m, d] = r.fecha.split('-').map(Number); return y && m && d ? { y, m, d } : null;
+};
+ctrlLoad().catch(() => {});
 function fdMes(ymd) { if (!ymd) return ''; const [y, m, d] = ymd.split('-'); return d + '/' + ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][+m - 1] + '/' + y; }
 async function ctrlCambiarFecha(inp) {
   const r = ctrlRow(inp.dataset.oc); if (!r) return;
