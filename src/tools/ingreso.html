@@ -1355,6 +1355,13 @@ function extractHeaderInfo(lines) {
       continue;
     }
   }
+  /* Cancel Date extendido: si la OC tiene otra fecha en el Control de OC de la app, esa manda
+     (cálculos, Hoja para Fragua, nombres de archivo). La del PDF queda en cancelDateOrig. */
+  try {
+    const f = window.parent && window.parent !== window ? window.parent.cdCancelOverride : null;
+    const o = f && info.poNumber ? f(String(info.poNumber).trim()) : null;
+    if (o && (!info.cancelDate || o.y !== info.cancelDate.y || o.m !== info.cancelDate.m || o.d !== info.cancelDate.d)) { info.cancelDateOrig = info.cancelDate; info.cancelDate = o; }
+  } catch (e) {}
   return info;
 }
 
