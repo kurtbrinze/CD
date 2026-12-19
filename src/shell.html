@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.97';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.98';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -431,6 +431,7 @@ dialog::backdrop{background:rgba(13,33,64,.45)}
 .rpt-gh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.rpt-gh h2{margin:0}
 .rpt-sh{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
 .rpt-dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}.rpt-dos .mcard{margin-bottom:16px}
+.ocnav{border:0;background:transparent;color:inherit;font:700 15px/1 inherit;padding:0 4px;cursor:pointer}.ocnav:disabled{opacity:.3;cursor:default}
 </style>
 <style id="rz-tema-oscuro" data-rz-tema="oscuro" media="screen">/* Tema Rinze · oscuro (copia de los estilos con los colores del tema; sólo pantalla) */
 @media screen{
@@ -1383,7 +1384,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.97</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.98</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1773,6 +1774,7 @@ async function renderBar(id) {
   box.onchange = e => { const f = e.target.closest('[data-ocfecha]'); if (f && f.value) { ocCentro.fecha = f.value; ocCentro.manual = true; renderBar('ingreso'); } };
   box.onclick = async e => {
     if (e.target.closest('[data-ocfecha]')) return;
+    const nv = e.target.closest('[data-ocnav]'); if (nv) { if (nv.dataset.ocnav) { ocCentro.fecha = nv.dataset.ocnav; ocCentro.manual = true; renderBar('ingreso'); } return; }
     const oc = e.target.closest('[data-occ]'); if (oc) { await cargarOcCentro(oc.dataset.occ); return; }
     if (e.target.closest('[data-ocacceso]')) { await ocCentroLista(true); renderBar('ingreso'); return; }
     const u = e.target.closest('[data-use]'); const l = e.target.closest('[data-link]');
@@ -1951,10 +1953,20 @@ async function ocCarpeta(pedir) {
     return { h: p === 'granted' ? rec.handle : null, sin: false };
   } catch (e) { return { h: null, sin: false }; }
 }
+/* OC ya ingresadas: además de la X en el nombre del PDF (a veces OneDrive no deja renombrar),
+   se recuerdan aquí al leer su PDF en Ingreso. Así la entrega no se queda trabada en una OC ya hecha. */
+const OC_ING_KEY = 'cd.ocIngresadas';
+function ocIngresadas() { try { return new Set(JSON.parse(localStorage.getItem(OC_ING_KEY) || '[]')); } catch (e) { return new Set(); } }
+function marcarIngresada(po) {
+  po = String(po || '').trim(); if (!po) return;
+  const s = ocIngresadas(); if (s.has(po)) return; s.add(po);
+  try { localStorage.setItem(OC_ING_KEY, JSON.stringify([...s].slice(-400))); } catch (e) {}
+}
 async function ocCentroLista(pedir) {
   await ctrlLoad().catch(() => null);
   const r = await ocCarpeta(pedir); ocCentro.h = r.h; ocCentro.sin = r.sin; ocCentro.lista = [];
   if (!r.h) return ocCentro.lista;
+  const ing = ocIngresadas();
   try {
     for await (const [n, fh] of r.h.entries()) {
       if (fh.kind !== 'file') continue;
@@ -1962,9 +1974,14 @@ async function ocCentroLista(pedir) {
       if (!m) continue;
       const rc = ctrlRow(m[2]);
       const fecha = (rc && rc.fecha) || ocFechaDe(OC_DIAS[m[3].toLowerCase()], +m[4]);
-      ocCentro.lista.push({ nombre: n, fh, po: m[2], suf: m[5] || '', fecha, cargada: (m[1] || '').toUpperCase() === 'X', anular: (m[1] || '').toUpperCase() === 'A' || ocAnulada(m[2]) });
+      const conX = (m[1] || '').toUpperCase() === 'X';
+      ocCentro.lista.push({ nombre: n, fh, po: m[2], suf: m[5] || '', fecha, conX, cargada: conX || ing.has(m[2]), anular: (m[1] || '').toUpperCase() === 'A' || ocAnulada(m[2]) });
     }
   } catch (e) {}
+  /* Las ingresadas que se quedaron sin X: se intenta ponérsela de nuevo, sin molestar si no se puede. */
+  for (const o of ocCentro.lista.filter(x => x.cargada && !x.conX && !x.anular)) {
+    try { if (typeof o.fh.move === 'function') { await o.fh.move('X ' + o.nombre); o.nombre = 'X ' + o.nombre; o.conX = true; } } catch (e) {}
+  }
   return ocCentro.lista;
 }
 async function ocCentroHTML() {
@@ -1978,7 +1995,10 @@ async function ocCentroHTML() {
   }
   const lista = ocCentro.lista.filter(o => o.fecha === ocCentro.fecha).sort((a, b) => a.suf.localeCompare(b.suf) || a.po.localeCompare(b.po));
   /* Fila 1: los botones de carga + la fecha; fila 2 (después del corte): las OC a ingresar. */
-  let h = '<span class="chip" style="cursor:default;gap:6px">OC Futuras · entrega <input type="date" data-ocfecha value="' + ocCentro.fecha + '" style="font:inherit;font-size:12px;border:0;background:transparent;color:inherit;padding:0"></span><span class="row-brk" aria-hidden="true"></span>';
+  /* ‹ › saltan a la entrega anterior / siguiente que tenga OC en la carpeta. */
+  const fechasOC = [...new Set(ocCentro.lista.filter(o => !o.anular && o.fecha).map(o => o.fecha))].sort();
+  const antF = fechasOC.filter(f => f < ocCentro.fecha).pop() || '', sigF = fechasOC.find(f => f > ocCentro.fecha) || '';
+  let h = '<span class="chip" style="cursor:default;gap:6px"><button type="button" class="ocnav" data-ocnav="' + antF + '"' + (antF ? '' : ' disabled') + ' title="Entrega anterior con OC" aria-label="Entrega anterior">‹</button>OC Futuras · entrega <input type="date" data-ocfecha value="' + ocCentro.fecha + '" style="font:inherit;font-size:12px;border:0;background:transparent;color:inherit;padding:0"><button type="button" class="ocnav" data-ocnav="' + sigF + '"' + (sigF ? '' : ' disabled') + ' title="Siguiente entrega con OC" aria-label="Siguiente entrega">›</button></span><span class="row-brk" aria-hidden="true"></span>';
   if (!ocCentro.h) h += '<button class="chip stale" data-ocacceso><span class="dot"></span>Dar acceso a ' + esc(rec.name) + '</button>';
   else if (!lista.length) h += '<span class="chip" style="cursor:default;background:none;border-color:transparent;color:var(--muted);font-weight:400">Sin OC en la carpeta para esa fecha</span>';
   lista.forEach(o => {
@@ -1996,6 +2016,7 @@ async function cargarOcCentro(nombre) {
     const f0 = await o.fh.getFile();
     const f = new File([await f0.arrayBuffer()], f0.name, { type: f0.type || 'application/pdf', lastModified: f0.lastModified });
     await injectFile('ingreso', 'file-pdf', f);
+    marcarIngresada(o.po);
     await new Promise(r => setTimeout(r, 1500));
     /* La X en el nombre, como se hacía a mano. */
     if (!o.cargada) {
@@ -2097,6 +2118,7 @@ async function ingresoPdfLoaded(file) {
     barMsg('ingreso', 'La OC ' + esc(String(info.poNumber)) + ' está marcada para anular (Rev «A» en Control de OC): no se carga. Si ya no se anula, cambiale la Rev.', 'warn');
     return;
   }
+  if (info && info.poNumber) marcarIngresada(info.poNumber);
   if (sup && info.poNumber && VENDOR_SUFFIX[sup]) { try { const cd = info.cancelDate; await ctrlUpsertApp({ vendor: sup, oc: String(info.poNumber).trim(), fecha: cd ? cd.y + '-' + String(cd.m).padStart(2, '0') + '-' + String(cd.d).padStart(2, '0') : '' }); } catch (e) {} }
   if (!sup) { barMsg('ingreso', 'No pude leer el Supplier Number del PDF. Elegí la plantilla a mano.', 'warn'); return; }
   const po = info.poNumber ? ' (PO ' + info.poNumber + ')' : '';
