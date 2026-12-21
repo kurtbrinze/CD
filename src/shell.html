@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.100';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.101';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -247,6 +247,7 @@ dialog:has(.rf){max-width:min(980px,96vw)}.rf .rf-cab{display:flex;justify-conte
 .ctab th{white-space:normal;line-height:1.15}
 .ctab .stb{min-width:34px;width:34px;padding:3px 0;text-align:center;overflow:hidden;white-space:nowrap}
 .ctab .ct-in{padding:3px 4px}
+.ctab th.ct-uni,.ctab td.ct-uni{width:58px;min-width:58px;max-width:58px;font-variant-numeric:tabular-nums}
 #v-control .envtab{max-height:calc(100vh - 215px)}
 .podl{display:flex;flex-direction:column;gap:8px}
 .podr{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:9px;padding:8px 12px}
@@ -1384,7 +1385,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.100</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.101</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -4513,8 +4514,8 @@ function renderControl0(box) {
       '<select id="ct-prov" style="font:inherit;padding:6px 8px;border:1.5px solid var(--line);border-radius:7px"><option value="">Todos</option>' + provs.map(p => '<option' + (p === ctrl.prov ? ' selected' : '') + '>' + esc(p) + '</option>').join('') + '</select>' +
       '<input id="ct-q" placeholder="Buscar OC o cita" value="' + esc(ctrl.q) + '" style="font:inherit;padding:6px 10px;border:1.5px solid var(--line);border-radius:7px;width:190px">' +
       '<span class="hint" style="margin:0">' + rows.length + ' OC</span></div>' +
-      '<div class="envtab ctab"><table><thead><tr><th>Proveedor</th><th>Vendor Number</th><th>OC</th><th>Día</th><th>Entrega</th><th class="n">Unidades</th><th>Cita</th><th>Rev</th><th>Hora</th>' +
-      CTRL_ST.map(k => '<th>' + CTRL_HDR[k] + '</th>').join('') + '<th>Camión</th><th>Cierre en la app</th></tr></thead><tbody>' +
+      '<div class="envtab ctab"><table><thead><tr><th>Proveedor</th><th>Vendor Number</th><th>OC</th><th>Día</th><th>Entrega</th><th class="n ct-uni">Unidades</th><th>Cita</th><th>Rev</th><th>Hora</th>' +
+      CTRL_ST.map(k => '<th>' + CTRL_HDR[k] + '</th>').join('') + '<th>Camión</th><th title="Cuándo se cerró el envío en la app">Cierre</th></tr></thead><tbody>' +
       rows.map(r => {
         const h = hist[r.oc];
         const uni = r.uni != null ? r.uni : (d.items[r.oc] ? Object.values(d.items[r.oc]).reduce((a, b) => a + b, 0) : null);
@@ -4522,13 +4523,13 @@ function renderControl0(box) {
         return '<tr class="' + ctrlFilaCls(r) + '"><td>' + esc(r.prov) + '</td>' +
           '<td><button class="cpy" data-cpy="' + esc(r.vendor) + '" title="Copiar Vendor Number">' + esc(r.vendor) + '</button></td>' +
           '<td><button class="cpy b" data-cpy="' + esc(r.oc) + '" title="Copiar OC">' + esc(r.oc) + '</button>' + (r.origen === 'app' ? ' <span class="mut">nueva</span>' : '') + '</td><td data-dia>' + esc(r.day || '') + '</td><td><input class="ct-in" type="date" data-f="fecha" data-oc="' + esc(r.oc) + '" value="' + esc(r.fecha || '') + '" title="' + (r.fechaOrig ? 'Cancel date extendido · original ' + esc(fdMes(r.fechaOrig)) : 'Cancel date: cámbialo si Walmart extendió la fecha') + '" style="width:128px">' + (r.fechaOrig ? ' <span class="mut" data-ext title="Original ' + esc(fdMes(r.fechaOrig)) + '">ext.</span>' : '') + '</td>' +
-          '<td class="n">' + (uni != null ? nf(uni) : '') + '</td>' +
+          '<td class="n ct-uni">' + (uni != null ? nf(uni) : '') + '</td>' +
           '<td><input class="ct-in" data-f="cita" data-oc="' + esc(r.oc) + '" value="' + esc(r.cita || '') + '" inputmode="numeric" placeholder="Cita" style="width:86px"></td>' +
           '<td>' + ctrlRevBtn(r) + '</td>' +
           '<td><input class="ct-in" type="time" data-f="hora" data-oc="' + esc(r.oc) + '" value="' + esc(r.hora || '') + '" style="width:104px"></td>' +
           CTRL_ST.map(k => '<td>' + stBtn(r, k) + '</td>').join('') +
           '<td><input class="ct-in" data-f="camion" data-oc="' + esc(r.oc) + '" value="' + esc(r.camion || '') + '" style="width:80px"></td>' +
-          '<td>' + (h ? '<span class="mut">' + esc(new Date(h.ts).toLocaleDateString('es-GT', { day: 'numeric', month: 'short' })) + (h.origen === 'import' ? ' · importado' : '') + '</span>' : '') + '</td></tr>';
+          '<td>' + (h ? '<span class="mut" title="Cerrado en la app' + (h.origen === 'import' ? ' · importado del Excel' : '') + '">' + esc(new Date(h.ts).toLocaleDateString('es-GT', { day: 'numeric', month: 'short' })) + (h.origen === 'import' ? ' ·i' : '') + '</span>' : '') + '</td></tr>';
       }).join('') + '</tbody></table></div></div>';
   }
   // Historial de envíos
