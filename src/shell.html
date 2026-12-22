@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.101';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.102';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1385,7 +1385,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.101</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.102</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1454,7 +1454,8 @@ if (HAS_DIR) KINDS.formulario = { label:'Carpeta Formulario Entrega Panisa', hel
 if (HAS_DIR) KINDS.fbd = { label:'Carpeta FBD (PANISA\\FBD)', help:'El FBD de Walmart lleno se guarda en su año y mes: 2026\\12 Diciembre\\FBD_<cita>_<día>.xlsx', dir:true, write:true, tool:'sugerido', staleDays:null };
 if (HAS_DIR) KINDS.pod = { label:'Carpeta POD (CD\\POD)', help:'Los PDF "POD <OC> <DD> <MM> PANISA.pdf" por año y mes: Control de OC arma el correo de POD', dir:true, write:true, tool:'control', staleDays:null };
 if (HAS_DIR) KINDS.carpeta = { label:'Carpeta de archivos generados', help:'Donde guardás los PDF de QR y el Excel del Generador QR Entrega', dir:true, tool:'correo', staleDays:null };
-const KIND_ORDER = ['cdpanisa','inventario','generador','controloc'].concat(HAS_DIR ? ['ocfuturas','carpeta','calculos','listado','formulario','fbd','pod','pdfs','garita'] : []);
+if (HAS_DIR) KINDS.respaldo = { label:'Carpeta de respaldos del historial', help:'Donde «Guardar respaldo» (Control de OC › Historial de lo enviado) deja el archivo .json', dir:true, write:true, tool:'control', staleDays:null };
+const KIND_ORDER = ['cdpanisa','inventario','generador','controloc'].concat(HAS_DIR ? ['ocfuturas','carpeta','calculos','listado','formulario','fbd','pod','pdfs','garita','respaldo'] : []);
 
 // ═════════════ Utilidades ═════════════
 const $ = id => document.getElementById(id);
@@ -4537,7 +4538,8 @@ function renderControl0(box) {
   const calc = templates.find(t => t.kind === 'calculos');
   html += '<div class="mcard"><h2>Historial de lo enviado</h2><p class="sub">' + nh + ' OC con lo enviado por tienda y clave (de «Cerrar envío» y de los Excel de cálculo importados). Walmart Análisis lo usa para el Fill Rate CEDI.</p>' +
     '<div class="send-row"><button class="btn" id="ct-hist"' + (calc ? '' : ' disabled title="Vinculá la carpeta de cálculos en Inicio"') + '>Importar de la carpeta de cálculos' + (calc ? ' («' + esc(calc.name) + '»)' : '') + '</button>' +
-    '<button class="btn" id="ct-bk">Descargar respaldo</button><button class="btn" id="ct-rs">Restaurar respaldo…</button></div><div id="ct-hmsg"></div></div>';
+    '<button class="btn" id="ct-bk">' + (HAS_DIR ? 'Guardar respaldo' : 'Descargar respaldo') + '</button>' + (HAS_DIR ? '<button class="btn" id="ct-bkdir">Carpeta del respaldo…</button>' : '') + '<button class="btn" id="ct-rs">Restaurar respaldo…</button></div>' +
+    (HAS_DIR ? '<p class="sub" id="ct-bkinfo" style="margin:10px 0 0"></p>' : '') + '<div id="ct-hmsg"></div></div>';
   box.innerHTML = html;
   const msg = (t, cls) => { $('ct-msg').innerHTML = t ? '<div class="' + (cls || 'okbox') + '" style="margin:0 0 14px"><span>' + t + '</span></div>' : ''; };
   $('ct-imp').onclick = async () => {
@@ -4587,10 +4589,41 @@ function renderControl0(box) {
     await ctrlMarcar(inp.dataset.oc, { [inp.dataset.f]: inp.value.trim() }, { enSitio: true }); toast('Guardado.');
   });
   $('ct-hist').onclick = () => importarHistorial();
+  // Respaldo: a la carpeta elegida (se recuerda); sin acceso a carpetas, descarga normal.
+  const dirBk = () => templates.find(t => t.kind === 'respaldo');
+  const infoBk = extra => { const p = $('ct-bkinfo'); if (!p) return; const d = dirBk(); p.textContent = extra || (d ? 'El respaldo se guarda en la carpeta «' + d.name + '».' : 'Todavía no hay carpeta para el respaldo: te la pide la primera vez que lo guardes.'); };
+  infoBk();
+  if ($('ct-bkdir')) $('ct-bkdir').onclick = async () => { await linkTemplate('respaldo'); infoBk(); };
   $('ct-bk').onclick = async () => {
-    const data = { app: 'envios-cd', v: 1, fecha: new Date().toISOString(), ctrlOC: ctrl.data, envHist: await histAll() };
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
-    a.download = 'Respaldo Envios CD ' + todayYMD() + '.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    const boton = $('ct-bk'); if (boton.disabled) return;
+    boton.disabled = true;
+    try {
+      let dir = null;
+      if (HAS_DIR) {
+        if (!dirBk()) await linkTemplate('respaldo');
+        dir = dirBk(); if (!dir) return; // canceló: no se guarda nada
+        let perm = await qPerm(dir.handle, 'readwrite');
+        if (perm !== 'granted') perm = await dir.handle.requestPermission({ mode: 'readwrite' });
+        if (perm !== 'granted') { toast('Sin permiso para escribir en «' + dir.name + '». No se guardó el respaldo.', 6000); return; }
+      }
+      const data = { app: 'envios-cd', v: 1, fecha: new Date().toISOString(), ctrlOC: ctrl.data, envHist: await histAll() };
+      const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
+      const n = new Date(), hhmm = String(n.getHours()).padStart(2, '0') + String(n.getMinutes()).padStart(2, '0');
+      const nombre = 'Respaldo Envios CD ' + todayYMD() + ' ' + hhmm + '.json';
+      if (dir) {
+        const fh = await dir.handle.getFileHandle(nombre, { create: true });
+        const w = await fh.createWritable(); await w.write(blob); await w.close();
+        if ((await fh.getFile()).size !== blob.size) throw new Error('el archivo quedó incompleto');
+        infoBk('✓ Guardado «' + nombre + '» en la carpeta «' + dir.name + '».');
+        toast('Respaldo guardado en «' + dir.name + '».');
+      } else {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      }
+    } catch (e) {
+      const falta = e && e.name === 'NotFoundError';
+      toast(falta ? 'No encuentro la carpeta del respaldo. Elígela de nuevo con «Carpeta del respaldo…».' : 'No se pudo guardar el respaldo: ' + (e.message || e), 7000);
+    } finally { boton.disabled = false; }
   };
   $('ct-rs').onclick = () => {
     const i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
