@@ -247,7 +247,7 @@ function rioTarjetaOC(o, solo) {
     h += rioTabla([['Item'], ['Clave'], ['Tiendas', 1], ['Pedido', 1], ['Prom. ' + (M.n || 4) + ' sem', 1], ['Var.', 1], ['Parrillas', 1], ['QQ', 1]],
       R.map(r => [it(r), '<b>' + esc(r.clave) + '</b>', ti(r), '<b>' + nf(r.ped) + '</b>', pr(r) == null ? '—' : nf(Math.round(pr(r))), rioVar(r.ped, pr(r))].concat(fin(r))), ['TOTAL', '', ts.size ? nf(ts.size) : '—', nf(P), PT == null ? '—' : nf(Math.round(PT)), rioVar(P, PT)].concat(finT));
     if (M.n) { const no = [...M.m.entries()].filter(([k, v]) => Math.round(v) > 0 && !R.some(r => r.item === k)).map(([k]) => (RPT.datos.items.get(String(k)) || {}).clave || k); if (no.length) h += '<p class="sub" style="margin:8px 0 0">Suele pedir y hoy no viene en esta OC: ' + esc(no.join(', ')) + '. Su promedio sí está en el total.</p>'; }
-    if (!solo) h += '<p class="sub" style="margin:8px 0 0">Ese día hay más de una OC de este proveedor: no se compara cada una contra el promedio.</p>';
+    if (!solo) h += '<p class="sub" style="margin:8px 0 0">Ese día hay más de una OC de este proveedor: la comparación contra el promedio está en el total del día.</p>';
   }
   return h + '</div>';
 }
@@ -257,10 +257,15 @@ function rioTarjetaDia(f, O) {
   const R = [...m.values()].sort((a, b) => b.ped - a.ped), todas = O.every(o => o.estado === 'cerrada'), id = 'rio-d' + f, P = rioSum(R, r => r.ped), E = rioSum(R, r => r.env), K = rioSum(R, r => r.ok);
   const q = r => rioQQ(r.clave, r.ped), p = r => rioParr(r.clave, r.ped), tit = 'Total del día · ' + rioDia(f), sub = O.length + ' OC' + (RIO.fmt ? ' · ' + RIO.fmt : '');
   if (!R.length) return '';
-  const cab = [['Clave']].concat(O.map(o => ['OC ' + String(o.oc).slice(-3) + (o.suf ? ' · P' + o.suf : ''), 1]), [['Pedido', 1]], todas ? [['Enviado', 1], ['Dif.', 1], ['Fill rate', 1]] : [], [['Parrillas', 1], ['QQ', 1]]);
+  // Por calcular: contra el promedio del día, sumando los proveedores que traen OC.
+  const M = new Map(); let ns = 0, conP = !todas;
+  if (!todas) [...new Set(O.map(o => o.suf))].forEach(sf => { const x = rioProm(f, sf); if (!x.n) conP = false; ns = Math.max(ns, x.n); x.m.forEach((v, k) => { const l = R0.find(y => y.item === k), c = l ? l.clave : (RPT.datos.items.get(String(k)) || {}).clave || String(k); M.set(c, (M.get(c) || 0) + v); }); });
+  if (conP) M.forEach((v, c) => { if (Math.round(v) > 0 && !R.some(y => y.clave === c)) R.push({ clave: c, ped: 0, env: 0, ok: 0, por: {} }); });
+  const pr = r => conP ? M.get(r.clave) || 0 : null, PT = conP ? [...M.values()].reduce((a, v) => a + v, 0) : null;
+  const cab = [['Clave']].concat(O.map(o => ['OC ' + String(o.oc).slice(-3) + (o.suf ? ' · P' + o.suf : ''), 1]), [['Pedido', 1]], todas ? [['Enviado', 1], ['Dif.', 1], ['Fill rate', 1]] : [['Prom. ' + (ns || 4) + ' sem', 1], ['Var.', 1]], [['Parrillas', 1], ['QQ', 1]]);
   return '<div class="mcard rio-t" id="' + id + '"><div class="rpt-gh"><div><h2>' + tit + '</h2><p class="sub" style="margin:2px 0 0">' + esc(sub) + ' sumadas por clave. Parrillas y QQ se redondean sobre la suma.</p></div>' + rioShare(id, tit, sub) + '</div>' +
-    rioTabla(cab, R.map(r => ['<b>' + esc(r.clave) + '</b>'].concat(O.map(o => r.por[o.oc] ? nf(r.por[o.oc]) : '–'), ['<b>' + nf(r.ped) + '</b>'], todas ? [nf(r.env), rioDif(r.env - r.ped), rioFR(r.ok, r.ped)] : [], [p(r) == null ? '—' : nf(p(r)), '<b>' + rioN1(q(r)) + '</b>'])),
-      ['TOTAL'].concat(O.map(o => nf(rioSum(R, r => r.por[o.oc]))), [nf(P)], todas ? [nf(E), rioDif(E - P), rioFR(K, P)] : [], [nf(rioSum(R, p)), rioN1(rioSum(R, q))])) + '</div>';
+    rioTabla(cab, R.map(r => ['<b>' + esc(r.clave) + '</b>'].concat(O.map(o => r.por[o.oc] ? nf(r.por[o.oc]) : '–'), ['<b>' + nf(r.ped) + '</b>'], todas ? [nf(r.env), rioDif(r.env - r.ped), rioFR(r.ok, r.ped)] : [pr(r) == null ? '—' : nf(Math.round(pr(r))), rioVar(r.ped, pr(r))], [p(r) == null ? '—' : nf(p(r)), '<b>' + rioN1(q(r)) + '</b>'])),
+      ['TOTAL'].concat(O.map(o => nf(rioSum(R, r => r.por[o.oc]))), [nf(P)], todas ? [nf(E), rioDif(E - P), rioFR(K, P)] : [PT == null ? '—' : nf(Math.round(PT)), rioVar(P, PT)], [nf(rioSum(R, p)), rioN1(rioSum(R, q))])) + '</div>';
 }
 function rioFechasHist() { const hoy = todayYMD(); return [...new Set([...rioLineas().values()].map(o => o.fecha).filter(f => f && f < hoy))].sort(); }
 function rioHTML() {
