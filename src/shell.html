@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.104';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.105';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -416,7 +416,7 @@ dialog::backdrop{background:rgba(13,33,64,.45)}
 .rio-tipo{margin-bottom:14px}.rio-s{height:36px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text);font:inherit;font-size:13.5px;padding:0 10px}
 .rio-n{width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .rio-h{font-size:16px;margin:20px 2px 10px}.rio-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(620px,100%),1fr));gap:14px;align-items:start}.rio-g .mcard{margin:0;min-width:0}.rio-t{margin-top:14px}
-.rio-tot td{border-top:2px solid var(--line)}.rio-hit{outline:2px solid var(--ok)}
+.rio-tot td{border-top:2px solid var(--line)}.rio-hit{outline:2px solid var(--ok)}dialog:has(#rio-det){width:fit-content;min-width:min(820px,96vw);max-width:min(1320px,96vw)}#rio-det{padding:18px 22px}#rio-det .rio-dt{margin:10px 0 14px}#rio-det .envtab{max-height:62vh;overflow:auto;margin:0}#rio-det tfoot td{position:sticky;bottom:0;background:#C6CDD7;color:#0F172A;border-bottom:0}#rio-det th,#rio-det td{white-space:nowrap}#rio-det thead th{position:sticky;top:0;z-index:1}#rio-det .dlg-row{margin:0}
 .rpt-fila{display:flex;flex-wrap:wrap;gap:14px}
 .rpt-campo{display:flex;flex-direction:column;gap:5px;position:relative}
 .rpt-campo>label{font-size:12px;color:var(--muted);font-weight:600}
@@ -1390,7 +1390,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.104</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.105</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
