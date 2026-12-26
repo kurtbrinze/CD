@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.105';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.106';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1390,7 +1390,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.105</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.106</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3576,6 +3576,15 @@ function sinSaltos(box, fn) {
     sc.scrollTop = y;
   });
 }
+/* Filtro por número de tienda (uno o varios, separados por coma o espacio). Si el número existe tal cual en la
+   OC sale sólo esa tienda; si no, las que empiezan con lo escrito, para ir viendo mientras se escribe. */
+function enTienda(x) {
+  const q = String(x.filterTienda || '').match(/\d+/g); if (!q) return () => true;
+  const hay = new Set(x.res.rows.map(z => String(z.r.A).trim()));
+  return z => { const t = String(z.r.A).trim(); return q.some(n => hay.has(n) ? t === n : t.startsWith(n)); };
+}
+const enFiltro = x => { const t = enTienda(x); return z => (!x.filterItem || z.r.E === x.filterItem) && t(z); };
+const hayTienda = x => /\d/.test(x.filterTienda || '');
 function renderEnvioResults() { const box = $('env-results'); if (!box) return; sinSaltos(box, renderEnvioResults0); clearTimeout(renderEnvioResults.t); renderEnvioResults.t = setTimeout(publicarEnvioHoy, 400); }
 function renderEnvioResults0() {
   applySameDay();
@@ -3600,7 +3609,7 @@ function renderEnvioResults0() {
       (okx.length > 1 ? '<button class="btn primary" data-fragua="all">' + (okx.length > 2 ? 'Todas las OC (' + okx.length + ') en un PDF' : 'Las dos OC en un PDF') + '</button>' : '') + '</div></div>';
     const nCer = env.results.filter(x => x.cierreFiles).length;
     if (nCer) html += '<div class="mcard sumbar frag"><div><h2>Generador QR Entrega</h2><p class="sub" style="margin:0">' + nCer + (nCer === 1 ? ' OC cerrada' : ' OC cerradas') + ' en esta sesión: paso su Formulario y su OC Listado directo al Generador QR (hasta 4).</p></div><div class="send-row"><button class="btn primary" id="btn-algen">Pasar al Generador QR</button></div></div>';
-    html += '<div id="recup-box"></div>';
+    html += '<div id="recup-box">' + (env.recupHtml || '') + '</div>'; // con lo último que mostró, para que no se vacíe y empuje la tabla
   }
   for (const [i, x] of env.results.entries()) {
     if (x.error) { html += '<div class="mcard"><h2>' + esc(x.f.name) + '</h2><div class="warnbox">' + esc(x.error) + '</div></div>'; continue; }
@@ -3609,13 +3618,13 @@ function renderEnvioResults0() {
     const dayLbl = c => /^d:/.test(c) ? chipDate(c.slice(2)) : ({ AA:'vie', AB:'sáb', S:'lun', T:'mar', U:'mié', V:'jue', W:'vie', X:'sáb' }[c] + ' ' + x.wbk.dayCols[c]);
     const cols = envColumns();
     const soloSet = new Set(soloCombos(x).map(o => o.z.r.row));
-    let rows = x.res.rows.filter(r => !(x.filterItem || '') || r.r.E === (x.filterItem || ''));
+    let rows = x.res.rows.filter(enFiltro(x));
     if (x.onlyDiff) rows = rows.filter(z => envOf(x, z) !== z.c.s);
     /* Solo las combinaciones donde el sugerido no es el 100 % de lo pedido en la OC. */
     if (x.onlyNoFull) rows = rows.filter(z => z.c.s !== z.F);
     const sorters = { tienda: (a, b) => a.r.row - b.r.row, sug: (a, b) => b.c.s - a.c.s, dif: (a, b) => Math.abs(envOf(x, b) - b.c.s) - Math.abs(envOf(x, a) - a.c.s) };
     rows = rows.slice().sort(sorters[(x.sort || 'tienda')] || sorters.tienda);
-    const scope = (x.filterItem || '') ? ' (solo ' + esc((x.filterItem || '')) + ')' : '';
+    const scope = x.filterItem || hayTienda(x) ? ' (solo ' + [x.filterItem ? esc(x.filterItem) : '', hayTienda(x) ? 'tienda ' + esc(x.filterTienda.match(/\d+/g).join(', ')) : ''].filter(Boolean).join(', ') + ')' : '';
     html += '<div class="mcard" data-card="' + i + '"><div class="sec-h" style="margin-bottom:8px"><h2>' + saveMark(x, i) + esc(x.f.name) + '</h2>' +
       '<span class="send-row">' + cierreMark(x) + '<button class="btn" data-avance="' + i + '" title="Guarda lo que llevas en Enviar sin cerrar la OC, para seguir después">Guardar avance</button>' + (x.wbk.virtual ? '' : '<button class="btn" data-save="' + i + '">Guardar Excel con Enviar</button>') +
       '<button class="btn primary" data-cerrar="' + i + '" title="Genera el OC Listado y el Formulario de Entrega con lo que está en Enviar, los guarda en sus carpetas y registra lo enviado en el historial">Cerrar envío · OC Listado + Formulario</button></span></div>' +
@@ -3635,11 +3644,12 @@ function renderEnvioResults0() {
       (x.info && x.info.length ? '<div class="infobox" style="margin:12px 0 0">' + x.info.map(esc).join('<br>') + '</div>' : '') +
       (x.warn.length ? '<div class="warnbox" style="margin:12px 0 0">' + x.warn.map(esc).join('<br>') + '</div>' : '') +
       (x.useFile ? '<div class="infobox">La columna Enviar ya traía valores en el archivo: los cargué como tu decisión. <button class="btn" data-bulk="sug" data-i="' + i + '">Reemplazar por el sugerido' + scope + '</button></div>' : '') +
-      (x.fijoTs ? '<div class="infobox">Enviar es el que quedó ' + (x.fijoOrigen === 'pdf' ? 'al armar la Hoja para Fragua' : x.fijoOrigen === 'cierre' ? 'al cerrar el envío' : 'al guardar el avance') + ' el ' + esc(new Date(x.fijoTs).toLocaleString('es-GT', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })) + ': no cambia aunque el sugerido se recalcule con el inventario de hoy. <button class="btn" data-bulk="sug" data-i="' + i + '">Volver al sugerido de hoy</button></div>' : '') +
+      (x.fijoTs ? '<div class="infobox">Enviar es el que quedó ' + (x.fijoOrigen === 'pdf' ? 'al armar la Hoja para Fragua' : x.fijoOrigen === 'cierre' ? 'al cerrar el envío' : 'al guardar el avance') + ' el ' + esc(new Date(x.fijoTs).toLocaleString('es-GT', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })) + ': no cambia aunque el sugerido se recalcule con el inventario de hoy. <button class="btn" data-bulk="sug" data-i="' + i + '">Volver al sugerido de hoy' + scope + '</button></div>' : '') +
       (x.draftCount ? '<div class="infobox">' + (x.avanceTs ? 'Recuperé el avance que guardaste el ' + esc(new Date(x.avanceTs).toLocaleString('es-GT', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })) + ' (' + x.draftCount + (x.draftCount === 1 ? ' cambio' : ' cambios') + ').' : 'Recuperé ' + x.draftCount + ' ' + (x.draftCount === 1 ? 'cambio que no habías guardado' : 'cambios que no habías guardado') + ' en este archivo.') + '</div>' : '') +
       '<div class="date-line" style="margin:14px 0 8px;gap:8px"><div class="dchips"><button class="dchip' + (!(x.filterItem || '') ? ' sel' : '') + '" data-i="' + i + '" data-item="">Todos</button>' +
         items.map(it => '<button class="dchip' + ((x.filterItem || '') === it ? ' sel' : '') + '" data-i="' + i + '" data-item="' + esc(it) + '">' + esc(it) + '</button>').join('') + '</div>' +
-        '<select id="env-sort-' + i + '" style="font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:7px;margin-left:auto"><option value="tienda"' + ((x.sort || 'tienda') === 'tienda' ? ' selected' : '') + '>Orden de la hoja</option><option value="sug"' + ((x.sort || 'tienda') === 'sug' ? ' selected' : '') + '>Mayor sugerido</option><option value="dif"' + ((x.sort || 'tienda') === 'dif' ? ' selected' : '') + '>Mayor diferencia Enviar vs sugerido</option></select>' +
+        '<label style="font-size:13px;margin-left:auto;display:inline-flex;align-items:center;gap:6px">Tienda <input type="search" id="env-tienda-' + i + '" data-tienda="' + i + '" inputmode="numeric" autocomplete="off" placeholder="Número" value="' + esc(x.filterTienda || '') + '" title="Número de tienda. Varias: separadas por coma. Enter pasa a la columna Enviar; Esc quita el filtro." style="width:130px;font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:7px"></label>' +
+        '<select id="env-sort-' + i + '" style="font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:7px"><option value="tienda"' + ((x.sort || 'tienda') === 'tienda' ? ' selected' : '') + '>Orden de la hoja</option><option value="sug"' + ((x.sort || 'tienda') === 'sug' ? ' selected' : '') + '>Mayor sugerido</option><option value="dif"' + ((x.sort || 'tienda') === 'dif' ? ' selected' : '') + '>Mayor diferencia Enviar vs sugerido</option></select>' +
         '<label style="font-size:13px"><input type="checkbox" data-i="' + i + '" data-onlynofull' + (x.onlyNoFull ? ' checked' : '') + '> Solo las que no sugieren el 100 %</label>' +
         '<label style="font-size:13px"><input type="checkbox" data-i="' + i + '" data-onlydiff' + (x.onlyDiff ? ' checked' : '') + '> Solo las que cambié</label></div>' +
       '<div class="env-tools"><span>Escribí en <b>Enviar</b> lo que vas a mandar. Arrastrá un encabezado para cambiar el orden de las columnas' + (envColsCustom() ? ' · <button class="linkbtn" data-colreset>Orden original</button>' : '') + '.<br> <kbd>Enter</kbd> pasa a la siguiente tienda; las flechas ↑ ↓ suben o bajan de ' + '5 en 5.</span>' +
@@ -3649,7 +3659,7 @@ function renderEnvioResults0() {
       (rows.length ? rows.map(z => { const r = z.r, c = z.c; const k = rowCells(x, z);
         const cl = (k.e !== c.s ? 'mod' : '') + (z.F > 0 && k.e === z.F ? ' full' : '') + (soloSet.has(r.row) ? ' solo' : '');
         return '<tr data-row="' + r.row + '"' + (cl.trim() ? ' class="' + cl.trim() + '"' : '') + '>' + cols.map(cd => cd.td(z, r, c, k, i, P)).join('') + '</tr>'; }).join('')
-        : '<tr><td colspan="16" class="empty">' + (x.onlyDiff ? 'Todavía no cambiaste ninguna fila' + scope + '.' : x.onlyNoFull ? 'Todas las combinaciones' + scope + ' sugieren el 100 % de la OC.' : 'Sin filas.') + '</td></tr>') +
+        : '<tr><td colspan="16" class="empty">' + (hayTienda(x) && !x.res.rows.some(enTienda(x)) ? 'Esta OC no trae la tienda ' + esc(x.filterTienda) + '.' : x.onlyDiff ? 'Todavía no cambiaste ninguna fila' + scope + '.' : x.onlyNoFull ? 'Todas las combinaciones' + scope + ' sugieren el 100 % de la OC.' : 'Sin filas.') + '</td></tr>') +
       '</tbody>' + (rows.length ? '<tfoot><tr><td colspan="16" class="fin">Fin de la tabla · ' + rows.length + (rows.length === 1 ? ' fila' : ' filas') + ((x.filterItem || '') ? ' de ' + esc((x.filterItem || '')) : '') + ' · ' + esc(x.f.name) + '</td></tr></tfoot>' : '') + '</table></div></div>';
   }
   box.innerHTML = html;
@@ -3660,6 +3670,15 @@ function renderEnvioResults0() {
   $('ep-reset').onclick = () => { env.params = { ...ENVIO_DEFAULTS }; saveP(); };
   // Filtros, orden y "solo las que cambié" son de cada orden de compra por separado
   box.querySelectorAll('[data-item]').forEach(b => b.onclick = () => { env.results[+b.dataset.i].filterItem = b.dataset.item; renderEnvioResults(); });
+  box.querySelectorAll('[data-tienda]').forEach(t => {
+    const x = env.results[+t.dataset.tienda], card = '[data-card="' + t.dataset.tienda + '"] .env-in';
+    const pon = v => { clearTimeout(x.tTienda); if ((x.filterTienda || '') === v) return; x.filterTienda = v; renderEnvioResults(); };
+    t.oninput = () => { const v = t.value; clearTimeout(x.tTienda); x.tTienda = setTimeout(() => pon(v), 180); };
+    t.onkeydown = e => {
+      if (e.key === 'Escape') { e.preventDefault(); t.value = ''; pon(''); }
+      else if (e.key === 'Enter') { e.preventDefault(); pon(t.value); const f = box.querySelector(card); if (f) { f.focus({ preventScroll: true }); f.select(); } }
+    };
+  });
   box.querySelectorAll('select[id^="env-sort-"]').forEach(s => s.onchange = () => { env.results[+s.id.slice(9)].sort = s.value; renderEnvioResults(); });
   box.querySelectorAll('[data-onlydiff]').forEach(c => c.onchange = () => { env.results[+c.dataset.i].onlyDiff = c.checked; renderEnvioResults(); });
   box.querySelectorAll('[data-onlynofull]').forEach(c => c.onchange = () => { env.results[+c.dataset.i].onlyNoFull = c.checked; renderEnvioResults(); });
@@ -3670,7 +3689,7 @@ function renderEnvioResults0() {
   const rb = $('btn-resumen'); if (rb) rb.onclick = openResumen;
   const ag = $('btn-algen'); if (ag) ag.onclick = alGenerador;
   box.querySelectorAll('[data-fragua]').forEach(b => b.onclick = () => generarFragua(b.dataset.fragua, b));
-  const rbx = $('recup-box'); if (rbx) recupHtml().then(h => { rbx.innerHTML = h; rbx.querySelectorAll('[data-recup]').forEach(b => b.onclick = () => recupClick(b.dataset.recup)); });
+  const rbx = $('recup-box'); if (rbx) recupHtml().then(h => { if (h !== env.recupHtml || !rbx.innerHTML) rbx.innerHTML = h; env.recupHtml = h; rbx.querySelectorAll('[data-recup]').forEach(b => b.onclick = () => recupClick(b.dataset.recup)); });
   wireHora();
   const frr = $('fr-rampa'); if (frr) frr.onchange = () => { const v = frr.value.trim() || FR_RAMPA_DEF; frr.value = v; env.rampa = v; DB.set('fraguaRampa', v).catch(() => {}); toast('Rampa ' + v + ' guardada para la Hoja para Fragua.'); };
   box.querySelectorAll('[data-colreset]').forEach(b => b.onclick = () => { env.colOrder = null; DB.set('envioCols', null).catch(() => {}); renderEnvioResults(); });
@@ -3741,16 +3760,17 @@ function onEnvInput(inp, commit) {
   if (x.nextSameDay) scheduleSameDay();   // recalcula la OC siguiente del mismo día
 }
 function bulkEnviar(x, mode) {
+  const rows = x.res.rows.filter(enFiltro(x)), todo = !x.filterItem && !hayTienda(x);
+  if (!rows.length) { toast('No hay filas con ese filtro.'); return; }
   x.guardado = false; x.cerrado = null;
-  const rows = x.res.rows.filter(z => !x.filterItem || z.r.E === x.filterItem);
-  if (mode === 'sug' && !x.filterItem) { x.useFile = false; x.edits.clear(); }
+  if (mode === 'sug' && todo) { x.useFile = false; x.edits.clear(); }
   else rows.forEach(z => {
     const v = mode === 'oc' ? z.F : z.c.s;
     if (v === baseEnv(x, z)) x.edits.delete(z.r.row); else x.edits.set(z.r.row, v);
   });
   saveDraft(x);
   /* Volver al sugerido de toda la OC suelta lo fijo; lo demás queda como la nueva decisión. */
-  if (mode === 'sug' && !x.filterItem) { const k = fijoKey(x); x.fijoTs = null; if (k) DB.set(k, null).catch(() => {}); }
+  if (mode === 'sug' && todo) { const k = fijoKey(x); x.fijoTs = null; if (k) DB.set(k, null).catch(() => {}); }
   else if (x.fijoTs) guardarFijo(x, x.fijoOrigen || 'avance');
   renderEnvioResults();
   toast(mode === 'oc' ? 'Enviar = Pedido OC en ' + rows.length + ' filas.' : 'Enviar = sugerido en ' + rows.length + ' filas.');
