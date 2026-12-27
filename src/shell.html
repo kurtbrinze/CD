@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.106';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.107';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1390,7 +1390,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.106</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.107</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -4785,7 +4785,7 @@ function podCardHtml() {
   const pend = ctrl.data ? podFechas().filter(o => o.rows.some(r => r.pod !== 'Si' && pod.files && pod.files[r.oc])).slice(0, 4) : [];
   return head + (pend.length ? '<span class="ctinfo"><b>' + pend.length + '</b> ' + (pend.length === 1 ? 'día' : 'días') + ' con POD por enviar</span>' : '<span class="ctinfo">No hay POD nuevos por enviar</span>') + acc + (pend.length ? '<div class="podl">' + pend.map(o => {
       const con = o.rows.filter(r => pod.files && pod.files[r.oc]), sin = o.rows.filter(r => !(pod.files && pod.files[r.oc]));
-      return '<div class="podr"><b>' + esc(chipDate(o.fecha)) + '</b><span>' + o.rows.map(r => '<span class="' + (pod.files && pod.files[r.oc] ? 'ok' : 'falta') + '" title="' + (pod.files && pod.files[r.oc] ? 'Tiene POD' : 'Falta el PDF de POD') + '">' + esc(r.oc.slice(-3)) + (r.pod === 'Si' ? ' ✓' : '') + '</span>').join(' ') + '</span>' +
+      return '<div class="podr"><b>' + esc(chipDate(o.fecha)) + '</b><span>' + o.rows.map(r => '<span class="' + (pod.files && pod.files[r.oc] ? 'ok' : 'falta') + '" title="' + (pod.files && pod.files[r.oc] ? 'Tiene POD' : r.rev === 'A' ? 'OC anulada: no lleva POD' : 'Falta el PDF de POD') + '">' + esc(r.oc.slice(-3)) + (r.pod === 'Si' ? ' ✓' : '') + '</span>').join(' ') + '</span>' +
         '<button class="btn' + (sin.length ? '' : ' primary') + '" data-podmail="' + o.fecha + '"' + (con.length ? '' : ' disabled') + '>Correo</button></div>';
     }).join('') + '</div>' : '') + pie;
 }
@@ -5059,11 +5059,20 @@ async function guardarPOD(files) {
   await podEscanear(false); await podMarcarPend(); renderControl();
   const m = $('ct-msg'); if (m && res.length) m.innerHTML = '<div class="' + (res.every(x => x.startsWith('✓')) ? 'okbox' : 'warnbox') + '" style="margin:0 0 14px"><span>' + res.map(esc).join('<br>') + '</span></div>';
 }
+// Texto del aviso antes de armar el correo: una OC anulada no lleva POD; las demás sin PDF sí hacen falta.
+function podAviso(sin, rows) {
+  const lis = l => { const o = l.map(r => r.oc); return o.length > 1 ? o.slice(0, -1).join(', ') + ' y ' + o[o.length - 1] : o[0] || ''; };
+  const an = sin.filter(r => r.rev === 'A'), fa = sin.filter(r => r.rev !== 'A'), x = [];
+  if (an.length) x.push(an.length === 1 ? 'La OC ' + lis(an) + ' fue anulada, por eso no lleva POD.' : 'Las OC ' + lis(an) + ' fueron anuladas, por eso no llevan POD.');
+  if (fa.length) x.push('No encontré el PDF de POD de ' + (fa.length === 1 ? 'la OC ' : 'las OC ') + lis(fa) + '.');
+  x.push('¿Armar el correo solo con ' + lis(rows) + '?');
+  return [fa.length ? 'Falta POD' : an.length === 1 ? 'OC anulada' : 'OC anuladas', x.join(' ')];
+}
 async function podCorreo(fecha, btn) {
   const o = podFechas().find(x => x.fecha === fecha); if (!o) return;
   const rows = o.rows.filter(r => pod.files && pod.files[r.oc]);
   const sin = o.rows.filter(r => !(pod.files && pod.files[r.oc]));
-  if (sin.length && !(await confirmDlg('Falta POD', 'No encontré el PDF de POD de la OC ' + sin.map(r => r.oc).join(' y ') + '. ¿Armar el correo solo con ' + rows.map(r => r.oc).join(' y ') + '?', 'Armar igual'))) return;
+  if (sin.length) { const [t, x] = podAviso(sin, rows); if (!(await confirmDlg(t, x, 'Armar igual'))) return; }
   btn.disabled = true;
   try {
     const [y, m, d] = fecha.split('-');
