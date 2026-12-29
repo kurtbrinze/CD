@@ -191,10 +191,12 @@ const RPT_ICO_SH = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" 
 // ═════════════ Resumen por OC e item ═════════════
 // Próximas: las OC de hoy en adelante. Historial: cualquier día de entrega hacia atrás.
 // OC cerrada → pedido contra enviado; OC por calcular → lo que pidió Walmart contra el promedio de las 4 semanas
-// anteriores (mismo día y proveedor). Parrillas y QQ salen de DB › Rendimientos y se calculan sobre lo pedido.
-const RIO = { modo: 'prox', dia: '', fmt: '', oc: '' };
+// anteriores (mismo día y proveedor). Se ve UN día de entrega a la vez: se elige en la franja de días (sel: '' = la
+// entrega de hoy o, si hoy no hay, la siguiente; 'todos' = comparación de las próximas). Parrillas y QQ salen de DB › Rendimientos y se calculan sobre lo pedido.
+const RIO = { modo: 'prox', sel: '', dia: '', fmt: '', oc: '' };
 const RIO_REND = { SR16: 'S16' };   // se produce como otra clave
-const rioDia = ymd => DIAS_ES[ymdDate(ymd).getDay()].slice(0, 3) + ' ' + rptCorta(ymd);
+const rioDiaL = ymd => ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'][ymdDate(ymd).getDay()];
+const rioDia = ymd => rioDiaL(ymd).slice(0, 3) + ' ' + rptCorta(ymd);
 const rioQQ = (c, u) => { let r = null; try { r = window.RZRend && RZRend.rend(RIO_REND[c] || c); } catch (e) {} return r ? Math.ceil(u / r * 2 - 1e-9) / 2 : null; };
 const rioParr = (c, u) => { const b = uxpDe(c); return b ? Math.ceil(u / b - 1e-9) : null; };
 const rioN1 = v => v == null ? '—' : v.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -268,10 +270,37 @@ function rioTarjetaDia(f, O) {
       ['TOTAL'].concat(O.map(o => nf(rioSum(R, r => r.por[o.oc]))), [nf(P)], todas ? [nf(E), rioDif(E - P), rioFR(K, P)] : [PT == null ? '—' : nf(Math.round(PT)), rioVar(P, PT)], [nf(rioSum(R, p)), rioN1(rioSum(R, q))])) + '</div>';
 }
 function rioFechasHist() { const hoy = todayYMD(); return [...new Set([...rioLineas().values()].map(o => o.fecha).filter(f => f && f < hoy))].sort(); }
+// Próximas: de hoy a la última OC, con los días sin entrega a la vista. Historial: siete entregas alrededor de la elegida.
+function rioFranja(T, hoy, H) {
+  const hist = RIO.modo === 'hist'; let F;
+  if (hist) { const i = Math.max(0, H.indexOf(RIO.dia)), a = Math.max(0, Math.min(i - 3, H.length - 7)); F = H.slice(a, a + 7); }
+  else { const E = [...new Set(T.map(o => o.fecha).filter(f => f >= hoy))].sort(); F = [hoy]; if (E.length) for (let f = addDays(hoy, 1), n = 0; f <= E[E.length - 1]; f = addDays(f, 1), n++) if (E.includes(f) || n < 10) F.push(f); }
+  const act = hist ? RIO.dia : RIO.sel, uQ = os => { const m = new Map(); rioItems(os).forEach(r => m.set(r.clave, (m.get(r.clave) || 0) + r.ped)); const V = [...m.entries()]; return [V.reduce((a, [, u]) => a + u, 0), V.reduce((a, [c, u]) => a + (rioQQ(c, u) || 0), 0)]; };
+  const dif = f => Math.round((ymdDate(f) - ymdDate(hoy)) / 864e5), rel = f => { const n = dif(f); return n === 0 ? 'Hoy' : n === 1 ? 'Mañana' : n === -1 ? 'Ayer' : n > 0 ? 'En ' + n + ' días' : 'Hace ' + -n + ' días'; };
+  const btn = f => {
+    const os = T.filter(o => o.fecha === f), cab = '<small>' + rel(f) + '</small><b>' + rioDia(f) + '</b>';
+    if (!os.length) return '<div class="rio-d rio-d0">' + cab + '<small>No hay entrega</small></div>';
+    const c = os.filter(o => o.estado === 'cerrada').length, sc = !hist && os.some(o => o.estado !== 'cerrada' && !o.cita), [u, q] = uQ(os);
+    return '<button class="rio-d' + (f === act ? ' on' : '') + '" data-rio-sel="' + f + '" aria-pressed="' + (f === act) + '">' + cab + '<small>' + nf(u) + ' u · ' + rioN1(q) + ' QQ</small><small><i style="color:' + (c === os.length ? 'var(--ok)' : 'var(--warn)') + '">' + (c === os.length ? 'Cerrada' : c ? c + ' de ' + os.length + ' cerradas' : 'Por calcular') + '</i>' + (sc ? ' · <i style="color:var(--bad)">sin cita</i>' : '') + '</small></button>';
+  };
+  const nd = F.filter(f => T.some(o => o.fecha === f)).length;
+  return '<div class="rio-dias" role="group" aria-label="Día de entrega">' + F.map(btn).join('') + (!hist && nd > 1 ? '<button class="rio-d' + (act === 'todos' ? ' on' : '') + '" data-rio-sel="todos" aria-pressed="' + (act === 'todos') + '"><small>Comparar</small><b>Todos</b><small>' + nd + ' entregas</small></button>' : '') + '</div>';
+}
+// Todos: lo pedido por clave en cada entrega. Parrillas y QQ suman lo redondeado de cada día.
+function rioTarjetaTodos(porDia) {
+  const m = new Map();
+  porDia.forEach(x => { const d = new Map(); rioItems(x.O).forEach(r => d.set(r.clave, (d.get(r.clave) || 0) + r.ped)); d.forEach((u, c) => { const a = m.get(c) || { clave: c, ped: 0, p: 0, q: 0, por: {} }; m.set(c, a); a.por[x.f] = u; a.ped += u; a.p += rioParr(c, u) || 0; a.q += rioQQ(c, u) || 0; }); });
+  const R = [...m.values()].sort((a, b) => b.ped - a.ped), tit = 'Próximas entregas · pedido por clave', sub = porDia.length + ' entregas' + (RIO.fmt ? ' · ' + RIO.fmt : ''); if (!R.length) return '';
+  return '<div class="mcard rio-t" id="rio-todos"><div class="rpt-gh"><div><h2>' + tit + '</h2><p class="sub" style="margin:2px 0 0">' + esc(sub) + '. Elige un día arriba para ver sus OC.</p></div>' + rioShare('rio-todos', tit, sub) + '</div>' +
+    rioTabla([['Clave']].concat(porDia.map(x => [rioDia(x.f), 1]), [['Total', 1], ['Parrillas', 1], ['QQ', 1]]), R.map(r => ['<b>' + esc(r.clave) + '</b>'].concat(porDia.map(x => r.por[x.f] ? nf(r.por[x.f]) : '–'), ['<b>' + nf(r.ped) + '</b>', r.p ? nf(r.p) : '—', '<b>' + (r.q ? rioN1(r.q) : '—') + '</b>'])),
+      ['TOTAL'].concat(porDia.map(x => nf(rioSum(R, r => r.por[x.f]))), [nf(rioSum(R, r => r.ped)), nf(rioSum(R, r => r.p)), rioN1(rioSum(R, r => r.q))])) + '</div>';
+}
 function rioHTML() {
   const D = RPT.datos, T = [...rioLineas().values()], hoy = todayYMD(), H = rioFechasHist();
   if (RIO.modo === 'hist' && !H.includes(RIO.dia)) RIO.dia = H[H.length - 1] || '';
-  const dias = RIO.modo === 'hist' ? (RIO.dia ? [RIO.dia] : []) : [...new Set(T.map(o => o.fecha).filter(f => f >= hoy))].sort();
+  const prox = [...new Set(T.map(o => o.fecha).filter(f => f >= hoy))].sort(), hist = RIO.modo === 'hist';
+  if (!hist && RIO.sel !== 'todos' && !prox.includes(RIO.sel)) RIO.sel = prox[0] || '';
+  const todos = !hist && RIO.sel === 'todos', dias = hist ? (RIO.dia ? [RIO.dia] : []) : todos ? prox : RIO.sel ? [RIO.sel] : [];
   const O = T.filter(o => dias.includes(o.fecha)), R = rioItems(O), C = O.filter(o => o.estado === 'cerrada'), RC = rioItems(C), i = H.indexOf(RIO.dia);
   const fmts = [...new Set(Object.values(D.tiendas).map(t => t.formato).filter(Boolean))].sort();
   const seg = (v, l) => '<button class="' + (RIO.modo === v ? 'on' : '') + '" data-rio-modo="' + v + '">' + l + '</button>', kp = (l, v, s, c) => '<div class="rpt-kp"><small>' + l + '</small><b' + (c ? ' style="color:' + c + '"' : '') + '>' + v + '</b><span>' + s + '</span></div>';
@@ -281,6 +310,7 @@ function rioHTML() {
     '<select id="rio-fmt" class="rio-s" style="width:180px" aria-label="Formato"><option value="">Todos los formatos</option>' + fmts.map(f => '<option' + (f === RIO.fmt ? ' selected' : '') + '>' + esc(f) + '</option>').join('') + '</select>' +
     '<input id="rio-oc" class="rio-s" style="width:170px" inputmode="numeric" placeholder="Buscar OC…" autocomplete="off" value="' + esc(RIO.oc) + '" aria-label="Buscar OC"><button class="btn" id="rpt-recargar" style="margin-left:auto" title="Vuelve a leer el historial y las OC futuras">Actualizar</button></div>' +
     (D.avisos.length && RIO.modo === 'prox' ? '<div class="infobox">' + D.avisos.map(esc).join('<br>') + '</div>' : '') + '</div>';
+  h += rioFranja(T, hoy, H);
   if (!O.length) return h + '<div class="mcard"><p class="sub" style="margin:0">' + (RIO.modo === 'prox' ? 'No hay OC de hoy en adelante.' : 'Todavía no hay entregas en el historial.') + '</p></div>';
   const P = rioSum(R, r => r.ped), PC = rioSum(RC, r => r.ped), E = rioSum(RC, r => r.env), K = rioSum(RC, r => r.ok);
   const porDia = dias.map(f => ({ f, O: O.filter(o => o.fecha === f).sort((a, b) => String(a.suf).localeCompare(String(b.suf)) || a.oc.localeCompare(b.oc)) }));
@@ -290,9 +320,10 @@ function rioHTML() {
     kp('Parrillas', nf(clavesDia.reduce((a, [c, u]) => a + (rioParr(c, u) || 0), 0)), 'de lo pedido') + kp('QQ equivalentes', rioN1(clavesDia.reduce((a, [c, u]) => a + (rioQQ(c, u) || 0), 0)), 'de lo pedido, sin descontar inventario') + '</div>';
   const falta = [...new Set(R.filter(r => rioQQ(r.clave, 1) == null || rioParr(r.clave, 1) == null).map(r => r.clave))];
   if (falta.length) h += '<div class="infobox">Sin rendimiento o parrilla en DB › Rendimientos (no suman en esas columnas): ' + esc(falta.join(', ')) + '.</div>';
-  porDia.forEach(x => {
-    h += '<h2 class="rio-h">' + rioDia(x.f) + (x.f === hoy ? ' · hoy' : '') + '</h2><div class="rio-g">' + x.O.map(o => rioTarjetaOC(o, x.O.filter(y => y.suf === o.suf).length === 1)).join('') + '</div>' + (x.O.length > 1 ? rioTarjetaDia(x.f, x.O) : '');
-  });
+  if (todos) return h + rioTarjetaTodos(porDia);
+  porDia.forEach(x => { 
+    h += '<div class="rio-h"><h2>' + rioDiaL(x.f) + ' ' + rptCorta(x.f) + '/' + x.f.slice(0, 4) + (x.f === hoy ? ' · hoy' : '') + '</h2><span>' + x.O.length + ' OC · ' + nf(P) + ' pedidas</span></div>' +
+      (x.O.length > 1 ? rioTarjetaDia(x.f, x.O) : '') + '<div class="rio-g">' + x.O.map(o => rioTarjetaOC(o, x.O.filter(y => y.suf === o.suf).length === 1)).join('') + '</div>'; });
   return h;
 }
 function rioDetalle(oc, item) {
@@ -326,18 +357,19 @@ function rioBuscar(v) {
   const q = String(v).replace(/\D/g, ''); RIO.oc = q; if (q.length < 3) return;
   const T = [...rioLineas().values()].filter(o => o.oc.includes(q)).sort((a, b) => b.fecha.localeCompare(a.fecha)); const o = T.find(x => x.oc === q) || T.find(x => x.oc.endsWith(q)) || T[0];
   if (!o) { toast('No encuentro la OC ' + q + '.'); return; }
-  if (o.fecha >= todayYMD()) RIO.modo = 'prox'; else { RIO.modo = 'hist'; RIO.dia = o.fecha; }
+  if (o.fecha >= todayYMD()) { RIO.modo = 'prox'; RIO.sel = o.fecha; } else { RIO.modo = 'hist'; RIO.dia = o.fecha; }
   RIO.oc = ''; rptPintar(); const c = $('rio-' + o.oc); if (c) { c.scrollIntoView({ block: 'center' }); c.classList.add('rio-hit'); setTimeout(() => c.classList.remove('rio-hit'), 2500); }
 }
 function rioClic(d) {
   if (d.rptTipo) { RPT.tipo = d.rptTipo; try { localStorage.setItem('cd.rptTipo', RPT.tipo); } catch (e) {} rptPintar(); return true; }
   if (d.rioModo) { RIO.modo = d.rioModo; rptPintar(); return true; }
+  if (d.rioSel) { if (RIO.modo === 'hist') RIO.dia = d.rioSel; else RIO.sel = d.rioSel; rptPintar(); return true; }
   if (d.rioNav) { const H = rioFechasHist(), f = H[H.indexOf(RIO.dia) + Number(d.rioNav)]; if (f) { RIO.dia = f; rptPintar(); } return true; }
   if (d.rioDet) { const [oc, it] = d.rioDet.split('|'); rioDetalle(oc, Number(it)); return true; }
   return false;
 }
 function openReportes() {
-  const el = $('reportes');
+  const el = $('reportes'); RIO.sel = '';
   if (!el.dataset.ok) { el.dataset.ok = '1'; rptEnlazar(el); let t; new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => { if (RPT.datos && Math.abs((el._w || 0) - el.clientWidth) > 40) rptPintar(); }, 250); }).observe(el); }
   if (!RPT.datos && !RPT.cargando) rptCargar(false); else rptPintar();
 }
