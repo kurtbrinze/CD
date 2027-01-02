@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2027.1';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2027.2';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1391,7 +1391,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2027.1</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2027.2</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -3232,7 +3232,7 @@ function renderEnvio() {
       '<button role="tab" data-fuente="centro" aria-selected="' + (env.fuente === 'centro') + '">Datos del Centro (sin Excel)</button>' +
       '<button role="tab" data-fuente="excel" aria-selected="' + (env.fuente !== 'centro') + '">Excel de cálculo</button></div></div>' +
       (env.fuente === 'centro'
-        ? '<p class="sub">Escribí la OC o elegí la fecha de entrega. Tomo el PDF de la OC de tu carpeta de OC Futuras y calculo con el OH y el promedio de Walmart Análisis, el FCST de Desviaciones y el historial de envíos. <a href="#" id="env-pdf">Elegir PDF de OC…</a></p>'
+        ? '<p class="sub">Escribí la OC o elegí la fecha de entrega. Tomo el PDF de la OC de tu carpeta de OC Futuras y calculo con el OH y el promedio de Walmart, el FCST de Desviaciones y el historial de envíos. <a href="#" id="env-pdf">Elegir PDF de OC…</a></p>'
         : '<p class="sub">Escribí el número de OC o elegí la fecha de entrega. Busco el Excel de cálculo (por ejemplo "11_02 Noviembre 2026 PANISA 1.xlsm") en tu carpeta.</p>') +
       '<div class="date-line"><input id="env-oc" inputmode="numeric" placeholder="OC, ej. 2301070122" style="font:inherit;font-size:16px;padding:8px 11px;border:1.5px solid var(--blue);border-radius:8px;width:230px" value="' + esc(env.ocQuery || '') + '"><button class="btn primary" id="env-go">Buscar</button>' +
       '<input type="date" id="env-date" value="' + esc(env.fechaQuery || '') + '" style="font:inherit;font-size:15px;padding:7px 10px;border:1.5px solid var(--line);border-radius:8px"></div>' +
@@ -3964,7 +3964,7 @@ async function histGuardar(x, filas) {
   publicarHist(h);
   return h[oc];
 }
-// Resumen para las otras apps del Centro (Walmart Análisis: Fill Rate CEDI)
+// Resumen para las otras apps del Centro (Walmart: Fill Rate CEDI)
 function publicarHist(h) {
   try {
     const lim = new Date(); lim.setDate(lim.getDate() - 400);
@@ -3972,7 +3972,7 @@ function publicarHist(h) {
     const l6 = new Date(); l6.setDate(l6.getDate() - 190); const desde6 = l6.toISOString().slice(0, 10);
     const out = {};
     Object.values(h).forEach(r => { if (!r.fecha || r.fecha < desde || r.reemplazadaPor) return; let p = 0, e = 0, ok = 0; r.filas.forEach(f => { p += f[3]; e += f[4]; ok += Math.min(f[3], f[4]); }); out[r.oc] = { f: r.fecha, s: r.sem, c: r.cita, v: r.suf, ped: p, env: e, ok };
-      // Por tienda (últimos 6 meses), para el Fill Rate por formato de Walmart Análisis: tienda → [pedido, cumplido]
+      // Por tienda (últimos 6 meses), para el Fill Rate por formato de Walmart: tienda → [pedido, cumplido]
       if (r.fecha >= desde6) { const t = {}; r.filas.forEach(f => { const a = t[f[0]] || (t[f[0]] = [0, 0]); a[0] += f[3]; a[1] += Math.min(f[3], f[4]); }); out[r.oc].t = t; } });
     localStorage.setItem('rz.cedi.envios', JSON.stringify(out));
     /* Para Control de Producción (tarjeta 5HD2): promedio de bolsas a enviar por clave según el día
@@ -4562,7 +4562,7 @@ function renderControl0(box) {
   // Historial de envíos
   const nh = Object.keys(hist).length;
   const calc = templates.find(t => t.kind === 'calculos');
-  html += '<div class="mcard"><h2>Historial de lo enviado</h2><p class="sub">' + nh + ' OC con lo enviado por tienda y clave (de «Cerrar envío» y de los Excel de cálculo importados). Walmart Análisis lo usa para el Fill Rate CEDI.</p>' +
+  html += '<div class="mcard"><h2>Historial de lo enviado</h2><p class="sub">' + nh + ' OC con lo enviado por tienda y clave (de «Cerrar envío» y de los Excel de cálculo importados). Walmart lo usa para el Fill Rate CEDI.</p>' +
     '<div class="send-row"><button class="btn" id="ct-hist"' + (calc ? '' : ' disabled title="Vinculá la carpeta de cálculos en Inicio"') + '>Importar de la carpeta de cálculos' + (calc ? ' («' + esc(calc.name) + '»)' : '') + '</button>' +
     '<button class="btn" id="ct-bk">' + (HAS_DIR ? 'Guardar respaldo' : 'Descargar respaldo') + '</button>' + (HAS_DIR ? '<button class="btn" id="ct-bkdir">Carpeta del respaldo…</button>' : '') + '<button class="btn" id="ct-rs">Restaurar respaldo…</button></div>' +
     (HAS_DIR ? '<p class="sub" id="ct-bkinfo" style="margin:10px 0 0"></p>' : '') + '<div id="ct-hmsg"></div></div>';
@@ -4839,7 +4839,7 @@ async function rfLeer(files) {
         const inf = d && d.items ? d.items.get(String(ln.item)) : null;
         return { item: ln.item, clave: inf ? inf.clave : null, pares: ln.pares.filter(p => p[1] > 0) };
       });
-      // Nombres de tienda: maestro de Walmart Análisis; si falta, la hoja «Lista Store Nbr» del Excel de cálculo
+      // Nombres de tienda: maestro de Walmart; si falta, la hoja «Lista Store Nbr» del Excel de cálculo
       const nom = {};
       try { const mc = await maestroCalc(VENDOR_SUFFIX[vendor]); const ls = mc && await mc.readSheet('Lista Store Nbr'); if (ls) for (const rn of ls.rows.keys()) { const a = num(ls.get('A' + rn)), c = ls.get('C' + rn); if (a && c) nom[a] = String(c); } } catch (e) {}
       RF.ocs[oc] = { oc, vendor, suf: VENDOR_SUFFIX[vendor], cita, lineas, archivo: f.name, reemplaza: null, fac: {}, tiendas: d ? d.tiendas : {}, nom };
@@ -5126,8 +5126,8 @@ async function podMarcarPend() {
 }
 
 // ═════════════ Fase 2: Sugerido con datos del Centro (sin Excel de cálculo) ═════════════
-// Pedido OC: el PDF de la OC · INV: el último OH de Walmart Análisis · Prom 4/5 semanas: el promedio de
-// 5 semanas de Walmart Análisis · Venta semana anterior: la base diaria · FCST semana de la entrega y la
+// Pedido OC: el PDF de la OC · INV: el último OH de Walmart · Prom 4/5 semanas: el promedio de
+// 5 semanas de Walmart · Venta semana anterior: la base diaria · FCST semana de la entrega y la
 // siguiente: el último FCST de Desviaciones · Tránsito y lo enviado en la semana: el historial de envíos.
 // Los datos fijos (nombres de tienda, códigos de despacho, Vendor ID, parrillas) se toman del Excel de
 // cálculo más reciente de la carpeta, sin tocarlo.
@@ -5158,7 +5158,7 @@ async function cargarCentro(forzar) {
   const d = { avisos: [] };
   d.items = await itemsMaestro();
   d.porClave = new Map(); d.items.forEach((v, k) => { const a = d.porClave.get(v.clave) || []; a.push(k); d.porClave.set(v.clave, a); });
-  // Walmart Análisis: últimos 21 días de la base diaria
+  // Walmart: últimos 21 días de la base diaria
   d.oh = new Map(); d.vsa = new Map(); d.vsem = new Map(); d.dev = new Map(); d.devSem = null; d.ohDia = null; d.vsaSem = null; d.vsemSem = null;
   const wb = await idbAbrirSoloLectura('walmart_base');
   if (wb && wb.objectStoreNames.contains('dias')) {
@@ -5190,11 +5190,11 @@ async function cargarCentro(forzar) {
       }
     }
   } else if (wb) wb.close();
-  if (!d.ohDia) d.avisos.push('No encontré OH en Walmart Análisis (ábrelo y actualizá desde Crudos).');
-  // Promedio de 5 semanas que publica Walmart Análisis
+  if (!d.ohDia) d.avisos.push('No encontré OH en Walmart (ábrelo y actualizá desde Crudos).');
+  // Promedio de 5 semanas que publica Walmart
   const pr = lsJson('rz.wm.prom', null);
   d.prom = (pr && pr.prom) || {}; d.promMap = new Map(Object.entries(d.prom)); d.promSem = pr && pr.semanas ? pr.semanas.join(', ') : null;
-  if (!pr) d.avisos.push('Walmart Análisis todavía no publicó el promedio de 5 semanas.');
+  if (!pr) d.avisos.push('Walmart todavía no publicó el promedio de 5 semanas.');
   // FCST: el último que cargó Desviaciones
   d.fc = new Map(); d.fcFecha = null;
   const dv = await idbAbrirSoloLectura('analisis-desviaciones');
@@ -5204,7 +5204,7 @@ async function cargarCentro(forzar) {
     const sn = snap && snap.data && (snap.data.fcstSnaps || []).slice().sort((a, b) => (a.requested < b.requested ? -1 : 1)).pop();
     if (sn) { d.fcFecha = sn.requested.slice(0, 10); sn.rows.forEach(r => d.fc.set(r.s + '|' + r.i, r.w)); }
   } else if (dv) dv.close();
-  if (!d.fcFecha) d.avisos.push('No encontré FCST en Desviaciones (cargá el FCST en Walmart Análisis → Desviaciones → Carga de datos).');
+  if (!d.fcFecha) d.avisos.push('No encontré FCST en Desviaciones (cargá el FCST en Walmart → Desviaciones → Carga de datos).');
   d.tiendas = lsJson('rz.tiendasWM', {});
   CENTRO.datos = d; CENTRO.at = Date.now();
   return d;
@@ -5266,7 +5266,7 @@ async function wbkDesdeOC(pdf) {
     for (const [s, q] of ln.pares) {
       if (!(q > 0)) continue;
       const t = d.tiendas[String(s)] || {};
-      // Nombre y formato: del maestro de tiendas de Walmart Análisis; el Excel de cálculo sólo si la tienda no está en el maestro
+      // Nombre y formato: del maestro de tiendas de Walmart; el Excel de cálculo sólo si la tienda no está en el maestro
       const n = nom[s] || '';
       const FMT = { paiz: 'P', maxi: 'M', despensa: 'DF', walmart: 'W' };
       const fm = t.formato ? (FMT[String(t.formato).trim().toLowerCase()] || String(t.formato).slice(0, 2).toUpperCase()) : '';
@@ -5290,7 +5290,7 @@ async function wbkDesdeOC(pdf) {
   if (d.ohDia) {
     const ayer = addDays(todayYMD(), -1), larga = f => ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][ymdDate(f).getDay()] + ' ' + dmyOf(ymdDate(f));
     if (d.ohDia >= ayer) infos.push('Último OH cargado: ' + larga(d.ohDia) + '.');
-    else avisos.push('Último OH cargado: ' + larga(d.ohDia) + '. No es el de ayer (' + larga(ayer) + '): revisá que estén cargados los crudos recientes en Walmart Análisis.');
+    else avisos.push('Último OH cargado: ' + larga(d.ohDia) + '. No es el de ayer (' + larga(ayer) + '): revisá que estén cargados los crudos recientes en Walmart.');
   }
   /* Sólo se avisa de un día sin historial si ese día hubo entrega (una OC con esa fecha en Control de OC).
      Los domingos no se entrega: valen 0 salvo que CEDI genere una OC con cita para ese domingo. */
@@ -5386,8 +5386,13 @@ function loadJsPDF() {
 const SEC_BASE = Object.fromEntries('169:2-010 761:1-010 4186:2-015 4462:1-015 499:1-020 4311:1-025 419:2-030 4491:1-030 4370:2-035 4442:1-035 136:1-040 145:2-040 84:1-045 140:2-045 4346:2-050 21:2-055 4120:2-060 177:2-065 4498:1-065 121:1-070 4185:2-070 457:1-075 4204:2-075 183:2-080 469:1-080 4153:2-085 4160:1-085 4228:1-090 4317:2-090 4277:2-095 4414:1-095 134:2-100 4161:1-100 4262:2-105 4314:1-105 33:2-110 4116:2-115 4433:1-115 184:2-120 794:1-120 170:1-125 197:2-125 911:1-130 46:2-135 108:1-135 85:2-140 436:1-145 480:2-145 833:1-150 4037:1-155 4087:2-170 381:2-175 1003:1-175 377:1-180 746:2-180 82:1-185 168:2-185 20:2-190 34:1-190 118:1-195 4121:2-195 198:1-200 745:2-200 77:1-205 83:2-205 458:2-210 4381:1-210 22:1-215 460:2-215 482:1-220 497:2-220 4095:2-225 4327:1-225 707:2-230 4233:1-230 727:1-235 91:2-240 4082:1-240 1009:1-245 4149:2-245 4173:2-250 47:2-255 181:1-260 462:2-260 4254:2-265 4313:1-265 35:2-270 164:1-270 23:1-275 459:2-275 463:1-280 4071:2-280 420:2-285 4169:1-285 102:2-290 4147:1-290 491:1-295 4176:2-295 86:1-300 4086:2-300 92:1-305 4489:2-305 180:1-310 4276:2-310 24:2-315 4263:1-315 399:1-320 4011:2-320 166:1-325 4154:2-325 4412:1-330 4490:2-330 344:1-335 414:2-335 94:1-340 4312:2-340 195:1-345 4148:2-345 4363:1-350 4080:2-355 4159:1-355 186:2-360 346:1-365 4054:2-365 4126:1-370 765:1-375 492:2-390 30:2-395 4264:1-395 81:1-400 4094:2-400 178:2-405 472:1-405 840:2-410 4334:1-410 4061:2-415 4236:1-415 96:2-420 714:1-420 744:1-425 4056:2-425 715:2-430 780:1-430 194:2-435 807:1-435 196:2-440 4155:1-440 4070:2-445 4246:1-445 464:2-450 4138:1-450 103:1-455 706:2-455 4055:2-460 4058:1-460 4141:1-465 4292:2-465 4360:1-470 4397:2-470 916:1-475 4101:2-475 127:1-480 4455:2-480 437:2-485 926:1-485 4329:1-490 826:1-495 4255:2-495 4203:2-500 4062:1-505 4133:2-505 985:1-510 4142:2-510 89:2-515 4048:1-515 78:2-520 4090:1-520 771:2-525 4119:1-525 932:1-530 4223:1-535 4343:1-550 4450:2-550 494:2-555 931:1-555 189:1-560 4103:2-560 481:1-565 4437:2-565 795:2-570 4206:1-570 788:2-575 4445:1-575 362:1-580 444:2-580 176:2-585 447:1-585 760:2-590 4497:1-590 770:2-595 4434:1-595 4178:1-600 4295:2-600 188:2-605 401:1-605 37:1-610 340:2-610 750:2-615 4496:1-615 708:1-620 4184:2-620 478:2-625 4439:1-625 44:2-630 752:1-630 147:2-635 4362:1-635 757:2-640 4374:1-640 461:2-645 479:1-645 4022:1-650 4333:2-650 4036:1-655 4342:2-655 813:2-660 4177:1-660 93:2-665 4322:1-665 997:1-670 31:2-675 849:1-675 199:2-680 402:2-685 802:1-685 4104:1-690 4332:2-690 792:1-695 809:2-695 808:2-700 4192:1-700 728:2-705 4294:1-705 498:2-710 4296:1-710 820:1-715 4298:2-715 4057:2-720 4321:1-720 79:1-725 4371:2-730 4495:1-730 156:2-735 493:1-735 448:1-740 4189:2-740 190:1-745 4297:2-745 398:2-750 4293:1-750 389:2-755 4480:1-755 135:1-760 4065:2-760 418:1-765 4164:2-765 1043:2-766 1044:2-767 1056:2-768 1071:2-769 1076:2-770 1075:2-771 1045:2-772 1032:2-773 1070:2-774 1102:2-775 1087:2-776'.split(' ').map(p => p.split(':')));
 // Datos extra del archivo de cálculo: código de despacho por tienda (Lista Store Nbr) y,
 // de "Hoja Fragua MOD", unidades por parrilla (Z285:Z296) y rampa (E302).
+// Manda la columna «Sec. entrega» de Walmart › Tiendas (maestro del Centro); lo demás es el respaldo sin Centro
+function secDelMaestro(out) {
+  try { const T = JSON.parse(localStorage.getItem('rz.tiendasWM') || '{}'); for (const k in T) if (T[k] && T[k].sec != null) { if (T[k].sec) out.slot[k] = T[k].sec; else delete out.slot[k]; } } catch (e) {}
+  return out;
+}
 async function fraguaExtra(x) {
-  if (x.fragua) return x.fragua;
+  if (x.fragua) return secDelMaestro(x.fragua);
   const out = { slot: { ...SEC_BASE }, uxp: { ...UXP } };
   try { Object.assign(out.slot, (await DB.get('secEntrega')) || {}); } catch (e) {}
   try {
@@ -5409,7 +5414,7 @@ async function fraguaExtra(x) {
     }
   } catch (e) { console.warn('Hoja para Fragua: datos extra', e); }
   x.fragua = out;
-  return out;
+  return secDelMaestro(out);
 }
 function fraguaSuf(x) { return x.f.suf || (String(x.wbk.form.vendor || '').slice(-1) === '2' ? '2' : '1'); }
 function fraguaOc(x, extra) {
@@ -5825,7 +5830,7 @@ async function generarFragua(which, btn) {
       catch (e) { gar = null; garErr = e.message || String(e); console.warn('QR Garita automático', e); }
       btn.textContent = 'Armando PDF…';
     }
-    if (sinSec.length) garitaMsg = ' Ojo: sin secuencia de entrega (van al final): tienda' + (sinSec.length > 1 ? 's ' : ' ') + sinSec.join(', ') + '.';
+    if (sinSec.length) garitaMsg = ' Ojo: sin secuencia de entrega (van al final): tienda' + (sinSec.length > 1 ? 's ' : ' ') + sinSec.join(', ') + '. Ponla en Walmart › Tiendas.';
     let blob = await buildFraguaPdf(ocs, gar);
     // La revisión de esas OC queda completa al armar su Hoja para Fragua: Rev con cheque
     try { await ctrlMarcarVarias(sel.map(x => String(x.wbk.form.oc || '')).filter(Boolean), { rev: '✔' }); } catch (e) {}
