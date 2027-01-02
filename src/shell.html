@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2026.108';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
+<script>/* Versión de la app: el Centro de Control la muestra junto al nombre. */(function(){var V='V.2027.1';function m(){try{if(parent!==window)parent.postMessage({tipo:'cc:version',version:V},'*')}catch(_){}}addEventListener('message',function(e){if(e.data&&(e.data.tipo==='cc:pedirVersion'||e.data.tipo==='cc:mostrar'))m()});if(document.readyState==='loading')addEventListener('DOMContentLoaded',m);else m();})();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Envíos al CD — PANISA</title>
@@ -1391,7 +1391,7 @@ table,td,th{font-variant-numeric:tabular-nums}
   </main>
 </div>
 
-<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2026.108</div>
+<div class="ver rz-solo-fuera" aria-label="Versión de la app">V.2027.1</div>
 <dialog id="dlg"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -5380,11 +5380,16 @@ function loadJsPDF() {
   return jspdfP;
 }
 
+/* Secuencia de entrega por tienda («1-010» antes del número de tienda; también da el orden de los cuadros).
+   Es la «Lista Store Nbr» de los Excel de cálculo (09/DIC/2026). Vive aquí para no depender de que haya un Excel
+   en la carpeta: si hay uno y se puede leer, manda el Excel y se guarda lo último leído. */
+const SEC_BASE = Object.fromEntries('169:2-010 761:1-010 4186:2-015 4462:1-015 499:1-020 4311:1-025 419:2-030 4491:1-030 4370:2-035 4442:1-035 136:1-040 145:2-040 84:1-045 140:2-045 4346:2-050 21:2-055 4120:2-060 177:2-065 4498:1-065 121:1-070 4185:2-070 457:1-075 4204:2-075 183:2-080 469:1-080 4153:2-085 4160:1-085 4228:1-090 4317:2-090 4277:2-095 4414:1-095 134:2-100 4161:1-100 4262:2-105 4314:1-105 33:2-110 4116:2-115 4433:1-115 184:2-120 794:1-120 170:1-125 197:2-125 911:1-130 46:2-135 108:1-135 85:2-140 436:1-145 480:2-145 833:1-150 4037:1-155 4087:2-170 381:2-175 1003:1-175 377:1-180 746:2-180 82:1-185 168:2-185 20:2-190 34:1-190 118:1-195 4121:2-195 198:1-200 745:2-200 77:1-205 83:2-205 458:2-210 4381:1-210 22:1-215 460:2-215 482:1-220 497:2-220 4095:2-225 4327:1-225 707:2-230 4233:1-230 727:1-235 91:2-240 4082:1-240 1009:1-245 4149:2-245 4173:2-250 47:2-255 181:1-260 462:2-260 4254:2-265 4313:1-265 35:2-270 164:1-270 23:1-275 459:2-275 463:1-280 4071:2-280 420:2-285 4169:1-285 102:2-290 4147:1-290 491:1-295 4176:2-295 86:1-300 4086:2-300 92:1-305 4489:2-305 180:1-310 4276:2-310 24:2-315 4263:1-315 399:1-320 4011:2-320 166:1-325 4154:2-325 4412:1-330 4490:2-330 344:1-335 414:2-335 94:1-340 4312:2-340 195:1-345 4148:2-345 4363:1-350 4080:2-355 4159:1-355 186:2-360 346:1-365 4054:2-365 4126:1-370 765:1-375 492:2-390 30:2-395 4264:1-395 81:1-400 4094:2-400 178:2-405 472:1-405 840:2-410 4334:1-410 4061:2-415 4236:1-415 96:2-420 714:1-420 744:1-425 4056:2-425 715:2-430 780:1-430 194:2-435 807:1-435 196:2-440 4155:1-440 4070:2-445 4246:1-445 464:2-450 4138:1-450 103:1-455 706:2-455 4055:2-460 4058:1-460 4141:1-465 4292:2-465 4360:1-470 4397:2-470 916:1-475 4101:2-475 127:1-480 4455:2-480 437:2-485 926:1-485 4329:1-490 826:1-495 4255:2-495 4203:2-500 4062:1-505 4133:2-505 985:1-510 4142:2-510 89:2-515 4048:1-515 78:2-520 4090:1-520 771:2-525 4119:1-525 932:1-530 4223:1-535 4343:1-550 4450:2-550 494:2-555 931:1-555 189:1-560 4103:2-560 481:1-565 4437:2-565 795:2-570 4206:1-570 788:2-575 4445:1-575 362:1-580 444:2-580 176:2-585 447:1-585 760:2-590 4497:1-590 770:2-595 4434:1-595 4178:1-600 4295:2-600 188:2-605 401:1-605 37:1-610 340:2-610 750:2-615 4496:1-615 708:1-620 4184:2-620 478:2-625 4439:1-625 44:2-630 752:1-630 147:2-635 4362:1-635 757:2-640 4374:1-640 461:2-645 479:1-645 4022:1-650 4333:2-650 4036:1-655 4342:2-655 813:2-660 4177:1-660 93:2-665 4322:1-665 997:1-670 31:2-675 849:1-675 199:2-680 402:2-685 802:1-685 4104:1-690 4332:2-690 792:1-695 809:2-695 808:2-700 4192:1-700 728:2-705 4294:1-705 498:2-710 4296:1-710 820:1-715 4298:2-715 4057:2-720 4321:1-720 79:1-725 4371:2-730 4495:1-730 156:2-735 493:1-735 448:1-740 4189:2-740 190:1-745 4297:2-745 398:2-750 4293:1-750 389:2-755 4480:1-755 135:1-760 4065:2-760 418:1-765 4164:2-765 1043:2-766 1044:2-767 1056:2-768 1071:2-769 1076:2-770 1075:2-771 1045:2-772 1032:2-773 1070:2-774 1102:2-775 1087:2-776'.split(' ').map(p => p.split(':')));
 // Datos extra del archivo de cálculo: código de despacho por tienda (Lista Store Nbr) y,
 // de "Hoja Fragua MOD", unidades por parrilla (Z285:Z296) y rampa (E302).
 async function fraguaExtra(x) {
   if (x.fragua) return x.fragua;
-  const out = { slot: {}, uxp: { ...UXP } };
+  const out = { slot: { ...SEC_BASE }, uxp: { ...UXP } };
+  try { Object.assign(out.slot, (await DB.get('secEntrega')) || {}); } catch (e) {}
   try {
     const ls = await x.wbk.readSheet('Lista Store Nbr');
     if (ls) for (const [rn, cells] of ls.rows.entries()) {
@@ -5395,6 +5400,7 @@ async function fraguaExtra(x) {
       const m = /(\d+)-(\d+)/.exec(String(b));
       if (m) out.slot[k] = m[1] + '-' + m[2];
     }
+    if (ls) { try { await DB.set('secEntrega', out.slot); } catch (e) {} }
     const md = await x.wbk.readSheet('Hoja Fragua MOD');
     // Unidades por parrilla: filas donde E es una clave y Z un número (la tabla puede estar más arriba o más abajo)
     if (md) for (const rn of md.rows.keys()) {
@@ -5811,6 +5817,7 @@ async function generarFragua(which, btn) {
     for (const x of sel) ocs.push(fraguaOc(x, await fraguaExtra(x)));
     for (const x of sel) await guardarFijo(x, 'pdf');
     ocs.sort((a, b) => a.suf.localeCompare(b.suf));
+    const sinSec = [...new Set([].concat(...ocs.map(o => o.stores.filter(s => !s.slot).map(s => s.nbr))))];
     let gar = null, garErr = '', garitaMsg = '';
     if (which === 'all') {
       btn.textContent = 'Armando QR Garita…';
@@ -5818,6 +5825,7 @@ async function generarFragua(which, btn) {
       catch (e) { gar = null; garErr = e.message || String(e); console.warn('QR Garita automático', e); }
       btn.textContent = 'Armando PDF…';
     }
+    if (sinSec.length) garitaMsg = ' Ojo: sin secuencia de entrega (van al final): tienda' + (sinSec.length > 1 ? 's ' : ' ') + sinSec.join(', ') + '.';
     let blob = await buildFraguaPdf(ocs, gar);
     // La revisión de esas OC queda completa al armar su Hoja para Fragua: Rev con cheque
     try { await ctrlMarcarVarias(sel.map(x => String(x.wbk.form.oc || '')).filter(Boolean), { rev: '✔' }); } catch (e) {}
@@ -5828,14 +5836,14 @@ async function generarFragua(which, btn) {
       // QR Gar se marca sólo en las OC cuyo QR Garita va en esta hoja (las de la entrega anterior),
       // no en las OC de la hoja: su QR Garita se arma después, con la hoja de la entrega siguiente.
       try { const conQR = [].concat(...gar.items.map(it => it.g.ocs || [])).map(String).filter(Boolean); if (conQR.length) await ctrlMarcarVarias(conQR, { qrGar: 'Si' }); } catch (e) {}
-      garitaMsg = ' Con QR Garita de la entrega anterior (' + cuando + ', ' + gar.items.map(it => 'cita ' + it.g.cita).join(' y ') + ') en una hoja horizontal al final.' +
+      garitaMsg += ' Con QR Garita de la entrega anterior (' + cuando + ', ' + gar.items.map(it => 'cita ' + it.g.cita).join(' y ') + ') en una hoja horizontal al final.' +
         (sinPlaca.length ? ' Ojo: el Control OC no tiene placa para ' + sinPlaca.join(' y ') + '.' : '');
       if (gBack) {
         try { const sv = await garitaBackups(gar, gBack); garitaMsg += ' Respaldo de ' + sv.length + (sv.length === 1 ? ' hoja' : ' hojas') + ' en "' + gBack.name + '".'; }
         catch (e) { garitaMsg += ' No se pudo guardar el respaldo de QR Garita: ' + (e.message || e) + '.'; }
       } else if (HAS_DIR) garitaMsg += ' Vinculá la carpeta de QR Garita en Inicio para guardar un respaldo de cada hoja.';
     } else if (which === 'all') {
-      if (garErr) garitaMsg = ' No se pudo armar QR Garita solo (' + garErr + ').';
+      if (garErr) garitaMsg += ' No se pudo armar QR Garita solo (' + garErr + ').';
       const g = await findPrevGarita(sel[0].fecha || ymdOf(new Date()), gDirs);
       let files = g.files;
       const cuando = g.fecha ? 'de la entrega anterior (' + DIA_LARGO[ymdDate(g.fecha).getDay()].toLowerCase() + ' ' + dmyOf(ymdDate(g.fecha)) + ')' : 'de la entrega anterior';
@@ -5849,7 +5857,7 @@ async function generarFragua(which, btn) {
       }
       if (files.length) {
         try { blob = await appendPdfs(blob, files); garitaMsg += ' Con QR Garita ' + cuando + ' al final (' + files.map(f => f.name).join(', ') + ').'; }
-        catch (e) { garitaMsg = ' No se pudo agregar QR Garita: ' + (e.message || e) + '.'; }
+        catch (e) { garitaMsg += ' No se pudo agregar QR Garita: ' + (e.message || e) + '.'; }
       } else garitaMsg += ' Sin QR Garita.';
     }
     let where = '';
